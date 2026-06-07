@@ -1,0 +1,333 @@
+{
+  "timestamp": "2025-12-27T16:32:48.428Z",
+  "students": [
+    {
+      "id": "mAl7JJnng6Fxx_DMAAAh",
+      "name": "A Rất Thị Diệu Uyên",
+      "class": "1/1",
+      "isGroup": false,
+      "groupMembers": [],
+      "score": 12.5,
+      "correct": 2,
+      "wrong": 0,
+      "totalQuestions": null,
+      "finishedAt": null,
+      "online": true,
+      "lastSeen": "2025-12-27T16:13:01.702Z"
+    },
+    {
+      "id": "DjnGvn1fKSL4q9LWAAAd",
+      "name": "A Lăng Thị Doãn",
+      "class": "1/1",
+      "isGroup": false,
+      "groupMembers": [],
+      "score": 11,
+      "correct": 2,
+      "wrong": 0,
+      "totalQuestions": null,
+      "finishedAt": null,
+      "online": true,
+      "lastSeen": "2025-12-27T15:46:52.908Z"
+    },
+    {
+      "id": "Qj9-i7DnnP_KSXUzAAAb",
+      "name": "ALăng Thị Thanh Sương",
+      "class": "1/1",
+      "isGroup": false,
+      "groupMembers": [],
+      "score": 15.5,
+      "correct": 2,
+      "wrong": 0,
+      "totalQuestions": null,
+      "finishedAt": null,
+      "online": true,
+      "lastSeen": "2025-12-27T15:46:45.927Z"
+    }
+  ],
+  "individualScores": [
+    {
+      "name": "A Rất Thị Diệu Uyên",
+      "class": "1/1",
+      "groupName": null,
+      "score": 12.5,
+      "correct": 2,
+      "wrong": 0,
+      "answers": {
+        "2": {
+          "answer": "Slide2_A_R_t_Th__Di_u_Uy_n.png",
+          "isCorrect": true,
+          "timestamp": "2025-12-27T15:14:34.457Z",
+          "type": "upload",
+          "filePath": "/data/Khối 1/Công nghệ/chamdiemhocsinh/submissions/Slide2_A_R_t_Th__Di_u_Uy_n.png",
+          "source": {
+            "via": "http",
+            "ip": "127.0.0.1",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+            "origin": "http://localhost:3000",
+            "referer": "http://localhost:3000/student",
+            "receivedAt": "2025-12-27T15:14:34.457Z",
+            "lessonPath": "data/Khối 1/Công nghệ/chamdiemhocsinh.js"
+          },
+          "graded": true,
+          "score": 8.5,
+          "comment": "",
+          "peerGraded": true,
+          "peerGradedAt": "2025-12-27T15:34:29.544Z"
+        },
+        "4": {
+          "answer": "Mùa đông là&nbsp;",
+          "isCorrect": true,
+          "timestamp": "2025-12-27T15:46:38.756Z",
+          "type": "essay",
+          "source": {
+            "via": "http",
+            "ip": "127.0.0.1",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+            "origin": "http://localhost:3000",
+            "referer": "http://localhost:3000/student",
+            "receivedAt": "2025-12-27T15:46:38.756Z",
+            "lessonPath": "data/Khối 1/Công nghệ/chamdiemhocsinh.js"
+          },
+          "graded": true,
+          "score": 4,
+          "comment": "",
+          "peerGraded": true,
+          "peerGradedAt": "2025-12-27T16:12:21.898Z"
+        }
+      }
+    },
+    {
+      "name": "A Lăng Thị Doãn",
+      "class": "1/1",
+      "groupName": null,
+      "score": 11,
+      "correct": 2,
+      "wrong": 0,
+      "answers": {
+        "2": {
+          "answer": "Slide2_A_L_ng_Th__Do_n.jpg",
+          "isCorrect": true,
+          "timestamp": "2025-12-27T15:14:22.866Z",
+          "type": "upload",
+          "filePath": "/data/Khối 1/Công nghệ/chamdiemhocsinh/submissions/Slide2_A_L_ng_Th__Do_n.jpg",
+          "source": {
+            "via": "http",
+            "ip": "127.0.0.1",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+            "origin": "http://localhost:3000",
+            "referer": "http://localhost:3000/student",
+            "receivedAt": "2025-12-27T15:14:22.866Z",
+            "lessonPath": "data/Khối 1/Công nghệ/chamdiemhocsinh.js"
+          },
+          "graded": true,
+          "score": 6.5,
+          "comment": "",
+          "peerGraded": true,
+          "peerGradedAt": "2025-12-27T15:34:29.544Z"
+        },
+        "4": {
+          "answer": "mùa dông",
+          "isCorrect": true,
+          "timestamp": "2025-12-27T15:47:06.986Z",
+          "type": "essay",
+          "source": {
+            "via": "http",
+            "ip": "127.0.0.1",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+            "origin": "http://localhost:3000",
+            "referer": "http://localhost:3000/student",
+            "receivedAt": "2025-12-27T15:47:06.986Z",
+            "lessonPath": "data/Khối 1/Công nghệ/chamdiemhocsinh.js"
+          },
+          "graded": true,
+          "score": 4.5,
+          "comment": "",
+          "peerGraded": true,
+          "peerGradedAt": "2025-12-27T16:12:21.898Z"
+        }
+      }
+    },
+    {
+      "name": "ALăng Thị Thanh Sương",
+      "class": "1/1",
+      "groupName": null,
+      "score": 15.5,
+      "correct": 2,
+      "wrong": 0,
+      "answers": {
+        "2": {
+          "answer": "Slide2_AL_ng_Th__Thanh_S__ng.pdf",
+          "isCorrect": true,
+          "timestamp": "2025-12-27T15:31:44.863Z",
+          "type": "upload",
+          "filePath": "/data/Khối 1/Công nghệ/chamdiemhocsinh/submissions/Slide2_AL_ng_Th__Thanh_S__ng.pdf",
+          "source": {
+            "via": "http",
+            "ip": "127.0.0.1",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0",
+            "origin": "http://localhost:3000",
+            "referer": "http://localhost:3000/student",
+            "receivedAt": "2025-12-27T15:31:44.863Z",
+            "lessonPath": "data/Khối 1/Công nghệ/chamdiemhocsinh.js"
+          },
+          "graded": true,
+          "score": 8,
+          "comment": "",
+          "peerGraded": true,
+          "peerGradedAt": "2025-12-27T15:34:29.544Z"
+        },
+        "4": {
+          "answer": "mùa đông là tết trồng cây",
+          "isCorrect": true,
+          "timestamp": "2025-12-27T15:47:37.015Z",
+          "type": "essay",
+          "source": {
+            "via": "http",
+            "ip": "127.0.0.1",
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0",
+            "origin": "http://localhost:3000",
+            "referer": "http://localhost:3000/student",
+            "receivedAt": "2025-12-27T15:47:37.015Z",
+            "lessonPath": "data/Khối 1/Công nghệ/chamdiemhocsinh.js"
+          },
+          "graded": true,
+          "score": 7.5,
+          "comment": "",
+          "peerGraded": true,
+          "peerGradedAt": "2025-12-27T16:12:21.898Z"
+        }
+      }
+    }
+  ],
+  "answers": {
+    "A Lăng Thị Doãn": {
+      "2": {
+        "answer": "Slide2_A_L_ng_Th__Do_n.jpg",
+        "isCorrect": true,
+        "timestamp": "2025-12-27T15:14:22.866Z",
+        "type": "upload",
+        "filePath": "/data/Khối 1/Công nghệ/chamdiemhocsinh/submissions/Slide2_A_L_ng_Th__Do_n.jpg",
+        "source": {
+          "via": "http",
+          "ip": "127.0.0.1",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+          "origin": "http://localhost:3000",
+          "referer": "http://localhost:3000/student",
+          "receivedAt": "2025-12-27T15:14:22.866Z",
+          "lessonPath": "data/Khối 1/Công nghệ/chamdiemhocsinh.js"
+        },
+        "graded": true,
+        "score": 6.5,
+        "comment": "",
+        "peerGraded": true,
+        "peerGradedAt": "2025-12-27T15:34:29.544Z"
+      },
+      "4": {
+        "answer": "mùa dông",
+        "isCorrect": true,
+        "timestamp": "2025-12-27T15:47:06.986Z",
+        "type": "essay",
+        "source": {
+          "via": "http",
+          "ip": "127.0.0.1",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
+          "origin": "http://localhost:3000",
+          "referer": "http://localhost:3000/student",
+          "receivedAt": "2025-12-27T15:47:06.986Z",
+          "lessonPath": "data/Khối 1/Công nghệ/chamdiemhocsinh.js"
+        },
+        "graded": true,
+        "score": 4.5,
+        "comment": "",
+        "peerGraded": true,
+        "peerGradedAt": "2025-12-27T16:12:21.898Z"
+      }
+    },
+    "A Rất Thị Diệu Uyên": {
+      "2": {
+        "answer": "Slide2_A_R_t_Th__Di_u_Uy_n.png",
+        "isCorrect": true,
+        "timestamp": "2025-12-27T15:14:34.457Z",
+        "type": "upload",
+        "filePath": "/data/Khối 1/Công nghệ/chamdiemhocsinh/submissions/Slide2_A_R_t_Th__Di_u_Uy_n.png",
+        "source": {
+          "via": "http",
+          "ip": "127.0.0.1",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "origin": "http://localhost:3000",
+          "referer": "http://localhost:3000/student",
+          "receivedAt": "2025-12-27T15:14:34.457Z",
+          "lessonPath": "data/Khối 1/Công nghệ/chamdiemhocsinh.js"
+        },
+        "graded": true,
+        "score": 8.5,
+        "comment": "",
+        "peerGraded": true,
+        "peerGradedAt": "2025-12-27T15:34:29.544Z"
+      },
+      "4": {
+        "answer": "Mùa đông là&nbsp;",
+        "isCorrect": true,
+        "timestamp": "2025-12-27T15:46:38.756Z",
+        "type": "essay",
+        "source": {
+          "via": "http",
+          "ip": "127.0.0.1",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "origin": "http://localhost:3000",
+          "referer": "http://localhost:3000/student",
+          "receivedAt": "2025-12-27T15:46:38.756Z",
+          "lessonPath": "data/Khối 1/Công nghệ/chamdiemhocsinh.js"
+        },
+        "graded": true,
+        "score": 4,
+        "comment": "",
+        "peerGraded": true,
+        "peerGradedAt": "2025-12-27T16:12:21.898Z"
+      }
+    },
+    "ALăng Thị Thanh Sương": {
+      "2": {
+        "answer": "Slide2_AL_ng_Th__Thanh_S__ng.pdf",
+        "isCorrect": true,
+        "timestamp": "2025-12-27T15:31:44.863Z",
+        "type": "upload",
+        "filePath": "/data/Khối 1/Công nghệ/chamdiemhocsinh/submissions/Slide2_AL_ng_Th__Thanh_S__ng.pdf",
+        "source": {
+          "via": "http",
+          "ip": "127.0.0.1",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0",
+          "origin": "http://localhost:3000",
+          "referer": "http://localhost:3000/student",
+          "receivedAt": "2025-12-27T15:31:44.863Z",
+          "lessonPath": "data/Khối 1/Công nghệ/chamdiemhocsinh.js"
+        },
+        "graded": true,
+        "score": 8,
+        "comment": "",
+        "peerGraded": true,
+        "peerGradedAt": "2025-12-27T15:34:29.544Z"
+      },
+      "4": {
+        "answer": "mùa đông là tết trồng cây",
+        "isCorrect": true,
+        "timestamp": "2025-12-27T15:47:37.015Z",
+        "type": "essay",
+        "source": {
+          "via": "http",
+          "ip": "127.0.0.1",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0",
+          "origin": "http://localhost:3000",
+          "referer": "http://localhost:3000/student",
+          "receivedAt": "2025-12-27T15:47:37.015Z",
+          "lessonPath": "data/Khối 1/Công nghệ/chamdiemhocsinh.js"
+        },
+        "graded": true,
+        "score": 7.5,
+        "comment": "",
+        "peerGraded": true,
+        "peerGradedAt": "2025-12-27T16:12:21.898Z"
+      }
+    }
+  }
+}

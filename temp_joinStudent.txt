@@ -1,0 +1,121 @@
+﻿  socket.on('joinStudent', (data) => {
+    const displayInfo = data.isGroup 
+      ? `${data.name} (NhÃ³m: ${data.groupMembers.join(', ')})`
+      : `${data.name} - ${data.class}`;
+    
+    console.log('ðŸ‘¨â€ðŸŽ“ Há»ŒC SINH Káº¾T Ná»I:', displayInfo);
+
+    // Trap: reject login if student's class khối doesn't match current lesson khối.
+    try {
+      const lp = currentLesson?.path ? String(currentLesson.path) : '';
+      const lt = currentLesson?.title ? String(currentLesson.title) : '';
+      const lessonKhoi = parseKhoiFromLessonPathOrTitle(lp, lt);
+      const studentKhoi = parseKhoiFromStudentClass(data?.class);
+      if (lessonKhoi && studentKhoi && lessonKhoi !== studentKhoi) {
+        socket.emit('loginError', {
+          message: `Bài giảng hiện tại dành cho Khối ${lessonKhoi}. Bạn đang đăng nhập lớp "${String(data?.class || '')}" nên không thể vào. Vui lòng đăng nhập đúng khối.`
+        });
+        return;
+      }
+    } catch (_) {}
+    
+    // HÃ m kiá»ƒm tra tÃªn cÃ³ tá»“n táº¡i khÃ´ng (cáº£ cÃ¡ nhÃ¢n vÃ  trong nhÃ³m)
+    const checkNameExists = (nameToCheck) => {
+      // Kiá»ƒm tra trong danh sÃ¡ch cÃ¡ nhÃ¢n
+      const individualExists = students.find(s => s.name === nameToCheck);
+      if (individualExists) {
+        return { exists: true, type: 'individual', in: individualExists.name, student: individualExists };
+      }
+      
+      // Kiá»ƒm tra trong cÃ¡c nhÃ³m
+      for (const student of students) {
+        if (student.isGroup && student.groupMembers) {
+          for (const memberInfo of student.groupMembers) {
+            const memberName = memberInfo.replace(/\s*\(.*\)/, '').trim();
+            if (memberName === nameToCheck) {
+              return { exists: true, type: 'group', in: student.name };
+            }
+          }
+        }
+      }
+      
+      return { exists: false };
+    };
+    
+    // Náº¿u Ä‘Äƒng nháº­p NHÃ“M: kiá»ƒm tra tÃªn nhÃ³m vÃ  tá»«ng thÃ nh viÃªn
+    if (data.isGroup && data.groupMembers && data.groupMembers.length > 0) {
+      // Kiá»ƒm tra tÃªn nhÃ³m
+      const groupCheck = checkNameExists(data.name);
+      if (groupCheck.exists) {
+        // Náº¿u nhÃ³m Ä‘Ã£ cÃ³ nhÆ°ng Ä‘ang offline -> reconnect
+        if (groupCheck.student && groupCheck.student.online === false && groupCheck.student.isGroup) {
+          groupCheck.student.id = socket.id;
+          groupCheck.student.online = true;
+          groupCheck.student.lastSeen = new Date().toISOString();
+
+          // gá»­i bÃ i giáº£ng/slide hiá»‡n táº¡i
+          if (currentLesson) {
+            socket.emit('loadLesson', { lessonPath: currentLesson.path, lessonTitle: currentLesson.title, rev: currentLessonRev });
+          }
+          const lessonFullPath = currentLesson?.path ? getLessonFullPathFromAnyPath(currentLesson.path) : null;
+          if (lessonFullPath && isMasterSlide(lessonFullPath, currentSlide)) {
+            if (masterGame && masterGame.started && Number(masterGame.masterSlideNumber) === Number(currentSlide)) {
+              const st = ensureMasterPlayerState(data.name);
+              socket.emit('masterStart', {
+                masterSlideNumber: currentSlide,
+                totalQuestions: masterGame.childSlideNumbers.length,
+                nextSlideNumber: st?.current || null
+              });
+            } else {
+              socket.emit('masterWaiting', { masterSlideNumber: currentSlide });
+            }
+          } else {
+            socket.emit('syncSlide', buildSyncSlidePayload());
+          }
+
+          if (teacherSocket) {
+            io.to(teacherSocket).emit('studentList', students);
+          }
+          console.log(`ðŸ” NhÃ³m "${data.name}" reconnect`);
+          return;
+        }
+
+        // Náº¿u trÃ¹ng tÃªn nhÃ³m Ä‘ang online: bÃ¡o "Ä‘Ã£ Ä‘Äƒng nháº­p á»Ÿ thiáº¿t bá»‹ khÃ¡c"
+        if (groupCheck.student && groupCheck.student.isGroup && groupCheck.student.online !== false) {
+          console.log(`âš ï¸ NhÃ³m "${data.name}" Ä‘Ã£ Ä‘Äƒng nháº­p á»Ÿ thiáº¿t bá»‹ khÃ¡c`);
+          socket.emit('loginError', {
+            message: `NhÃ³m "${data.name}" Ä‘Ã£ Ä‘Äƒng nháº­p á»Ÿ thiáº¿t bá»‹ khÃ¡c (vá»‹ trÃ­ khÃ¡c). KhÃ´ng thá»ƒ Ä‘Äƒng nháº­p thÃªm vá»›i tÃªn nÃ y.`
+          });
+          return;
+        }
+
+        console.log(`âš ï¸ TÃªn nhÃ³m "${data.name}" Ä‘Ã£ Ä‘Æ°á»£c sá»­ dá»¥ng!`);
+        socket.emit('loginError', {
+          message: `TÃªn nhÃ³m "${data.name}" Ä‘Ã£ Ä‘Æ°á»£c sá»­ dá»¥ng. Vui lÃ²ng chá»n tÃªn khÃ¡c.`
+        });
+        return;
+      }
+      
+      // Kiá»ƒm tra tá»«ng thÃ nh viÃªn
+      for (const memberInfo of data.groupMembers) {
+        const memberName = memberInfo.replace(/\s*\(.*\)/, '').trim();
+        const memberCheck = checkNameExists(memberName);
+        
+        if (memberCheck.exists) {
+          const location = memberCheck.type === 'individual' 
+            ? 'Ä‘Ã£ Ä‘Äƒng nháº­p cÃ¡ nhÃ¢n' 
+            : `Ä‘Ã£ cÃ³ trong nhÃ³m "${memberCheck.in}"`;
+          
+          console.log(`âš ï¸ ThÃ nh viÃªn "${memberName}" ${location}`);
+          socket.emit('loginError', { 
+            message: `ThÃ nh viÃªn "${memberName}" ${location}. Vui lÃ²ng kiá»ƒm tra láº¡i danh sÃ¡ch nhÃ³m.`
+          });
+          return;
+        }
+      }
+    } else {
+      // Náº¿u Ä‘Äƒng nháº­p CÃ NHÃ‚N: kiá»ƒm tra tÃªn
+      const nameCheck = checkNameExists(data.name);
+      if (nameCheck.exists) {
+        // Náº¿u Ä‘Ã£ cÃ³ nhÆ°ng offline -> reconnect
+        if (nameCheck.student && nameCheck.student.online === false && !nameCheck.student.isGroup) {

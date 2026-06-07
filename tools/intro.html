@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Intro (WEBM)</title>
+  <style>
+    :root{color-scheme:light;}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#0b1220;color:#e2e8f0;}
+    .wrap{display:grid;grid-template-columns:360px 1fr;gap:14px;min-height:100vh;padding:14px;box-sizing:border-box;}
+    .panel{background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.18);border-radius:14px;padding:12px;min-height:0;}
+    .title{font-weight:900;font-size:15px;margin:2px 0 10px 0;}
+    label{display:block;font-weight:800;font-size:12px;color:#cbd5e1;margin:10px 0 6px;}
+    input[type="text"], select, input[type="number"]{width:100%;padding:10px 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.25);background:rgba(2,6,23,0.55);color:#e2e8f0;box-sizing:border-box;font-weight:800;}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+    button{border:none;border-radius:12px;padding:10px 12px;font-weight:900;cursor:pointer;background:#38bdf8;color:#06121f;}
+    button.secondary{background:rgba(226,232,240,0.14);color:#e2e8f0;border:1px solid rgba(226,232,240,0.18);}
+    button.danger{background:#fb7185;color:#1f0a0e;}
+    button:disabled{opacity:0.5;cursor:not-allowed;}
+    .hint{font-size:12px;color:#94a3b8;line-height:1.45;margin-top:8px;}
+    .status{font-size:12px;color:#cbd5e1;min-height:18px;margin-top:8px;}
+
+    details{border:1px solid rgba(148,163,184,0.16);border-radius:12px;background:rgba(2,6,23,0.25);padding:8px 10px;margin-top:10px;}
+    summary{cursor:pointer;list-style:none;font-weight:900;font-size:12px;color:#cbd5e1;}
+    summary::-webkit-details-marker{display:none;}
+
+    .preview{display:flex;flex-direction:column;gap:10px;min-height:0;}
+    .canvasWrap{flex:1;min-height:420px;background:rgba(2,6,23,0.45);border:1px solid rgba(148,163,184,0.18);border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+    canvas{max-width:100%;max-height:calc(100vh - 80px);}
+
+    .is-hidden{display:none !important;}
+
+    .effectList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+    .effectTile{display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:left;padding:10px;border-radius:12px;
+      background:rgba(2,6,23,0.45);border:1px solid rgba(148,163,184,0.18);color:#e2e8f0;cursor:pointer;}
+    .effectTile:hover{border-color:rgba(56,189,248,0.55);}
+    .effectTile.is-active{border-color:rgba(56,189,248,0.85);box-shadow:0 0 0 1px rgba(56,189,248,0.35) inset;}
+    .effectTile canvas{width:100%;height:64px;border-radius:10px;background:rgba(15,23,42,0.35);border:1px solid rgba(148,163,184,0.14);}
+    .effectName{font-weight:900;font-size:12px;line-height:1.2;}
+
+    .toggleRow{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;}
+    .toggle{display:flex;align-items:center;gap:8px;font-weight:900;font-size:12px;color:#cbd5e1;}
+    .toggle input{transform:translateY(1px);}
+
+    .targetRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;}
+    .targetBtn{border:1px solid rgba(226,232,240,0.18);background:rgba(226,232,240,0.10);color:#e2e8f0;border-radius:999px;padding:6px 10px;font-weight:950;font-size:12px;cursor:pointer;}
+    .targetBtn.is-active{border-color:rgba(56,189,248,0.85);box-shadow:0 0 0 1px rgba(56,189,248,0.35) inset;background:rgba(56,189,248,0.12);}
+    .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(148,163,184,0.18);background:rgba(2,6,23,0.35);color:#cbd5e1;border-radius:999px;padding:4px 10px;font-weight:900;font-size:11px;}
+
+    .objRow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;}
+    .objList{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+    .objBtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:12px;
+      background:rgba(2,6,23,0.45);border:1px solid rgba(148,163,184,0.18);color:#e2e8f0;cursor:pointer;font-weight:900;}
+    .objBtn:hover{border-color:rgba(56,189,248,0.55);}
+    .objBtn.is-active{border-color:rgba(56,189,248,0.85);box-shadow:0 0 0 1px rgba(56,189,248,0.35) inset;}
+    .objMeta{display:flex;gap:8px;align-items:center;}
+    .tag{font-size:10px;font-weight:950;color:#06121f;background:#38bdf8;padding:2px 8px;border-radius:999px;}
+    .tag.secondary{background:rgba(226,232,240,0.14);color:#e2e8f0;border:1px solid rgba(226,232,240,0.18);}
+    .propGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+    .propGrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:8px;}
+    .propHint{font-size:11px;color:#94a3b8;line-height:1.35;margin-top:8px;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <div class="title">Intro (WEBM)</div>
+
+      <details open>
+        <summary>Loại intro</summary>
+        <label for="introType">Chọn loại</label>
+        <select id="introType">
+          <option value="text" selected>Text intro</option>
+          <option value="video">Video intro (overlay chữ)</option>
+        </select>
+
+        <div id="videoBox" class="is-hidden">
+          <label for="videoFile">Chọn video nền</label>
+          <input id="videoFile" type="file" accept="video/*" />
+          <div class="hint">Ghi chú: bản WEBM xuất ra hiện chưa kèm âm thanh (nếu cần âm thanh mình sẽ bổ sung sau).</div>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Nội dung</summary>
+        <label for="titleText">Tiêu đề</label>
+        <input id="titleText" type="text" value="BÀI HỌC" />
+
+        <label for="subText">Phụ đề</label>
+        <input id="subText" type="text" value="Chào mừng các em" />
+
+        <div class="row">
+          <div>
+            <label for="titleColor">Màu chữ</label>
+            <input id="titleColor" type="color" value="#ffffff" />
+          </div>
+          <div>
+            <label for="accentColor">Màu nhấn</label>
+            <input id="accentColor" type="color" value="#38bdf8" />
+          </div>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Đối tượng</summary>
+
+        <div class="objRow">
+          <div>
+            <label for="shapeType">Thêm hình</label>
+            <select id="shapeType">
+              <option value="rect" selected>Hình chữ nhật</option>
+              <option value="roundRect">Chữ nhật bo góc</option>
+              <option value="circle">Hình tròn</option>
+              <option value="triangle">Tam giác</option>
+              <option value="star">Ngôi sao</option>
+            </select>
+          </div>
+          <div class="btns" style="margin-top:0">
+            <button id="btnAddShape" type="button">+ Thêm</button>
+          </div>
+        </div>
+
+        <div id="objectList" class="objList" aria-label="Danh sách đối tượng"></div>
+
+        <div class="btns">
+          <button id="btnObjUp" class="secondary" type="button" disabled>▲ Lên</button>
+          <button id="btnObjDown" class="secondary" type="button" disabled>▼ Xuống</button>
+          <button id="btnDeleteObj" class="danger" type="button" disabled>Xóa đối tượng</button>
+        </div>
+
+        <div id="objProps" aria-label="Thuộc tính đối tượng"></div>
+
+        <div class="btns" aria-label="Căn chỉnh nhanh">
+          <button id="btnAlignLeft" class="secondary" type="button">Căn trái</button>
+          <button id="btnAlignCenterX" class="secondary" type="button">Giữa ngang</button>
+          <button id="btnAlignRight" class="secondary" type="button">Căn phải</button>
+          <button id="btnAlignTop" class="secondary" type="button">Căn trên</button>
+          <button id="btnAlignCenterY" class="secondary" type="button">Giữa dọc</button>
+          <button id="btnAlignBottom" class="secondary" type="button">Căn dưới</button>
+        </div>
+        <div class="propHint">Chọn đối tượng trong danh sách để xóa hoặc chỉnh thuộc tính.</div>
+      </details>
+
+      <details open>
+        <summary>Hiệu ứng</summary>
+        <!-- store effect per layer (independent selections) -->
+        <select id="effectTitle" class="is-hidden" aria-hidden="true"></select>
+        <select id="effectSub" class="is-hidden" aria-hidden="true"></select>
+        <select id="effectBg" class="is-hidden" aria-hidden="true"></select>
+
+        <div class="targetRow" aria-label="Chọn đối tượng để chỉnh hiệu ứng">
+          <button id="fxTargetTitle" class="targetBtn is-active" type="button" data-target="title">Tiêu đề <span id="curFxTitle" class="pill">Fade</span></button>
+          <button id="fxTargetSub" class="targetBtn" type="button" data-target="sub">Phụ đề <span id="curFxSub" class="pill">Fade</span></button>
+          <button id="fxTargetBg" class="targetBtn" type="button" data-target="bg">Nền <span id="curFxBg" class="pill">Fade</span></button>
+        </div>
+
+        <div id="effectList" class="effectList" aria-label="Danh sách hiệu ứng"></div>
+
+        <div class="toggleRow" aria-label="Bật tắt hiệu ứng theo đối tượng">
+          <label class="toggle"><input id="fxOnTitle" type="checkbox" checked />Tiêu đề</label>
+          <label class="toggle"><input id="fxOnSub" type="checkbox" checked />Phụ đề</label>
+          <label class="toggle"><input id="fxOnBg" type="checkbox" />Nền</label>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Xuất video</summary>
+        <div class="row">
+          <div>
+            <label for="duration">Thời lượng (giây)</label>
+            <select id="duration">
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="5">5</option>
+              <option value="8">8</option>
+            </select>
+          </div>
+          <div>
+            <label for="fps">FPS</label>
+            <select id="fps">
+              <option value="24" selected>24</option>
+              <option value="30">30</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="bgMode">Nền</label>
+            <select id="bgMode">
+              <option value="transparent" selected>Trong suốt</option>
+              <option value="solid">Màu nền</option>
+            </select>
+          </div>
+          <div>
+            <label for="bgColor">Màu nền</label>
+            <input id="bgColor" type="color" value="#0b1220" />
+          </div>
+        </div>
+
+        <div class="btns">
+          <button id="btnMake">Tạo WEBM</button>
+          <button id="btnInsert" class="secondary" disabled>Chèn WEBM</button>
+          <button id="btnClose" class="danger">Đóng</button>
+        </div>
+
+        <div class="status" id="status"></div>
+        <div class="status" id="download"></div>
+      </details>
+    </div>
+
+    <div class="panel preview">
+      <div class="title">Xem trước</div>
+      <div class="canvasWrap"><canvas id="cv" width="1280" height="720"></canvas></div>
+      <div class="hint">Preview chạy liên tục; xuất WEBM ghi lại theo thời lượng.</div>
+    </div>
+  </div>
+
+  <script src="/tools/intro.js"></script>
+</body>
+</html>

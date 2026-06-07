@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0b1220">
+  <title>Điều khiển từ xa</title>
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #0b1220 0%, #1e293b 100%);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: #e5e7eb;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      overflow: hidden;
+    }
+    
+    /* Main Container */
+    .control-app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    
+    /* Header */
+    .control-header {
+      flex: 0 0 auto;
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    .control-header h1 {
+      flex: 1;
+      font-size: 16px;
+      font-weight: 700;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-btn {
+      flex: 0 0 auto;
+      width: 36px; height: 36px;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      border-radius: 10px;
+      color: #60a5fa;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .header-btn:active { background: rgba(59, 130, 246, 0.4); }
+    
+    /* Main Content */
+    .control-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 12px;
+      gap: 12px;
+    }
+    
+    /* Slide Preview (current slide) */
+    .preview-container {
+      flex: 0 0 auto;
+      position: relative;
+      aspect-ratio: 16/9;
+      max-height: 35vh;
+      background: #0f172a;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(59, 130, 246, 0.3);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+    .preview-container::after {
+      content: '🔍 Nhấn để phóng to';
+      position: absolute;
+      bottom: 8px; left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 10px;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 12px;
+      font-size: 10px;
+      color: #94a3b8;
+      pointer-events: none;
+      opacity: 0.7;
+      z-index: 5;
+    }
+    .preview-container .preview-host {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .preview-container .preview-host .preview-scaler {
+      width: 960px;
+      height: 540px;
+      transform-origin: top left;
+      position: absolute;
+      top: 0; left: 0;
+    }
+    .slide-counter {
+      position: absolute;
+      top: 8px; right: 8px;
+      padding: 4px 10px;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    /* Answer reveal overlay */
+    .preview-host .answer-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+      animation: fadeInAnswer .2s ease;
+      overflow-y: auto;
+    }
+    @keyframes fadeInAnswer {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .answer-overlay .answer-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #10b981;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .answer-overlay .answer-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      margin: 3px 0;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #94a3b8;
+      width: 90%;
+      max-width: 400px;
+    }
+    .answer-overlay .answer-item.correct {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1.5px solid #10b981;
+      color: #10b981;
+      font-weight: 700;
+    }
+    .answer-overlay .answer-item .answer-letter {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      flex-shrink: 0;
+      background: rgba(148,163,184,0.15);
+      color: #94a3b8;
+    }
+    .answer-overlay .answer-item.correct .answer-letter {
+      background: #10b981;
+      color: #fff;
+    }
+    .answer-overlay .answer-text-value {
+      font-size: 14px;
+      color: #10b981;
+      font-weight: 700;
+      padding: 8px 16px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1.5px solid #10b981;
+      border-radius: 8px;
+      text-align: center;
+      max-width: 90%;
+      word-break: break-word;
+    }
+    .answer-overlay .answer-close {
+      margin-top: 12px;
+      padding: 6px 20px;
+      background: rgba(148,163,184,0.2);
+      border: none;
+      border-radius: 6px;
+      color: #94a3b8;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    
+    /* Fullscreen Slide View */
+    .fs-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: #0f172a;
+      flex-direction: column;
+    }
+    .fs-overlay.show { display: flex; }
+    .fs-toolbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .fs-toolbar .fs-title {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fs-toolbar .fs-btn {
+      width: 36px; height: 36px;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      border-radius: 10px;
+      color: #60a5fa;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .fs-toolbar .fs-btn:active { background: rgba(59, 130, 246, 0.4); }
+    .fs-slide-host {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0;
+    }
+    .fs-slide-host .srs-slide {
+      min-height: 100%;
+    }
+    .fs-nav {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.95);
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .fs-nav .ctrl-btn { height: 48px; }
+    
+    /* Slide Thumbnails List */
+    .thumbnails-container {
+      flex: 1;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+      display: flex;
+      gap: 8px;
+      padding: 8px 4px;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 12px;
+      min-height: 80px;
+      max-height: 100px;
+    }
+    .thumb-item {
+      flex: 0 0 auto;
+      width: 120px;
+      aspect-ratio: 16/9;
+      background: #1e293b;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      overflow: hidden;
+      cursor: pointer;
+      scroll-snap-align: center;
+      position: relative;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .thumb-item.active {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+    }
+    .thumb-item:active { transform: scale(0.96); }
+    .thumb-item .thumb-index {
+      position: absolute;
+      top: 4px; left: 4px;
+      width: 20px; height: 20px;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .thumb-item .thumb-preview {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    }
+    .thumb-item .thumb-type {
+      position: absolute;
+      bottom: 2px; right: 2px;
+      padding: 2px 5px;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 4px;
+      font-size: 9px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+    
+    /* Control Buttons */
+    .controls-row {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 10px;
+    }
+    .ctrl-btn {
+      height: 56px;
+      border: none;
+      border-radius: 14px;
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .ctrl-btn:active { transform: scale(0.95); }
+    .ctrl-btn.nav {
+      background: linear-gradient(135deg, #475569 0%, #334155 100%);
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    .ctrl-btn.reveal {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: #fff;
+    }
+    .ctrl-btn.camera {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #fff;
+    }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    
+    /* Secondary Controls */
+    .controls-secondary {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sec-btn {
+      flex: 1 1 auto;
+      min-width: 100px;
+      padding: 12px 16px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      color: #e5e7eb;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .sec-btn:active { background: rgba(59, 130, 246, 0.3); }
+    
+    /* Status */
+    .status-bar {
+      flex: 0 0 auto;
+      padding: 8px;
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+      min-height: 28px;
+    }
+    .status-bar.success { color: #22c55e; }
+    .status-bar.error { color: #ef4444; }
+    
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-content {
+      width: 100%;
+      max-width: 380px;
+      background: #1e293b;
+      border-radius: 18px;
+      padding: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .modal-group {
+      margin-bottom: 16px;
+    }
+    .modal-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    .modal-select, .modal-input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 10px;
+      color: #e5e7eb;
+      font-size: 15px;
+    }
+    .modal-select:focus, .modal-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .modal-btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-btn.cancel {
+      background: rgba(148, 163, 184, 0.2);
+      color: #94a3b8;
+    }
+    .modal-btn.primary {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: #fff;
+    }
+    
+    /* Camera Preview */
+    .camera-preview-container {
+      margin-bottom: 16px;
+    }
+    .camera-preview-box {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    .camera-preview-box video,
+    .camera-preview-box img,
+    .camera-preview-box canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .camera-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .cam-ctrl-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .cam-ctrl-btn.capture {
+      background: #ef4444;
+      color: #fff;
+    }
+    .cam-ctrl-btn.retake {
+      background: rgba(148, 163, 184, 0.2);
+      color: #e5e7eb;
+    }
+    .cam-ctrl-btn.pick {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    
+    /* Target Selection Panel (sau khi chụp) */
+    .target-panel {
+      display: none;
+      margin-top: 12px;
+    }
+    .target-panel.show { display: block; }
+    .target-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .target-tab {
+      flex: 1;
+      padding: 10px;
+      background: rgba(148, 163, 184, 0.15);
+      border: none;
+      border-radius: 8px;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .target-tab.active {
+      background: rgba(59, 130, 246, 0.3);
+      color: #60a5fa;
+    }
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .target-btn {
+      padding: 10px 8px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      color: #e5e7eb;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.15s;
+    }
+    .target-btn:active {
+      background: rgba(59, 130, 246, 0.4);
+      transform: scale(0.96);
+    }
+    .target-btn.sending {
+      background: rgba(34, 197, 94, 0.3);
+      pointer-events: none;
+    }
+    .target-empty {
+      padding: 20px;
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+    }
+    
+    /* Group members view */
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px;
+      background: rgba(30, 41, 59, 0.95);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .back-btn {
+      padding: 6px 10px;
+      background: rgba(71, 85, 105, 0.8);
+      border: none;
+      border-radius: 6px;
+      color: #e5e7eb;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .group-name {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f1f5f9;
+      text-align: center;
+    }
+    .send-all-btn {
+      padding: 6px 10px;
+      background: rgba(59, 130, 246, 0.8);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 6px;
+      padding: 4px;
+      flex: 1;
+    }
+    .group-footer {
+      padding: 10px;
+      background: rgba(59, 130, 246, 0.2);
+      border-top: 1px solid rgba(59, 130, 246, 0.4);
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #93c5fd;
+      word-break: break-word;
+    }
+    
+    /* Paint Canvas Overlay */
+    .paint-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      touch-action: none;
+    }
+    
+    /* Paint Tools */
+    .paint-tools {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px;
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+    .paint-tools.active { display: flex; }
+    .paint-tool-btn {
+      width: 40px; height: 40px;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: rgba(148, 163, 184, 0.2);
+      color: #e5e7eb;
+    }
+    .paint-tool-btn.active {
+      background: #3b82f6;
+      color: #fff;
+    }
+    .paint-tool-btn input[type="color"] {
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      position: absolute;
+    }
+    .paint-color-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .paint-size-slider {
+      flex: 1;
+      min-width: 100px;
+      height: 40px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .paint-size-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px; height: 24px;
+      background: #3b82f6;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    
+    /* Loading */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 18, 32, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+    .loading-overlay.hidden { display: none; }
+    .loading-spinner {
+      width: 48px; height: 48px;
+      border: 4px solid rgba(59, 130, 246, 0.2);
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      margin-top: 16px;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    /* Offline indicator */
+    .offline-badge {
+      display: none;
+      position: fixed;
+      top: 12px; left: 12px;
+      padding: 6px 12px;
+      background: #f59e0b;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      z-index: 100;
+    }
+    .offline-badge.show { display: block; }
+    
+    /* Timer Display Widget */
+    .timer-widget {
+      display: none;
+      position: fixed;
+      top: 60px; right: 12px;
+      padding: 8px 14px;
+      background: rgba(239, 68, 68, 0.95);
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+      cursor: pointer;
+    }
+    .timer-widget.show { display: flex; align-items: center; gap: 8px; }
+    .timer-widget.paused { background: rgba(245, 158, 11, 0.95); }
+    .timer-widget .timer-time { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .timer-widget .timer-state { font-size: 10px; opacity: 0.8; }
+    
+    /* Timer Modal Time Inputs */
+    .timer-inputs {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer-inputs input {
+      width: 60px;
+      padding: 12px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 10px;
+      color: #e5e7eb;
+    }
+    .timer-inputs input:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    .timer-inputs .timer-sep {
+      font-size: 24px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .timer-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .preset-btn {
+      flex: 1;
+      min-width: 60px;
+      padding: 8px 12px;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px;
+      color: #60a5fa;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn:active { background: rgba(59, 130, 246, 0.4); }
+  </style>
+</head>
+<body>
+  <!-- Loading -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Đang kết nối...</div>
+  </div>
+  
+  <!-- Offline Badge -->
+  <div class="offline-badge" id="offlineBadge">📴 Offline</div>
+  
+  <!-- Timer Widget (floating display) -->
+  <div class="timer-widget" id="timerWidget">
+    <span>⏱️</span>
+    <span class="timer-time" id="timerTime">00:00</span>
+    <span class="timer-state" id="timerState"></span>
+  </div>
+  
+  <!-- Main App -->
+  <div class="control-app" id="controlApp" style="display: none;">
+    <!-- Header -->
+    <header class="control-header">
+      <h1 id="controlLessonTitle">Đang tải...</h1>
+      <button class="header-btn" id="btnDownload" title="Tải offline">📥</button>
+      <button class="header-btn" id="btnRefresh" title="Làm mới">🔄</button>
+    </header>
+    
+    <!-- Main -->
+    <main class="control-main">
+      <!-- Current Slide Preview -->
+      <div class="preview-container">
+        <div class="preview-host" id="controlPreview"></div>
+        <div class="slide-counter" id="controlSlideCounter">0/0</div>
+      </div>
+      
+      <!-- Thumbnail List -->
+      <div class="thumbnails-container" id="thumbnailList"></div>
+      
+      <!-- Main Controls -->
+      <div class="controls-row">
+        <button class="ctrl-btn nav" id="controlPrev">◀</button>
+        <button class="ctrl-btn reveal" id="controlReveal">✓</button>
+        <button class="ctrl-btn camera" id="controlCamera">📷</button>
+        <button class="ctrl-btn nav" id="controlNext">▶</button>
+      </div>
+      
+      <!-- Secondary Controls -->
+      <div class="controls-secondary">
+        <button class="sec-btn" id="btnPaint">🎨 Vẽ</button>
+        <button class="sec-btn" id="btnTimer">⏱️ 60s</button>
+        <button class="sec-btn" id="btnLeaderboard">🏆 BXH</button>
+      </div>
+      
+      <!-- Status -->
+      <div class="status-bar" id="controlStatus"></div>
+    </main>
+  </div>
+  
+  <!-- Fullscreen Slide View -->
+  <div class="fs-overlay" id="fsOverlay">
+    <div class="fs-toolbar">
+      <span class="fs-title" id="fsTitle">Slide</span>
+      <button class="fs-btn" id="fsClose" title="Đóng">✕</button>
+    </div>
+    <div class="fs-slide-host" id="fsSlideHost"></div>
+    <div class="fs-nav">
+      <button class="ctrl-btn nav" id="fsPrev">◀</button>
+      <button class="ctrl-btn reveal" id="fsReveal">✓ Đáp án</button>
+      <button class="ctrl-btn nav" id="fsNext">▶</button>
+    </div>
+  </div>
+  
+  <!-- Camera Modal -->
+  <div class="modal-overlay" id="cameraModal">
+    <div class="modal-content">
+      <div class="modal-title">📷 Chụp ảnh / Ghi hình</div>
+      
+      <!-- Camera Preview -->
+      <div class="camera-preview-container">
+        <div class="camera-preview-box" id="cameraPreviewBox">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <canvas id="capturedCanvas" style="display:none;"></canvas>
+          <canvas id="paintCanvas" class="paint-overlay" style="display:none;"></canvas>
+        </div>
+        <div class="camera-controls">
+          <button class="cam-ctrl-btn pick" id="btnPickFile">📁 Chọn file</button>
+          <button class="cam-ctrl-btn capture" id="btnCapture">📸 Chụp</button>
+          <button class="cam-ctrl-btn retake" id="btnRetake" style="display:none;">↩️ Chụp lại</button>
+        </div>
+        <div class="paint-tools" id="paintTools">
+          <button class="paint-tool-btn active" id="btnPen">✏️</button>
+          <button class="paint-tool-btn" id="btnEraser">🧹</button>
+          <button class="paint-tool-btn paint-color-btn" id="btnColor">
+            🎨
+            <input type="color" id="paintColor" value="#ef4444">
+          </button>
+          <input type="range" class="paint-size-slider" id="paintSize" min="2" max="20" value="4">
+          <button class="paint-tool-btn" id="btnClearPaint">🗑️</button>
+        </div>
+        
+        <!-- Target Selection (hiển thị sau khi chụp) -->
+        <div class="target-panel" id="targetPanel">
+          <div class="target-tabs">
+            <button class="target-tab active" id="tabStudents">👤 Cá nhân</button>
+            <button class="target-tab" id="tabGroups">👥 Nhóm</button>
+          </div>
+          <div class="target-grid" id="targetGrid"></div>
+        </div>
+      </div>
+      
+      <!-- Actions -->
+      <div class="modal-actions">
+        <button class="modal-btn cancel" id="btnCancelCamera">Hủy</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Timer Modal -->
+  <div class="modal-overlay" id="timerModal">
+    <div class="modal-content">
+      <div class="modal-title">⏱️ Đặt thời gian đếm ngược</div>
+      
+      <div class="modal-group">
+        <label class="modal-label">Thời gian (phút : giây)</label>
+        <div class="timer-inputs">
+          <input type="number" id="timerMinInput" value="3" min="0" max="999" placeholder="Phút">
+          <span class="timer-sep">:</span>
+          <input type="number" id="timerSecInput" value="0" min="0" max="59" placeholder="Giây">
+        </div>
+        <div class="timer-presets">
+          <button class="preset-btn" data-min="1" data-sec="0">1 phút</button>
+          <button class="preset-btn" data-min="2" data-sec="0">2 phút</button>
+          <button class="preset-btn" data-min="3" data-sec="0">3 phút</button>
+          <button class="preset-btn" data-min="5" data-sec="0">5 phút</button>
+          <button class="preset-btn" data-min="0" data-sec="30">30 giây</button>
+        </div>
+      </div>
+      
+      <div class="modal-actions">
+        <button class="modal-btn cancel" id="btnCancelTimer">Hủy</button>
+        <button class="modal-btn primary" id="btnStartTimer">▶️ Bắt đầu</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Scripts -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/modules/question-canvas.js"></script>
+  <script src="/modules/slide-render-simple.js"></script>
+  <script src="/modules/slide-render-unified.js"></script>
+  <script src="/modules/control/control-core.js"></script>
+  <script>
+  (function() {
+    'use strict';
+    
+    // DOM Elements
+    const $ = (id) => document.getElementById(id);
+    const loadingOverlay = $('loadingOverlay');
+    const controlApp = $('controlApp');
+    const offlineBadge = $('offlineBadge');
+    const lessonTitle = $('controlLessonTitle');
+    const slideCounter = $('controlSlideCounter');
+    const previewHost = $('controlPreview');
+    const thumbnailList = $('thumbnailList');
+    const statusBar = $('controlStatus');
+    
+    // Camera elements
+    const cameraModal = $('cameraModal');
+    const cameraVideo = $('cameraVideo');
+    const capturedCanvas = $('capturedCanvas');
+    const paintCanvas = $('paintCanvas');
+    const paintTools = $('paintTools');
+    const targetPanel = $('targetPanel');
+    const targetGrid = $('targetGrid');
+    
+    // State
+    let slides = [];
+    let currentSlide = 1;
+    let cameraStream = null;
+    let hasCaptured = false;
+    let paintCtx = null;
+    let paintMode = 'pen';
+    let paintColor = '#ef4444';
+    let paintSize = 4;
+    let isDrawing = false;
+    let lastX = 0, lastY = 0;
+    let cachedLessonData = null;
+    let currentTargetType = 'student'; // 'student' hoặc 'group'
+    
+    // Timer state
+    let timerRunning = false;
+    let timerRemainingMs = 0;
+    
+    // Type icons
+    const typeIcons = {
+      'choice': '🔘', 'multiple': '☑️', 'boolean': '✅❌', 'fill': '✏️',
+      'fillkeotha': '🎯', 'sort': '🔢', 'sapxepcau': '📝', 'ghepnoi': '🔗',
+      'ghephinh': '🖼️', 'master': '🏆', 'mastermedia': '🎬', 'quantam': '💬',
+      'binhchonsao': '⭐', 'mindmap': '🗺️', 'peergrade': '👥', 'info': '📋',
+      'masterinfor': '📊', 'essay': '✍️', 'upload': '📤', 'htmlpage': '📄'
+    };
+    
+    // === Helper Functions ===
+    function showStatus(msg, type = '') {
+      statusBar.textContent = msg || '';
+      statusBar.className = 'status-bar' + (type ? ` ${type}` : '');
+      if (msg) setTimeout(() => { if (statusBar.textContent === msg) statusBar.textContent = ''; }, 4000);
+    }
+    
+    function hideLoading() {
+      loadingOverlay.classList.add('hidden');
+      controlApp.style.display = 'flex';
+    }
+    
+    function showLoading(text = 'Đang tải...') {
+      loadingOverlay.querySelector('.loading-text').textContent = text;
+      loadingOverlay.classList.remove('hidden');
+    }
+    
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    
+    function normalizeOptions(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) return raw.map(x => String(x ?? '').trim()).filter(Boolean);
+      return String(raw).split('\n').map(s => s.trim()).filter(Boolean);
+    }
+    
+    // === Xem đáp án trên preview ===
+    let answerRevealedFor = null; // slideNum đang reveal, null = không reveal
+    
+    function revealPreviewAnswer(slideNum) {
+      const idx = (slideNum != null) ? slideNum : currentSlide;
+      const q = slides[idx - 1];
+      if (!q || typeof q === 'string') return;
+      
+      // Toggle off nếu đang reveal slide này
+      if (answerRevealedFor === idx) {
+        answerRevealedFor = null;
+        const old = previewHost.querySelector('.answer-overlay');
+        if (old) old.remove();
+        return;
+      }
+      
+      answerRevealedFor = idx;
+      showAnswerOverlay(idx, q);
+    }
+    
+    function closeAnswerOverlay() {
+      answerRevealedFor = null;
+      const old = previewHost.querySelector('.answer-overlay');
+      if (old) old.remove();
+    }
+    window.revealPreviewAnswer = revealPreviewAnswer;
+    window.closeAnswerOverlay = closeAnswerOverlay;
+    
+    function showAnswerOverlay(idx, q) {
+      // Xóa overlay cũ
+      const old = previewHost.querySelector('.answer-overlay');
+      if (old) old.remove();
+      
+      const overlay = document.createElement('div');
+      overlay.className = 'answer-overlay';
+      
+      const type = String(q.type || '').toLowerCase();
+      let html = '<div class="answer-title">✓ Đáp án</div>';
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      
+      if (type === 'choice') {
+        const opts = normalizeOptions(q.options);
+        const ans = typeof q.answer === 'number' ? q.answer : parseInt(q.answer);
+        opts.forEach((opt, i) => {
+          const isCorrect = (i === ans);
+          html += `<div class="answer-item${isCorrect ? ' correct' : ''}">`;
+          html += `<span class="answer-letter">${letters[i] || i}</span>`;
+          html += `<span>${escapeHtml(opt)}</span>`;
+          html += '</div>';
+        });
+      } else if (type === 'multiple') {
+        const opts = normalizeOptions(q.options);
+        const ans = Array.isArray(q.answer) ? q.answer : [];
+        opts.forEach((opt, i) => {
+          const isCorrect = ans.includes(i);
+          html += `<div class="answer-item${isCorrect ? ' correct' : ''}">`;
+          html += `<span class="answer-letter">${letters[i] || i}</span>`;
+          html += `<span>${escapeHtml(opt)}</span>`;
+          html += '</div>';
+        });
+      } else if (type === 'boolean') {
+        const ans = q.answer === true || q.answer === 'true';
+        html += `<div class="answer-item${ans ? ' correct' : ''}">`;
+        html += '<span class="answer-letter">✓</span><span>Đúng</span></div>';
+        html += `<div class="answer-item${!ans ? ' correct' : ''}">`;
+        html += '<span class="answer-letter">✗</span><span>Sai</span></div>';
+      } else if (type === 'fill' || type === 'fillkeotha') {
+        const ans = Array.isArray(q.answer) ? q.answer.join(' / ') : String(q.answer || '');
+        html += `<div class="answer-text-value">${escapeHtml(ans)}</div>`;
+      } else if (type === 'sort') {
+        const opts = normalizeOptions(q.options);
+        let order = [];
+        if (Array.isArray(q.answer)) {
+          if (opts.length && typeof q.answer[0] === 'number') {
+            order = q.answer.map(i => opts[i]);
+          } else {
+            order = q.answer.map(x => String(x));
+          }
+        } else {
+          order = normalizeOptions(q.answer);
+        }
+        order.forEach((item, i) => {
+          html += `<div class="answer-item correct">`;
+          html += `<span class="answer-letter">${i + 1}</span>`;
+          html += `<span>${escapeHtml(item)}</span></div>`;
+        });
+      } else if (type === 'sapxepcau') {
+        const ans = typeof q.answer === 'string' ? q.answer : (Array.isArray(q.answer) ? q.answer.join(' ') : '');
+        html += `<div class="answer-text-value">${escapeHtml(ans)}</div>`;
+      } else if (type === 'ghepnoi' || type === 'ghephinh') {
+        const pairs = normalizeOptions(q.answer);
+        pairs.forEach((p, i) => {
+          const parts = String(p).split('_');
+          html += `<div class="answer-item correct">`;
+          html += `<span class="answer-letter">${i + 1}</span>`;
+          html += `<span>${escapeHtml(parts[0])} → ${escapeHtml(parts.slice(1).join('_'))}</span></div>`;
+        });
+      } else {
+        html += '<div style="color:#64748b; font-size:12px;">Loại slide này không có đáp án</div>';
+      }
+      
+      html += '<button class="answer-close" onclick="closeAnswerOverlay()">Đóng</button>';
+      overlay.innerHTML = html;
+      previewHost.appendChild(overlay);
+    }
+    
+    // === Timer Functions ===
+    function formatTimerMs(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const min = Math.floor(totalSec / 60);
+      const sec = totalSec % 60;
+      return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
+    
+    function updateTimerWidget(remainingMs, running) {
+      const widget = $('timerWidget');
+      const timeEl = $('timerTime');
+      const stateEl = $('timerState');
+      
+      timerRunning = running;
+      timerRemainingMs = remainingMs;
+      
+      const shouldShow = running || remainingMs > 0;
+      widget.classList.toggle('show', shouldShow);
+      widget.classList.toggle('paused', !running && remainingMs > 0);
+      
+      if (timeEl) timeEl.textContent = formatTimerMs(remainingMs);
+      if (stateEl) stateEl.textContent = running ? '' : (remainingMs > 0 ? '(tạm dừng)' : '');
+      
+      // Update button text
+      const btnTimer = $('btnTimer');
+      if (btnTimer) {
+        btnTimer.textContent = shouldShow ? `⏱️ ${formatTimerMs(remainingMs)}` : '⏱️ Timer';
+      }
+    }
+    
+    function openTimerModal() {
+      $('timerModal').classList.add('show');
+    }
+    
+    function closeTimerModal() {
+      $('timerModal').classList.remove('show');
+    }
+    
+    function startTimerFromModal() {
+      const min = parseInt($('timerMinInput').value, 10) || 0;
+      const sec = parseInt($('timerSecInput').value, 10) || 0;
+      
+      if (min === 0 && sec === 0) {
+        showStatus('Vui lòng nhập thời gian', 'error');
+        return;
+      }
+      
+      ControlCore.startTimer(min, sec);
+      closeTimerModal();
+      showStatus(`⏱️ Đếm ngược ${min}:${String(sec).padStart(2, '0')}`, 'success');
+    }
+    
+    // === Slide Rendering ===
+    function getSlideIcon(slide) {
+      if (typeof slide === 'string') return '📝';
+      const type = slide?.type || '';
+      return typeIcons[type] || '📋';
+    }
+    
+    function getSlideType(slide) {
+      if (typeof slide === 'string') return 'title';
+      return slide?.type || 'slide';
+    }
+    
+    function renderThumbnails() {
+      if (!thumbnailList) return;
+      thumbnailList.innerHTML = '';
+      
+      slides.forEach((slide, idx) => {
+        const num = idx + 1;
+        const item = document.createElement('div');
+        item.className = 'thumb-item' + (num === currentSlide ? ' active' : '');
+        item.dataset.index = num;
+        
+        const icon = getSlideIcon(slide);
+        const type = getSlideType(slide);
+        const title = typeof slide === 'string' ? slide : (slide?.text || '');
+        
+        item.innerHTML = `
+          <div class="thumb-preview" title="${escapeHtml(title.substring(0, 50))}">
+            <span>${icon}</span>
+          </div>
+          <div class="thumb-index">${num}</div>
+          <div class="thumb-type">${type.substring(0, 8)}</div>
+        `;
+        
+        item.addEventListener('click', () => navigateToSlide(num));
+        thumbnailList.appendChild(item);
+      });
+      
+      // Scroll active into view
+      const active = thumbnailList.querySelector('.thumb-item.active');
+      if (active) active.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+    
+    function updateActiveThumb() {
+      document.querySelectorAll('.thumb-item').forEach((el, idx) => {
+        el.classList.toggle('active', idx + 1 === currentSlide);
+      });
+      slideCounter.textContent = `${currentSlide} / ${slides.length}`;
+      
+      const active = thumbnailList.querySelector('.thumb-item.active');
+      if (active) active.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+    
+    function renderCurrentSlide() {
+      const slide = slides[currentSlide - 1];
+      if (!slide) {
+        previewHost.innerHTML = '<div style="color:#94a3b8;">Không có slide</div>';
+        slideCounter.textContent = `${currentSlide} / ${slides.length}`;
+        updateActiveThumb();
+        return;
+      }
+
+      // Title slide (string)
+      if (typeof slide === 'string') {
+        previewHost.innerHTML = `
+          <div style="text-align:center; padding:20px;">
+            <div style="font-size:48px; margin-bottom:12px;">📚</div>
+            <div style="font-size:16px; font-weight:700; color:#f1f5f9;">${escapeHtml(slide)}</div>
+            <div style="margin-top:8px; font-size:11px; color:#64748b;">TITLE</div>
+          </div>
+        `;
+        slideCounter.textContent = `${currentSlide} / ${slides.length}`;
+        updateActiveThumb();
+        return;
+      }
+
+      // Render nội dung slide thực tế vào wrapper có kích thước cố định, rồi scale
+      previewHost.innerHTML = '';
+      const scaler = document.createElement('div');
+      scaler.className = 'preview-scaler';
+      previewHost.appendChild(scaler);
+      
+      try {
+        if (window.SlideRenderUnified && typeof window.SlideRenderUnified.renderIntoHost === 'function') {
+          window.SlideRenderUnified.renderIntoHost(scaler, slide, currentSlide, 'teacher');
+        } else if (window.SlideRenderSimple && typeof window.SlideRenderSimple.render === 'function') {
+          window.SlideRenderSimple.render(scaler, slide, { mode: 'teacher', slideNumber: currentSlide });
+        } else {
+          const icon = getSlideIcon(slide);
+          const title = slide?.text || 'Slide ' + currentSlide;
+          const type = getSlideType(slide);
+          scaler.innerHTML = `
+            <div style="text-align:center; padding:20px;">
+              <div style="font-size:48px; margin-bottom:12px;">${icon}</div>
+              <div style="font-size:14px; font-weight:700; color:#f1f5f9; max-height:60px; overflow:hidden;">${escapeHtml(title.substring(0, 100))}</div>
+              <div style="margin-top:8px; font-size:11px; color:#64748b; text-transform:uppercase;">${type}</div>
+            </div>
+          `;
+        }
+      } catch (e) {
+        console.error('[Control] Render slide error:', e);
+        const icon = getSlideIcon(slide);
+        const title = slide?.text || 'Slide ' + currentSlide;
+        scaler.innerHTML = `
+          <div style="text-align:center; padding:20px;">
+            <div style="font-size:48px; margin-bottom:12px;">${icon}</div>
+            <div style="font-size:14px; font-weight:700; color:#f1f5f9;">${escapeHtml(title.substring(0, 100))}</div>
+          </div>
+        `;
+      }
+      
+      // Scale to fit preview container
+      requestAnimationFrame(() => scalePreviewContent());
+      
+      // Khôi phục overlay đáp án nếu đang reveal
+      if (answerRevealedFor === currentSlide) {
+        const q = slides[currentSlide - 1];
+        if (q && typeof q !== 'string') showAnswerOverlay(currentSlide, q);
+      } else {
+        answerRevealedFor = null;
+      }
+      
+      slideCounter.textContent = `${currentSlide} / ${slides.length}`;
+      updateActiveThumb();
+    }
+    
+    function scalePreviewContent() {
+      const scaler = previewHost.querySelector('.preview-scaler');
+      if (!scaler) return;
+      const hostW = previewHost.clientWidth;
+      const hostH = previewHost.clientHeight;
+      if (!hostW || !hostH) return;
+      const scale = Math.min(hostW / 960, hostH / 540);
+      scaler.style.transform = `scale(${scale})`;
+    }
+    
+    // === Navigation ===
+    function navigateToSlide(num) {
+      const target = Math.max(1, Math.min(slides.length, num));
+      if (target === currentSlide) return;
+      
+      currentSlide = target;
+      ControlCore.navigateTo && ControlCore.navigateTo(target);
+      renderCurrentSlide();
+    }
+    
+    // === Target Grid (hiển thị sau khi chụp) ===
+    let selectedGroup = null; // Nhóm đang được chọn để xem thành viên
+    
+    function renderTargetGrid() {
+      const roster = ControlCore.getRoster && ControlCore.getRoster();
+      console.log('📋 [CONTROL] renderTargetGrid - roster:', roster);
+      const items = [];
+      
+      // Kiểm tra có nhóm không
+      const hasGroups = Array.isArray(roster?.groups) && roster.groups.length > 0;
+      const hasStudents = Array.isArray(roster?.roster) && roster.roster.length > 0;
+      
+      console.log('📋 [CONTROL] hasGroups:', hasGroups, 'hasStudents:', hasStudents);
+      
+      // Ẩn/hiện tab Nhóm
+      const tabGroups = $('tabGroups');
+      const tabStudents = $('tabStudents');
+      if (tabGroups) {
+        tabGroups.style.display = hasGroups ? '' : 'none';
+        tabGroups.textContent = hasGroups ? `👥 Nhóm (${roster.groups.length})` : '👥 Nhóm';
+      }
+      if (tabStudents) {
+        tabStudents.textContent = hasStudents ? `👤 Cá nhân (${roster.roster.length})` : '👤 Cá nhân';
+      }
+      
+      // Nếu đang chọn nhóm nhưng không có nhóm → tự động chuyển sang cá nhân
+      if (currentTargetType === 'group' && !hasGroups) {
+        currentTargetType = 'student';
+        selectedGroup = null;
+        if (tabStudents) tabStudents.classList.add('active');
+        if (tabGroups) tabGroups.classList.remove('active');
+      }
+      
+      // Nếu đang xem thành viên của nhóm
+      if (selectedGroup && currentTargetType === 'group') {
+        const group = roster.groups.find(g => g.name === selectedGroup);
+        if (group && Array.isArray(group.members) && group.members.length > 0) {
+          renderGroupMembers(group);
+          return;
+        } else {
+          selectedGroup = null;
+        }
+      }
+      
+      if (currentTargetType === 'group' && hasGroups) {
+        roster.groups.forEach(g => {
+          const memberCount = Array.isArray(g.members) ? g.members.length : 0;
+          items.push({ value: g.name, label: g.name, icon: '👥', memberCount });
+        });
+      } else if (hasStudents) {
+        roster.roster.forEach(r => items.push({ value: r.name, label: r.name, icon: '👤' }));
+      }
+      
+      console.log('📋 [CONTROL] items:', items.length);
+      
+      if (!items.length) {
+        targetGrid.innerHTML = `<div class="target-empty">
+          <div style="font-size:24px;margin-bottom:8px;">📋</div>
+          <div>Chưa có danh sách học sinh</div>
+          <div style="font-size:11px;margin-top:4px;color:#64748b;">Cần chọn lớp trong teacher.html trước</div>
+        </div>`;
+        return;
+      }
+      
+      targetGrid.innerHTML = items.map(i => {
+        const subText = i.memberCount ? `<span style="font-size:10px;opacity:0.7;display:block;">${i.memberCount} thành viên</span>` : '';
+        return `<button class="target-btn" data-name="${escapeHtml(i.value)}" data-type="${currentTargetType}">${i.icon} ${escapeHtml(i.label)}${subText}</button>`;
+      }).join('');
+      
+      // Bind click events
+      targetGrid.querySelectorAll('.target-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.type === 'group') {
+            // Click vào nhóm → hiển thị thành viên
+            selectedGroup = btn.dataset.name;
+            renderTargetGrid();
+          } else {
+            // Click vào cá nhân → gửi ngay
+            sendCaptureToTarget(btn.dataset.name, btn.dataset.type, btn);
+          }
+        });
+      });
+    }
+    
+    function renderGroupMembers(group) {
+      const members = group.members || [];
+      let html = `<div class="group-header">
+        <button class="back-btn" id="backToGroups">← Quay lại</button>
+        <button class="send-all-btn" id="sendToGroup">📤 Gửi cả nhóm</button>
+      </div>`;
+      
+      html += `<div class="members-grid">`;
+      members.forEach(m => {
+        const name = typeof m === 'string' ? m : (m.name || '');
+        if (name) {
+          html += `<button class="target-btn member-btn" data-name="${escapeHtml(name)}" data-type="student">👤 ${escapeHtml(name)}</button>`;
+        }
+      });
+      html += `</div>`;
+      
+      html += `<div class="group-footer">👥 ${escapeHtml(group.name)}</div>`;
+      
+      targetGrid.innerHTML = html;
+      
+      // Bind events
+      const backBtn = targetGrid.querySelector('#backToGroups');
+      if (backBtn) {
+        backBtn.addEventListener('click', () => {
+          selectedGroup = null;
+          renderTargetGrid();
+        });
+      }
+      
+      const sendAllBtn = targetGrid.querySelector('#sendToGroup');
+      if (sendAllBtn) {
+        sendAllBtn.addEventListener('click', () => {
+          sendCaptureToTarget(group.name, 'group', sendAllBtn);
+        });
+      }
+      
+      targetGrid.querySelectorAll('.member-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sendCaptureToTarget(btn.dataset.name, 'student', btn);
+        });
+      });
+    }
+    
+    function showTargetPanel() {
+      targetPanel.classList.add('show');
+      renderTargetGrid();
+    }
+    
+    function hideTargetPanel() {
+      targetPanel.classList.remove('show');
+    }
+    
+    // Gửi ảnh đến target cụ thể
+    async function sendCaptureToTarget(targetName, targetType, btnEl) {
+      if (!hasCaptured) {
+        showStatus('Vui lòng chụp ảnh trước', 'error');
+        return;
+      }
+      
+      // Hiệu ứng đang gửi
+      if (btnEl) btnEl.classList.add('sending');
+      showStatus(`Đang gửi cho ${targetName}...`, '');
+      
+      try {
+        // Composite captured + paint
+        const w = capturedCanvas.width;
+        const h = capturedCanvas.height;
+        const finalCanvas = document.createElement('canvas');
+        finalCanvas.width = w;
+        finalCanvas.height = h;
+        const ctx = finalCanvas.getContext('2d');
+        ctx.drawImage(capturedCanvas, 0, 0);
+        ctx.drawImage(paintCanvas, 0, 0);
+        
+        const dataUrl = finalCanvas.toDataURL('image/png', 0.92);
+        const res = await ControlCore.submitPaintCapture(dataUrl, { type: targetType, name: targetName });
+        
+        if (res.ok) {
+          showStatus(`✅ Đã gửi cho ${targetName}!`, 'success');
+          closeCameraModal();
+        } else {
+          // Fallback
+          const blob = await new Promise(resolve => finalCanvas.toBlob(resolve, 'image/png', 0.92));
+          const file = new File([blob], `capture_${Date.now()}.png`, { type: 'image/png' });
+          const res2 = await ControlCore.captureMedia(file, { type: targetType, name: targetName });
+          
+          if (res2.ok) {
+            showStatus(`✅ Đã gửi cho ${targetName}!`, 'success');
+            closeCameraModal();
+          } else {
+            showStatus('❌ ' + (res2.message || 'Lỗi gửi'), 'error');
+          }
+        }
+      } catch (e) {
+        showStatus('❌ ' + e.message, 'error');
+      } finally {
+        if (btnEl) btnEl.classList.remove('sending');
+      }
+    }
+    
+    // === Camera & Paint ===
+    async function startCamera() {
+      console.log('📷 [CONTROL] startCamera called');
+      
+      try {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(t => t.stop());
+        }
+        
+        // Kiểm tra có hỗ trợ getUserMedia không
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          console.warn('📷 [CONTROL] getUserMedia not supported');
+          showCameraFallback();
+          return;
+        }
+        
+        // Thử mở camera
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        console.log('📷 [CONTROL] Camera stream obtained:', cameraStream);
+        
+        // Ẩn fallback message
+        const fallbackMsg = $('cameraFallbackMsg');
+        if (fallbackMsg) fallbackMsg.style.display = 'none';
+        
+        cameraVideo.srcObject = cameraStream;
+        cameraVideo.style.display = 'block';
+        capturedCanvas.style.display = 'none';
+        paintCanvas.style.display = 'none';
+        paintTools.classList.remove('active');
+        hasCaptured = false;
+        $('btnCapture').style.display = '';
+        $('btnRetake').style.display = 'none';
+      } catch (e) {
+        console.error('📷 [CONTROL] Camera error:', e);
+        showCameraFallback();
+      }
+    }
+    
+    function showCameraFallback() {
+      // Hiển thị thông báo và nút chọn ảnh từ camera native
+      const previewBox = $('cameraPreviewBox');
+      if (!previewBox) return;
+      
+      // Tạo fallback message nếu chưa có
+      let fallbackMsg = $('cameraFallbackMsg');
+      if (!fallbackMsg) {
+        fallbackMsg = document.createElement('div');
+        fallbackMsg.id = 'cameraFallbackMsg';
+        fallbackMsg.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0f172a;color:#94a3b8;text-align:center;padding:20px;z-index:5;';
+        fallbackMsg.innerHTML = `
+          <div style="font-size:48px;margin-bottom:12px;">📷</div>
+          <div style="font-size:14px;font-weight:600;color:#f1f5f9;margin-bottom:8px;">Chụp ảnh / Chọn file</div>
+          <div style="font-size:12px;margin-bottom:16px;">Bấm nút bên dưới để chụp ảnh<br>hoặc chọn ảnh từ thư viện</div>
+          <button id="btnCameraCapture" style="padding:12px 24px;background:#3b82f6;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;">📸 Chụp / Chọn ảnh</button>
+        `;
+        previewBox.appendChild(fallbackMsg);
+        
+        // Bind event cho nút capture
+        $('btnCameraCapture').addEventListener('click', () => {
+          openNativeCameraInput();
+        });
+      }
+      
+      fallbackMsg.style.display = 'flex';
+      cameraVideo.style.display = 'none';
+    }
+    
+    function openNativeCameraInput() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.capture = 'environment'; // Mở camera sau trên mobile
+      input.onchange = () => {
+        if (input.files?.[0]) {
+          loadFromFile(input.files[0]);
+          // Ẩn fallback message
+          const fallbackMsg = $('cameraFallbackMsg');
+          if (fallbackMsg) fallbackMsg.style.display = 'none';
+        }
+      };
+      input.click();
+    }
+    
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      cameraVideo.srcObject = null;
+    }
+    
+    function capturePhoto() {
+      const w = cameraVideo.videoWidth || 640;
+      const h = cameraVideo.videoHeight || 480;
+      capturedCanvas.width = w;
+      capturedCanvas.height = h;
+      const ctx = capturedCanvas.getContext('2d');
+      ctx.drawImage(cameraVideo, 0, 0, w, h);
+      
+      cameraVideo.style.display = 'none';
+      capturedCanvas.style.display = 'block';
+      stopCamera();
+      
+      // Setup paint canvas
+      paintCanvas.width = w;
+      paintCanvas.height = h;
+      paintCanvas.style.display = 'block';
+      paintCtx = paintCanvas.getContext('2d');
+      paintCtx.lineCap = 'round';
+      paintCtx.lineJoin = 'round';
+      paintTools.classList.add('active');
+      
+      hasCaptured = true;
+      $('btnCapture').style.display = 'none';
+      $('btnRetake').style.display = '';
+      
+      // Hiển thị panel chọn target
+      showTargetPanel();
+    }
+    
+    function loadFromFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const w = img.width;
+          const h = img.height;
+          capturedCanvas.width = w;
+          capturedCanvas.height = h;
+          const ctx = capturedCanvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          
+          cameraVideo.style.display = 'none';
+          capturedCanvas.style.display = 'block';
+          stopCamera();
+          
+          paintCanvas.width = w;
+          paintCanvas.height = h;
+          paintCanvas.style.display = 'block';
+          paintCtx = paintCanvas.getContext('2d');
+          paintCtx.lineCap = 'round';
+          paintCtx.lineJoin = 'round';
+          paintTools.classList.add('active');
+          
+          hasCaptured = true;
+          $('btnCapture').style.display = 'none';
+          $('btnRetake').style.display = '';
+          
+          // Hiển thị panel chọn target
+          showTargetPanel();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    
+    // Paint handlers
+    function getPointerPos(e) {
+      const rect = paintCanvas.getBoundingClientRect();
+      const scaleX = paintCanvas.width / rect.width;
+      const scaleY = paintCanvas.height / rect.height;
+      const touch = e.touches ? e.touches[0] : e;
+      return {
+        x: (touch.clientX - rect.left) * scaleX,
+        y: (touch.clientY - rect.top) * scaleY
+      };
+    }
+    
+    function startDraw(e) {
+      if (!hasCaptured || !paintCtx) return;
+      isDrawing = true;
+      const pos = getPointerPos(e);
+      lastX = pos.x;
+      lastY = pos.y;
+      e.preventDefault();
+    }
+    
+    function draw(e) {
+      if (!isDrawing || !paintCtx) return;
+      const pos = getPointerPos(e);
+      
+      paintCtx.beginPath();
+      paintCtx.moveTo(lastX, lastY);
+      paintCtx.lineTo(pos.x, pos.y);
+      
+      if (paintMode === 'eraser') {
+        paintCtx.globalCompositeOperation = 'destination-out';
+        paintCtx.strokeStyle = 'rgba(0,0,0,1)';
+        paintCtx.lineWidth = paintSize * 3;
+      } else {
+        paintCtx.globalCompositeOperation = 'source-over';
+        paintCtx.strokeStyle = paintColor;
+        paintCtx.lineWidth = paintSize;
+      }
+      
+      paintCtx.stroke();
+      lastX = pos.x;
+      lastY = pos.y;
+      e.preventDefault();
+    }
+    
+    function endDraw() {
+      isDrawing = false;
+    }
+    
+    function clearPaint() {
+      if (paintCtx) {
+        paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+      }
+    }
+    
+    function openCameraModal() {
+      cameraModal.classList.add('show');
+      // Hiển thị target panel ngay để thấy danh sách
+      showTargetPanel();
+      startCamera();
+    }
+    
+    function closeCameraModal() {
+      cameraModal.classList.remove('show');
+      stopCamera();
+      hasCaptured = false;
+      clearPaint();
+      paintTools.classList.remove('active');
+      hideTargetPanel();
+    }
+    
+    // === Offline Cache ===
+    async function downloadForOffline() {
+      try {
+        showStatus('Đang tải bài giảng...', '');
+        const info = ControlCore.getLessonInfo && ControlCore.getLessonInfo();
+        if (!info?.lessonPath) {
+          showStatus('Không có bài giảng', 'error');
+          return;
+        }
+        
+        // Store lesson data in localStorage
+        localStorage.setItem('control_cached_lesson', JSON.stringify({
+          path: info.lessonPath,
+          title: info.lessonTitle,
+          slides: slides,
+          cachedAt: Date.now()
+        }));
+        
+        showStatus('✅ Đã lưu offline', 'success');
+      } catch (e) {
+        showStatus('❌ Lỗi lưu: ' + e.message, 'error');
+      }
+    }
+    
+    function loadCachedLesson() {
+      try {
+        const cached = localStorage.getItem('control_cached_lesson');
+        if (cached) {
+          cachedLessonData = JSON.parse(cached);
+          return cachedLessonData;
+        }
+      } catch (e) {}
+      return null;
+    }
+    
+    // === Event Bindings ===
+    function bindEvents() {
+      // Navigation
+      $('controlPrev').addEventListener('click', () => ControlCore.navigate(-1));
+      $('controlNext').addEventListener('click', () => ControlCore.navigate(1));
+      $('controlReveal').addEventListener('click', () => {
+        ControlCore.revealAnswer();
+        revealPreviewAnswer(currentSlide);
+      });
+      
+      // Rescale preview on resize
+      window.addEventListener('resize', () => scalePreviewContent());
+      
+      // Camera
+      $('controlCamera').addEventListener('click', openCameraModal);
+      $('btnCancelCamera').addEventListener('click', closeCameraModal);
+      $('btnCapture').addEventListener('click', capturePhoto);
+      $('btnRetake').addEventListener('click', startCamera);
+      $('btnPickFile').addEventListener('click', () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = () => {
+          if (input.files?.[0]) loadFromFile(input.files[0]);
+        };
+        input.click();
+      });
+      
+      // Target tabs (Cá nhân / Nhóm)
+      $('tabStudents').addEventListener('click', () => {
+        currentTargetType = 'student';
+        selectedGroup = null;
+        $('tabStudents').classList.add('active');
+        $('tabGroups').classList.remove('active');
+        renderTargetGrid();
+      });
+      $('tabGroups').addEventListener('click', () => {
+        currentTargetType = 'group';
+        selectedGroup = null;
+        $('tabGroups').classList.add('active');
+        $('tabStudents').classList.remove('active');
+        renderTargetGrid();
+      });
+      
+      // Paint tools
+      $('btnPen').addEventListener('click', () => {
+        paintMode = 'pen';
+        $('btnPen').classList.add('active');
+        $('btnEraser').classList.remove('active');
+      });
+      $('btnEraser').addEventListener('click', () => {
+        paintMode = 'eraser';
+        $('btnEraser').classList.add('active');
+        $('btnPen').classList.remove('active');
+      });
+      $('paintColor').addEventListener('input', (e) => {
+        paintColor = e.target.value;
+        $('btnColor').style.background = paintColor;
+      });
+      $('paintSize').addEventListener('input', (e) => {
+        paintSize = parseInt(e.target.value, 10);
+      });
+      $('btnClearPaint').addEventListener('click', clearPaint);
+      
+      // Paint canvas events
+      paintCanvas.addEventListener('mousedown', startDraw);
+      paintCanvas.addEventListener('mousemove', draw);
+      paintCanvas.addEventListener('mouseup', endDraw);
+      paintCanvas.addEventListener('mouseleave', endDraw);
+      paintCanvas.addEventListener('touchstart', startDraw, { passive: false });
+      paintCanvas.addEventListener('touchmove', draw, { passive: false });
+      paintCanvas.addEventListener('touchend', endDraw);
+      
+      // Header buttons
+      $('btnDownload').addEventListener('click', downloadForOffline);
+      $('btnRefresh').addEventListener('click', () => location.reload());
+      
+      // Secondary buttons
+      $('btnPaint').addEventListener('click', () => showStatus('Dùng nút 📷 để chụp và vẽ'));
+      $('btnTimer').addEventListener('click', () => {
+        if (timerRunning) {
+          ControlCore.pauseTimer && ControlCore.pauseTimer();
+          showStatus('⏸️ Đã tạm dừng timer', 'success');
+        } else if (timerRemainingMs > 0) {
+          ControlCore.startTimer(0, 0); // Resume
+          showStatus('▶️ Tiếp tục timer', 'success');
+        } else {
+          openTimerModal();
+        }
+      });
+      $('btnLeaderboard').addEventListener('click', () => {
+        ControlCore.showLeaderboard && ControlCore.showLeaderboard();
+        showStatus('🏆 Đã gửi lệnh hiển thị BXH', 'success');
+      });
+      
+      // Timer modal
+      $('btnCancelTimer').addEventListener('click', closeTimerModal);
+      $('btnStartTimer').addEventListener('click', startTimerFromModal);
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          $('timerMinInput').value = btn.dataset.min || 0;
+          $('timerSecInput').value = btn.dataset.sec || 0;
+        });
+      });
+      
+      // Timer widget click (pause/resume)
+      $('timerWidget').addEventListener('click', () => {
+        if (timerRunning) {
+          ControlCore.pauseTimer && ControlCore.pauseTimer();
+        } else if (timerRemainingMs > 0) {
+          ControlCore.startTimer(0, 0);
+        }
+      });
+      
+      // Timer widget long press to reset
+      let timerLongPressTimer = null;
+      $('timerWidget').addEventListener('touchstart', () => {
+        timerLongPressTimer = setTimeout(() => {
+          ControlCore.resetTimer && ControlCore.resetTimer();
+          showStatus('🔄 Đã reset timer', 'success');
+        }, 1000);
+      });
+      $('timerWidget').addEventListener('touchend', () => clearTimeout(timerLongPressTimer));
+      $('timerWidget').addEventListener('touchcancel', () => clearTimeout(timerLongPressTimer));
+      
+      // Offline detection
+      window.addEventListener('online', () => offlineBadge.classList.remove('show'));
+      window.addEventListener('offline', () => offlineBadge.classList.add('show'));
+      if (!navigator.onLine) offlineBadge.classList.add('show');
+      
+      // Fullscreen slide view
+      previewHost.addEventListener('click', (e) => {
+        // Không mở fullscreen nếu click vào answer overlay
+        if (e.target.closest('.answer-overlay')) return;
+        openFullscreenSlide();
+      });
+      $('fsClose').addEventListener('click', closeFullscreenSlide);
+      $('fsPrev').addEventListener('click', () => { fsNavigate(-1); });
+      $('fsNext').addEventListener('click', () => { fsNavigate(1); });
+      $('fsReveal').addEventListener('click', () => {
+        ControlCore.revealAnswer();
+        // Click nút "Kiểm tra"/"Xem đáp án" trong slide đã render
+        const btn = $('fsSlideHost').querySelector('.srs-submit:not([disabled])');
+        if (btn) btn.click();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (!$('fsOverlay').classList.contains('show')) return;
+        if (e.key === 'Escape') closeFullscreenSlide();
+        else if (e.key === 'ArrowLeft') fsNavigate(-1);
+        else if (e.key === 'ArrowRight') fsNavigate(1);
+      });
+    }
+    
+    // === Fullscreen Slide View ===
+    const _answerTypes = new Set(['choice','multiple','boolean','fill','fillkeotha','sort','sapxepcau','ghepnoi','ghephinh']);
+    function _slideHasAnswer(s) { return s && typeof s !== 'string' && _answerTypes.has(String(s.type || '').toLowerCase()); }
+
+    function openFullscreenSlide() {
+      const slide = slides[currentSlide - 1];
+      if (!slide) return;
+      
+      const overlay = $('fsOverlay');
+      const host = $('fsSlideHost');
+      host.innerHTML = '';
+      
+      $('fsTitle').textContent = 'Slide ' + currentSlide + ' / ' + slides.length;
+      $('fsReveal').style.display = _slideHasAnswer(slide) ? '' : 'none';
+      
+      // Title slide (string)
+      if (typeof slide === 'string') {
+        host.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;text-align:center;padding:24px;"><div><div style="font-size:64px;margin-bottom:16px;">📚</div><div style="font-size:22px;font-weight:700;color:#f1f5f9;">' + escapeHtml(slide) + '</div></div></div>';
+        overlay.classList.add('show');
+        return;
+      }
+      
+      try {
+        if (window.SlideRenderSimple && typeof window.SlideRenderSimple.render === 'function') {
+          window.SlideRenderSimple.render(host, slide, { mode: 'teacher', slideNumber: currentSlide });
+        } else if (window.SlideRenderUnified && typeof window.SlideRenderUnified.renderIntoHost === 'function') {
+          window.SlideRenderUnified.renderIntoHost(host, slide, currentSlide, 'teacher');
+        }
+      } catch (e) {
+        host.innerHTML = '<div style="padding:20px;color:#ef4444;">Lỗi render: ' + escapeHtml(e.message) + '</div>';
+      }
+      
+      // Post-process: KaTeX, text format
+      try {
+        if (window.SlideRenderUnified && typeof window.SlideRenderUnified.postRender === 'function') {
+          window.SlideRenderUnified.postRender(host, slide, currentSlide, 'teacher');
+        }
+      } catch (_) {}
+      
+      overlay.classList.add('show');
+    }
+    
+    function closeFullscreenSlide() {
+      $('fsOverlay').classList.remove('show');
+    }
+    
+    function fsNavigate(delta) {
+      const next = Math.max(1, Math.min(slides.length, currentSlide + delta));
+      if (next === currentSlide) return;
+      
+      currentSlide = next;
+      ControlCore.navigateTo && ControlCore.navigateTo(next);
+      renderCurrentSlide();
+      
+      // Re-render fullscreen
+      openFullscreenSlide();
+    }
+    
+    // === ControlCore Integration ===
+    function initControlCore() {
+      ControlCore.onReady = ({ lessonTitle: title, slideIndex, slides: sl }) => {
+        slides = sl || [];
+        currentSlide = slideIndex || 1;
+        
+        lessonTitle.textContent = title || 'Bài giảng';
+        renderThumbnails();
+        renderCurrentSlide();
+        renderTargetGrid();
+        hideLoading();
+      };
+      
+      ControlCore.onSlideChange = (idx) => {
+        currentSlide = idx;
+        renderCurrentSlide();
+      };
+      
+      ControlCore.onError = (msg) => {
+        hideLoading();
+        showStatus('❌ ' + msg, 'error');
+        previewHost.innerHTML = `
+          <div style="text-align:center; padding:20px;">
+            <div style="font-size:48px; margin-bottom:12px;">❌</div>
+            <div style="font-size:14px; color:#ef4444;">${escapeHtml(msg)}</div>
+            <button onclick="location.reload()" style="margin-top:16px; padding:10px 20px; background:#3b82f6; color:#fff; border:none; border-radius:8px; font-weight:700;">🔄 Thử lại</button>
+          </div>
+        `;
+      };
+      
+      ControlCore.onLessonChange = (payload) => {
+        showLoading('Đang chuyển bài giảng...');
+      };
+      
+      // Timer callbacks
+      ControlCore.onTimerState = (remainingMs, running) => {
+        updateTimerWidget(remainingMs, running);
+      };
+      ControlCore.onTimerTick = (remainingMs) => {
+        updateTimerWidget(remainingMs, true);
+      };
+      
+      // Roster update callback
+      ControlCore.onRosterUpdated = () => {
+        renderTargetGrid();
+      };
+      
+      // Add navigateTo method for thumbnail clicks
+      ControlCore.navigateTo = function(idx) {
+        const delta = idx - currentSlide;
+        if (delta !== 0) {
+          // Navigate step by step
+          for (let i = 0; i < Math.abs(delta); i++) {
+            ControlCore.navigate(delta > 0 ? 1 : -1);
+          }
+        }
+      };
+      
+      ControlCore.init().catch(e => {
+        // Try to load from cache
+        const cached = loadCachedLesson();
+        if (cached && cached.slides) {
+          slides = cached.slides;
+          currentSlide = 1;
+          lessonTitle.textContent = (cached.title || 'Bài giảng') + ' (Offline)';
+          renderThumbnails();
+          renderCurrentSlide();
+          hideLoading();
+          offlineBadge.classList.add('show');
+          showStatus('Đang dùng phiên bản offline', '');
+        } else {
+          ControlCore.onError(e.message || 'Không thể kết nối');
+        }
+      });
+    }
+    
+    // === Init ===
+    document.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      initControlCore();
+    });
+  })();
+  </script>
+</body>
+</html>

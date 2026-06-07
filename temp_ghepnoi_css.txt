@@ -1,0 +1,120 @@
+﻿.ghep-left, .ghep-right { 
+  max-height: 420px; 
+  overflow: auto; 
+  padding: 14px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+}
+
+.ghep-left { 
+  order: 1 !important; 
+  width: 48%; 
+}
+
+.ghep-right { 
+  order: 2 !important; 
+  width: 48%; 
+}
+
+.ghep-slot { 
+  display: flex; 
+  align-items: center; 
+  padding: 12px; 
+  gap: 10px; 
+  background: white; 
+  margin-bottom: 10px;
+  border-radius: 10px;
+  border: 2px solid #e2e8f0;
+  transition: all 0.3s ease;
+}
+
+.ghep-slot .slot-label {
+  flex: 0 0 42%;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ghep-slot:hover {
+  border-color: #667eea;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+}
+
+.ghep-slot .slot-body { 
+  min-height: 45px; 
+  flex: 1; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  transition: all 0.3s ease;
+  padding: 6px;
+}
+
+.ghep-slot .slot-body:empty::before {
+  content: 'KÃ©o Ä‘Ã¡p Ã¡n vÃ o Ä‘Ã¢y';
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ghep-slot .slot-body:not(:empty) {
+  /* Giá»¯ Ã´ Ä‘Ã­ch rÃµ rÃ ng nhÆ°ng khÃ´ng "nuá»‘t" chip */
+  background: #f8fafc;
+  border-color: #10b981;
+  border-style: solid;
+}
+
+.ghep-slot .slot-body .ghep-item {
+  width: 100%;
+  text-align: center;
+  margin: 0;
+}
+
+.ghep-right .ghep-item {
+  width: 100%;
+}
+
+@media (max-width: 840px) {
+  .ghepnoi-wrap {
+    flex-direction: column;
+  }
+  .ghep-left, .ghep-right {
+    max-height: none;
+    width: 100% !important;
+  }
+}
+
+.ghep-item { 
+  padding: 10px 16px;
+  background: white;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-weight: 500;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.ghep-item:hover {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #667eea;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+}
+
+.ghep-item:active {
+  cursor: grabbing;
+}
+
+.ghep-item.from-target {
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+  border-color: #10b981;
+}
+/* thÃªm CSS cho áº£nh cÃ¢u há»i */
+.question-url { text-align:center; margin:12px 0; }
+.question-url img { max-width:100%; max-height:40vh; object-fit:contain; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.08); }

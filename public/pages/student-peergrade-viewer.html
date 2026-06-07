@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chấm bài bạn</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: #0f172a; color: #e5e7eb; }
+    
+    .container { min-height: 100vh; padding: 12px; }
+    
+    .header { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px; background: rgba(15,23,42,0.92); border-radius: 12px; margin-bottom: 12px; }
+    .title { font-weight: 1000; font-size: 15px; color: #e5e7eb; }
+    .subtitle { font-weight: 800; font-size: 12px; color: #94a3b8; }
+    .btn { border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 900; font-size: 12px; cursor: pointer; transition: all 0.12s ease; }
+    .btn.primary { background: #3b82f6; color: white; }
+    .btn.ghost { background: rgba(148,163,184,0.14); color: #e5e7eb; }
+    .btn.success { background: #22c55e; color: white; }
+    
+    /* Answer key display */
+    .answer-key { padding: 12px; background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); border-radius: 12px; margin-bottom: 12px; }
+    .answer-key-header { font-weight: 1000; font-size: 13px; color: #22c55e; margin-bottom: 10px; display: flex; gap: 8px; align-items: center; }
+    .answer-key-content { display: flex; gap: 12px; flex-wrap: wrap; }
+    .answer-key-text { flex: 1; min-width: 200px; font-size: 13px; line-height: 1.6; color: #e5e7eb; white-space: pre-wrap; background: rgba(255,255,255,0.04); padding: 10px; border-radius: 8px; }
+    .answer-key-image { max-width: 200px; border-radius: 8px; cursor: pointer; }
+    
+    /* Grid of submissions */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    
+    .card { background: rgba(15,23,42,0.7); border: 1px solid rgba(148,163,184,0.25); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.2s ease; position: relative; }
+    .card:hover { border-color: rgba(59,130,246,0.5); transform: translateY(-2px); }
+    .card.graded { border-color: rgba(34,197,94,0.5); }
+    .card.expanded { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(95vw, 700px); max-height: 95vh; z-index: 10000; cursor: default; border-color: #3b82f6; box-shadow: 0 25px 80px rgba(0,0,0,0.5); overflow: auto; }
+    .card.my-submission { border-color: rgba(251,191,36,0.4); background: rgba(251,191,36,0.05); }
+    
+    .card-image { background: rgba(2,6,23,0.55); display: grid; place-items: center; padding: 8px; min-height: 120px; }
+    .card-image img { max-width: 100%; max-height: 180px; display: block; border-radius: 8px; transition: all 0.2s ease; }
+    .card.expanded .card-image img { max-height: 45vh; max-width: 100%; }
+    
+    .card-meta { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .card-name { font-weight: 1000; font-size: 13px; color: #e5e7eb; }
+    .card-badge { display: inline-flex; align-items: center; gap: 4px; font-weight: 1000; font-size: 11px; color: #fbbf24; background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.3); padding: 3px 8px; border-radius: 999px; }
+    .card-badge.graded { color: #22c55e; background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.3); }
+    
+    /* Grading panel inside expanded card */
+    .grade-panel { padding: 12px; background: rgba(15,23,42,0.95); border-top: 1px solid rgba(148,163,184,0.25); display: none; }
+    .card.expanded .grade-panel { display: block; }
+    .grade-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    .grade-label { font-weight: 900; font-size: 12px; color: #94a3b8; min-width: 60px; }
+    .grade-stars { display: flex; gap: 4px; flex-wrap: wrap; }
+    .grade-star { width: 36px; height: 36px; border: 2px solid rgba(251,191,36,0.4); background: rgba(251,191,36,0.1); border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 900; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; color: #fbbf24; }
+    .grade-star:hover { border-color: #fbbf24; background: rgba(251,191,36,0.25); }
+    .grade-star.active { border-color: #fbbf24; background: #fbbf24; color: #0f172a; }
+    .grade-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+    
+    /* Overlay */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; display: none; }
+    .overlay.active { display: block; }
+    
+    .status { padding: 10px 0; font-weight: 800; font-size: 12px; color: #94a3b8; }
+    .status.success { color: #22c55e; }
+    .status.error { color: #ef4444; }
+    
+    /* Image modal */
+    .img-modal { position: fixed; inset: 0; z-index: 10001; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.9); }
+    .img-modal.active { display: flex; }
+    .img-modal img { max-width: 95vw; max-height: 95vh; border-radius: 12px; }
+    .img-modal-close { position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.9); border: none; font-size: 22px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container" id="container">
+    <div class="header">
+      <div>
+        <div class="title">🧑‍🤝‍🧑 Chấm bài bạn</div>
+        <div class="subtitle" id="subtitle">Đang tải...</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn ghost" id="refreshBtn">🔄</button>
+      </div>
+    </div>
+    
+    <div class="answer-key" id="answerKey" style="display:none;">
+      <div class="answer-key-header">📋 Đáp án mẫu</div>
+      <div class="answer-key-content" id="answerKeyContent"></div>
+    </div>
+    
+    <div class="status" id="status"></div>
+    <div class="grid" id="grid"></div>
+    <div class="overlay" id="overlay"></div>
+  </div>
+  
+  <div class="img-modal" id="imgModal">
+    <button class="img-modal-close" id="imgModalClose">✕</button>
+    <img id="imgModalImg" src="" alt="Ảnh phóng to" />
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const kind = params.get('kind') || 'paint';
+    const slideNumber = Number(params.get('slideNumber') || params.get('targetSlideNumber') || 0);
+    const studentName = params.get('studentName') || '';
+    const peerSlideNumber = Number(params.get('peerSlideNumber') || (900000 + slideNumber));
+    
+    const socket = window.io ? io() : null;
+    window.socket = socket;
+    
+    let submissions = [];
+    let answerKey = { text: '', imageUrl: '' };
+    let myGrades = new Map(); // studentName -> score
+    let expandedCardId = null;
+    
+    function $(id) { return document.getElementById(id); }
+    
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    
+    function normalizeName(s) {
+      return String(s || '').trim().toLowerCase();
+    }
+    
+    async function fetchJson(url, opts) {
+      try {
+        const res = await fetch(url, opts);
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+    
+    async function loadData() {
+      const status = $('status');
+      status.textContent = 'Đang tải...';
+      status.className = 'status';
+      
+      try {
+        const [subsData, answerData, gradeData] = await Promise.all([
+          fetchJson(`/api/submissions/${encodeURIComponent(slideNumber)}`),
+          fetchJson(`/api/submission-answer-key/${encodeURIComponent(kind)}/${encodeURIComponent(slideNumber)}`),
+          fetchJson(`/api/peergrade/state?graderName=${encodeURIComponent(studentName)}&targetSlideNumber=${encodeURIComponent(slideNumber)}&peerSlideNumber=${encodeURIComponent(peerSlideNumber)}`)
+        ]);
+        
+        // Load submissions
+        const subs = (subsData && subsData.success && Array.isArray(subsData.submissions)) ? subsData.submissions : [];
+        submissions = subs.filter(s => {
+          const type = String(s.type || '').toLowerCase();
+          if (kind === 'paint') return type === 'paint';
+          if (kind === 'mindmap') return type === 'mindmap';
+          if (kind === 'camera') return type === 'camera' || type === 'image';
+          return true;
+        });
+        
+        // Filter out own submission (can't grade yourself)
+        submissions = submissions.filter(s => normalizeName(s.studentName) !== normalizeName(studentName));
+        
+        // Load answer key
+        if (answerData && answerData.success) {
+          answerKey = { text: answerData.text || '', imageUrl: answerData.imageUrl || '' };
+        }
+        
+        // Load my existing grades from myGradesByTarget object
+        myGrades.clear();
+        if (gradeData && gradeData.success && gradeData.myGradesByTarget) {
+          Object.entries(gradeData.myGradesByTarget).forEach(([targetName, g]) => {
+            if (g && g.score !== undefined) {
+              myGrades.set(normalizeName(targetName), Number(g.score));
+            }
+          });
+        }
+        
+        status.textContent = submissions.length > 0 ? '' : 'Không có bài để chấm.';
+        renderAll();
+      } catch (e) {
+        status.textContent = `Lỗi: ${e.message}`;
+        status.className = 'status error';
+      }
+    }
+    
+    function renderAll() {
+      renderAnswerKey();
+      renderGrid();
+      updateSubtitle();
+    }
+    
+    function updateSubtitle() {
+      const gradedCount = myGrades.size;
+      const totalCount = submissions.length;
+      $('subtitle').textContent = `Slide ${slideNumber} • Đã chấm ${gradedCount}/${totalCount}`;
+    }
+    
+    function renderAnswerKey() {
+      const container = $('answerKey');
+      const content = $('answerKeyContent');
+      
+      if (!answerKey.text && !answerKey.imageUrl) {
+        container.style.display = 'none';
+        return;
+      }
+      
+      container.style.display = '';
+      let html = '';
+      if (answerKey.text) {
+        html += `<div class="answer-key-text">${escapeHtml(answerKey.text)}</div>`;
+      }
+      if (answerKey.imageUrl) {
+        html += `<img class="answer-key-image" src="${escapeHtml(answerKey.imageUrl)}" alt="Đáp án" onclick="showImageModal('${escapeHtml(answerKey.imageUrl)}')" />`;
+      }
+      content.innerHTML = html;
+    }
+    
+    function renderGrid() {
+      const grid = $('grid');
+      
+      if (submissions.length === 0) {
+        grid.innerHTML = '<div class="status">Không có bài để chấm.</div>';
+        return;
+      }
+      
+      grid.innerHTML = submissions.map((sub, idx) => {
+        const cardId = `card-${idx}`;
+        const name = escapeHtml(sub.studentName || 'Không tên');
+        const fp = escapeHtml(sub.filePath || '');
+        const isExpanded = expandedCardId === cardId;
+        const hasGrade = myGrades.has(normalizeName(sub.studentName));
+        const myScore = myGrades.get(normalizeName(sub.studentName));
+        
+        return `
+          <div class="card ${isExpanded ? 'expanded' : ''} ${hasGrade ? 'graded' : ''}" id="${cardId}" data-idx="${idx}">
+            <div class="card-image">
+              <img src="${fp}" alt="${name}" loading="lazy" />
+            </div>
+            <div class="card-meta">
+              <div class="card-name">${name}</div>
+              <div class="card-badge ${hasGrade ? 'graded' : ''}">
+                ${hasGrade ? `✅ Đã chấm: ${myScore}` : '⏳ Chưa chấm'}
+              </div>
+            </div>
+            <div class="grade-panel" id="${cardId}-grade">
+              ${renderGradePanel(sub, cardId, myScore)}
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      bindCardEvents();
+    }
+    
+    function renderGradePanel(sub, cardId, currentScore) {
+      const stars = [];
+      for (let i = 1; i <= 10; i++) {
+        const isActive = currentScore !== undefined && i <= currentScore;
+        stars.push(`<button class="grade-star ${isActive ? 'active' : ''}" data-score="${i}" data-card="${cardId}">${i}</button>`);
+      }
+      
+      return `
+        <div class="grade-row">
+          <div class="grade-label">Điểm:</div>
+          <div class="grade-stars">${stars.join('')}</div>
+        </div>
+        <div class="grade-actions">
+          <button class="btn ghost" id="${cardId}-close">Đóng</button>
+          <button class="btn success" id="${cardId}-save">💾 Lưu điểm</button>
+        </div>
+      `;
+    }
+    
+    function bindCardEvents() {
+      const cards = document.querySelectorAll('.card');
+      cards.forEach((card) => {
+        const idx = Number(card.dataset.idx);
+        const cardId = card.id;
+        
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.grade-panel') && !e.target.closest('.card-image')) return;
+          toggleCard(cardId);
+        });
+        
+        const stars = card.querySelectorAll('.grade-star');
+        stars.forEach((star) => {
+          star.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const score = Number(star.dataset.score);
+            highlightStars(cardId, score);
+            // Store temporarily
+            card.dataset.pendingScore = score;
+          });
+        });
+        
+        const closeBtn = $(`${cardId}-close`);
+        if (closeBtn) {
+          closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            collapseCard();
+          });
+        }
+        
+        const saveBtn = $(`${cardId}-save`);
+        if (saveBtn) {
+          saveBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            saveGrade(idx, cardId);
+          });
+        }
+      });
+    }
+    
+    function highlightStars(cardId, score) {
+      const card = $(cardId);
+      if (!card) return;
+      const stars = card.querySelectorAll('.grade-star');
+      stars.forEach((star) => {
+        const s = Number(star.dataset.score);
+        if (s <= score) {
+          star.classList.add('active');
+        } else {
+          star.classList.remove('active');
+        }
+      });
+    }
+    
+    function toggleCard(cardId) {
+      const overlay = $('overlay');
+      if (expandedCardId === cardId) {
+        collapseCard();
+      } else {
+        collapseCard();
+        expandedCardId = cardId;
+        const card = $(cardId);
+        if (card) card.classList.add('expanded');
+        if (overlay) overlay.classList.add('active');
+      }
+    }
+    
+    function collapseCard() {
+      if (expandedCardId) {
+        const card = $(expandedCardId);
+        if (card) card.classList.remove('expanded');
+      }
+      expandedCardId = null;
+      const overlay = $('overlay');
+      if (overlay) overlay.classList.remove('active');
+    }
+    
+    async function saveGrade(idx, cardId) {
+      const sub = submissions[idx];
+      if (!sub) return;
+      
+      const card = $(cardId);
+      const score = Number(card?.dataset?.pendingScore);
+      
+      if (!Number.isFinite(score) || score < 1 || score > 10) {
+        alert('Vui lòng chọn điểm từ 1 đến 10');
+        return;
+      }
+      
+      const status = $('status');
+      status.textContent = 'Đang lưu...';
+      status.className = 'status';
+      
+      try {
+        const resp = await fetchJson('/api/peergrade/grade', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            graderName: studentName,
+            targetStudentName: sub.studentName,
+            targetSlideNumber: slideNumber,
+            peerSlideNumber: peerSlideNumber,
+            score: score,
+            criteriaScores: [score]
+          })
+        });
+        
+        if (resp && resp.success) {
+          myGrades.set(normalizeName(sub.studentName), score);
+          collapseCard();
+          renderGrid();
+          updateSubtitle();
+          status.textContent = '✅ Đã lưu điểm';
+          status.className = 'status success';
+          
+          // Broadcast update
+          if (socket) {
+            socket.emit('peergradeChanged', {
+              targetSlideNumber: slideNumber,
+              peerSlideNumber: peerSlideNumber
+            });
+          }
+        } else {
+          status.textContent = '❌ Lỗi lưu điểm';
+          status.className = 'status error';
+        }
+      } catch (e) {
+        status.textContent = `❌ ${e.message}`;
+        status.className = 'status error';
+      }
+    }
+    
+    function showImageModal(src) {
+      const modal = $('imgModal');
+      const img = $('imgModalImg');
+      if (modal && img) {
+        img.src = src;
+        modal.classList.add('active');
+      }
+    }
+    
+    function hideImageModal() {
+      const modal = $('imgModal');
+      if (modal) modal.classList.remove('active');
+    }
+    
+    // Events
+    $('refreshBtn').addEventListener('click', loadData);
+    $('overlay').addEventListener('click', collapseCard);
+    $('imgModalClose').addEventListener('click', hideImageModal);
+    $('imgModal').addEventListener('click', (e) => {
+      if (e.target === $('imgModal')) hideImageModal();
+    });
+    
+    // Socket events
+    if (socket) {
+      socket.on('answerKeyUpdated', (payload) => {
+        if (payload?.kind === kind && Number(payload?.slideNumber) === slideNumber) {
+          loadData();
+        }
+      });
+      
+      socket.on('studentSubmitted', (data) => {
+        if (Number(data?.slideNumber) === slideNumber) {
+          loadData();
+        }
+      });
+      
+      socket.on('peergradePopupClose', (payload) => {
+        if (payload?.kind === kind && Number(payload?.targetSlideNumber) === slideNumber) {
+          window.close();
+        }
+      });
+    }
+    
+    // Init
+    loadData();
+  </script>
+</body>
+</html>

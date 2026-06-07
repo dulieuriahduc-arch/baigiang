@@ -1,0 +1,9 @@
+window.questionsData = [
+  `Bài 13 Hoàn thiện bảng tính quản lí tài chính gia đình`,
+  //Tiêu đề bài học
+  {
+    type: "info",
+    id: "s_1774373207924_153eacd2d4af38",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_bdae5b68d26508_19d20e27f74","name":"","elements":[{"id":"text_9001c237c878c8_19d27774692","type":"text","x":80,"y":80,"w":1760,"h":180,"rotate":0,"z":1,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":100,"color":"#0f172a","align":"center","bg":"transparent","_qRole":"prompt","_qType":"essay"},"html":"<b>Nội dung câu hỏi</b>","animations":[],"bundleId":"qb_mn6pqd8yl05o"},{"id":"question_be9f80780a2138_19d2777469c","type":"question","x":133.98532365069423,"y":541.760246814836,"w":560,"h":320,"rotate":0,"z":2,"locked":false,"style":{"stroke":"#334155","strokeWidth":2,"fontSize":30,"color":"#0f172a","bg":"#ffffff"},"q":{"type":"essay","text":"Viết câu trả lời:"},"animations":[],"bundleId":"qb_mn6pqd8yl05o"}]}],"activePage":0},
+  }
+];

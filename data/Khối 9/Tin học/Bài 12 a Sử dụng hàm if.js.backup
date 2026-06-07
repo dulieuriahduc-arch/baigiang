@@ -1,0 +1,10 @@
+window.questionsData = [
+  `Bài 12 a sử dụng hàm if`,
+  //Tiêu đề bài học
+  {
+    type: "essay",
+    id: "s_1772079794232_dc2dccf49112b",
+    placeholder: "Nhập câu tr? lại...",
+    questionDesign: {"stage":{"width":960,"height":280},"background":{"color":"transparent"},"layout":"text-only","elements":[{"id":"txt_main","type":"text","x":20,"y":20,"w":920,"h":80,"z":1,"html":"Nhập nội dung câu hỏi...","style":{"fontSize":24,"color":"#1e293b","align":"left"}}]},
+  }
+];

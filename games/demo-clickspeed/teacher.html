@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Demo Click Tốc Độ (Teacher)</title>
+  <link rel="stylesheet" href="/games/demo-clickspeed/style.css" />
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <div class="title">⚡ Demo: Click tốc độ</div>
+        <div class="sub">Teacher view (xem trước). HS sẽ gửi điểm sau khi hoàn thành.</div>
+      </div>
+      <div class="badge" id="roleBadge">Teacher</div>
+    </div>
+
+    <div class="stage">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="overlay" id="overlay">
+        <div class="panel">
+          <h3>Điều khiển</h3>
+          <p>Nhấn bắt đầu để chạy thử. (Trong Master câu hỏi thật, sẽ sync theo giáo viên.)</p>
+          <div class="row">
+            <button class="btn btn-primary" id="btnStart" type="button">▶ Bắt đầu</button>
+            <button class="btn btn-secondary" id="btnReset" type="button">↺ Reset</button>
+          </div>
+          <div class="kv">
+            <div class="box"><div class="k">Điểm</div><div class="v" id="scoreVal">0</div></div>
+            <div class="box"><div class="k">Thời gian</div><div class="v" id="timeVal">10</div></div>
+          </div>
+          <div class="sub" style="margin-top:10px;" id="statusText">Sẵn sàng</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/games/demo-clickspeed/game.js"></script>
+  <script>
+    // Provide role/master params for consistency
+    try {
+      const u = new URL(window.location.href);
+      if (!u.searchParams.get('role')) {
+        u.searchParams.set('role', 'teacher');
+        history.replaceState(null, '', u.toString());
+      }
+    } catch {}
+  </script>
+</body>
+</html>

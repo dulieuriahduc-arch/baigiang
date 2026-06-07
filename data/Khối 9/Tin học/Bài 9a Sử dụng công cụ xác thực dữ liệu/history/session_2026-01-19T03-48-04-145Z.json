@@ -1,0 +1,33 @@
+{
+  "sessionId": "session_2026-01-19T03-48-04-145Z",
+  "sessionName": "Tiết sáng - 9/1 (19/1/2026)",
+  "lessonPath": "data/Khối 9/Tin học/Bài 9a Sử dụng công cụ xác thực dữ liệu.js",
+  "lessonTitle": "Bài 9a Test",
+  "teachMode": "no-device",
+  "className": "9/1",
+  "createdAt": "2026-01-19T03:48:04.145Z",
+  "endedAt": null,
+  "students": [
+    {
+      "rosterId": 0,
+      "name": "Nguyen Van A",
+      "groupName": null,
+      "groupIndex": null,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 1,
+      "name": "Tran Thi B",
+      "groupName": null,
+      "groupIndex": null,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    }
+  ],
+  "groups": []
+}

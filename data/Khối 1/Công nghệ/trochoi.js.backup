@@ -1,0 +1,90 @@
+window.questionsData = [
+  `Trò chơi`,
+  //Tiêu đề bài học
+  {
+    text: `Trò chơi tốc độ`,
+    type: "master",
+    id: "s_1766881313925_0b1921e862bbe8",
+    gameType: "race",
+    url: "https://boidapchay.com/wp-content/uploads/2020/04/1_WE4VrT-yNiMUCYhNHdeJOQ@2x.jpeg",
+  },
+  {
+    text: `1+1=`,
+    type: "choice",
+    id: "s_1766881545266_7a2416670a7b2",
+    parentMasterId: "s_1766881313925_0b1921e862bbe8",
+    options: `1
+2
+3
+4`,
+    answer: 1,
+  },
+  {
+    text: `số chẵn`,
+    type: "multiple",
+    id: "s_1766881606849_4e84ee7f73c2e",
+    parentMasterId: "s_1766881313925_0b1921e862bbe8",
+    options: `1
+2
+3
+4`,
+    answer: [1,3],
+  },
+  {
+    text: `Gà 2 chân`,
+    type: "boolean",
+    id: "s_1766881640240_fb7b759fb72f88",
+    parentMasterId: "s_1766881313925_0b1921e862bbe8",
+    answer: true,
+  },
+  {
+    text: `Câu _ mới`,
+    type: "fill",
+    id: "s_1766881662881_19a85158af20f",
+    parentMasterId: "s_1766881313925_0b1921e862bbe8",
+    answer: `hỏi`,
+  },
+  {
+    text: `_ hỏi _`,
+    type: "fillkeotha",
+    id: "s_1766881721360_e689b208b5cf4",
+    parentMasterId: "s_1766881313925_0b1921e862bbe8",
+    options: `Câu
+mới`,
+    answer: ["Câu","mới"],
+  },
+  {
+    text: `Sắp xếp đúng thứ tự`,
+    type: "sort",
+    id: "s_1766881748383_e72384bb0d08b",
+    parentMasterId: "s_1766881313925_0b1921e862bbe8",
+    answer: `1
+2
+3
+4`,
+  },
+  {
+    text: `Sắp xếp đúng thứ tự`,
+    type: "sapxepcau",
+    id: "s_1766881793447_1826be7aecd6",
+    parentMasterId: "s_1766881313925_0b1921e862bbe8",
+    answer: `a/b/c/d`,
+  },
+  {
+    text: `Sắp xếp đúng thứ tự`,
+    type: "ghepnoi",
+    id: "s_1766881815678_ed0795fd7539e8",
+    parentMasterId: "s_1766881313925_0b1921e862bbe8",
+    answer: `1_a
+2_b
+_`,
+  },
+  {
+    text: `Sắp xếp đúng thứ tự`,
+    type: "ghephinh",
+    id: "s_1766881853022_f7acc2ef9ae7f8",
+    parentMasterId: "s_1766881313925_0b1921e862bbe8",
+    answer: `hổ_https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Siberian_Tiger_Elroy_from_Zoo_Duisburg%2C_Germany_%2827791444752%29.jpg/250px-Siberian_Tiger_Elroy_from_Zoo_Duisburg%2C_Germany_%2827791444752%29.jpg
+Voi_https://static.tuoitre.vn/tto/i/s626/2014/09/30/fQdwyJvC.jpg`,
+  }
+];

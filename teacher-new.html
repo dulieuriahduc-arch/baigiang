@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giáo viên - Bài giảng</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👨‍🏫</text></svg>">
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+    
+    /* Layout chính */
+    .app { display: flex; height: 100%; }
+    
+    /* Sidebar */
+    .sidebar { width: 280px; background: #1e293b; display: flex; flex-direction: column; border-right: 1px solid #334155; }
+    .sidebar-header { padding: 16px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); }
+    .sidebar-header h1 { font-size: 16px; font-weight: 700; }
+    .sidebar-header .lesson-code { font-size: 28px; font-weight: 900; letter-spacing: 4px; margin-top: 8px; cursor: pointer; }
+    .sidebar-header .lesson-title { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+    
+    /* Danh sách slide */
+    .slides-list { flex: 1; overflow-y: auto; padding: 10px; }
+    .slide-thumb { display: flex; align-items: center; gap: 10px; padding: 10px; margin-bottom: 6px; background: #334155; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+    .slide-thumb:hover { background: #475569; }
+    .slide-thumb.active { background: #3b82f6; }
+    .slide-thumb .num { width: 24px; height: 24px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .slide-thumb .title { flex: 1; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .slide-thumb .type { font-size: 10px; background: rgba(255,255,255,0.15); padding: 2px 6px; border-radius: 4px; }
+    
+    /* Danh sách học sinh */
+    .students-panel { padding: 10px; border-top: 1px solid #334155; max-height: 200px; overflow-y: auto; }
+    .students-panel h3 { font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
+    .student-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: #334155; border-radius: 6px; margin-bottom: 4px; font-size: 12px; }
+    .student-item .status { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .student-item .status.offline { background: #64748b; }
+    
+    /* Main - vùng hiển thị slide */
+    .main { flex: 1; display: flex; flex-direction: column; background: #0f172a; }
+    
+    /* Toolbar */
+    .toolbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #1e293b; border-bottom: 1px solid #334155; }
+    .toolbar button { padding: 8px 16px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .toolbar .btn-prev, .toolbar .btn-next { background: #334155; color: #e2e8f0; }
+    .toolbar .btn-prev:hover, .toolbar .btn-next:hover { background: #475569; }
+    .toolbar .btn-present { background: #10b981; color: #fff; }
+    .toolbar .btn-present:hover { background: #059669; }
+    .toolbar .btn-answer { background: #f59e0b; color: #fff; }
+    .toolbar .btn-answer:hover { background: #d97706; }
+    .toolbar .slide-info { margin-left: auto; font-size: 13px; color: #94a3b8; }
+    
+    /* Vùng slide - IFRAME KHÔNG BORDER */
+    .slide-viewport { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .slide-frame { width: 100%; max-width: calc(100vh * 16 / 9 - 80px); aspect-ratio: 16 / 9; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+    .slide-frame iframe { width: 100%; height: 100%; border: 0; }
+    
+    /* Fullscreen mode */
+    body.fullscreen .sidebar { display: none; }
+    body.fullscreen .toolbar { display: none; }
+    body.fullscreen .slide-viewport { padding: 0; }
+    body.fullscreen .slide-frame { max-width: 100%; border-radius: 0; box-shadow: none; }
+    
+    /* Login overlay */
+    .login-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.98); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+    .login-box { background: #fff; padding: 32px; border-radius: 16px; width: 360px; color: #0f172a; }
+    .login-box h2 { margin-bottom: 20px; text-align: center; }
+    .login-box input, .login-box select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+    .login-box button { width: 100%; padding: 12px; background: #3b82f6; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .login-box button:hover { background: #2563eb; }
+    .login-box .error { color: #ef4444; font-size: 13px; text-align: center; margin-top: 10px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Login Overlay -->
+  <div id="loginOverlay" class="login-overlay">
+    <div class="login-box">
+      <h2>👨‍🏫 Đăng nhập Giáo viên</h2>
+      <select id="loginSchool">
+        <option value="">-- Chọn trường --</option>
+      </select>
+      <input type="text" id="loginUser" placeholder="Tên đăng nhập">
+      <input type="password" id="loginPass" placeholder="Mật khẩu">
+      <button onclick="doLogin()">Đăng nhập</button>
+      <div id="loginError" class="error"></div>
+    </div>
+  </div>
+  
+  <!-- Main App -->
+  <div class="app hidden" id="mainApp">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h1>👨‍🏫 Giáo viên</h1>
+        <div class="lesson-code" id="lessonCode" onclick="copyCode()">------</div>
+        <div class="lesson-title" id="lessonTitle">Chưa chọn bài</div>
+      </div>
+      
+      <div class="slides-list" id="slidesList">
+        <!-- Render từ JS -->
+      </div>
+      
+      <div class="students-panel">
+        <h3>👥 Học sinh online (<span id="studentCount">0</span>)</h3>
+        <div id="studentsList"></div>
+      </div>
+    </div>
+    
+    <!-- Main -->
+    <div class="main">
+      <div class="toolbar">
+        <button class="btn-prev" onclick="prevSlide()">← Trước</button>
+        <button class="btn-next" onclick="nextSlide()">Sau →</button>
+        <button class="btn-present" onclick="toggleFullscreen()">🖥️ Trình chiếu</button>
+        <button class="btn-answer" onclick="showAnswer()">✅ Đáp án</button>
+        <div class="slide-info">Slide <span id="currentSlideNum">0</span>/<span id="totalSlides">0</span></div>
+      </div>
+      
+      <div class="slide-viewport">
+        <div class="slide-frame">
+          <iframe id="slideFrame" src="modules/slide-frame/slide-frame.html"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== CONFIG ==========
+    const API_BASE = '';
+    let socket = null;
+    let lessonData = null;
+    let slides = [];
+    let currentSlideIndex = 0;
+    let roomCode = '';
+    let students = [];
+    
+    // ========== SOCKET ==========
+    function initSocket() {
+      socket = io(window.location.origin, { transports: ['websocket', 'polling'] });
+      
+      socket.on('connect', () => {
+        console.log('[Socket] Connected:', socket.id);
+        if (roomCode) {
+          socket.emit('teacherJoin', { room: roomCode });
+        }
+      });
+      
+      socket.on('studentJoined', (data) => {
+        console.log('[Socket] Student joined:', data);
+        if (!students.find(s => s.id === data.id)) {
+          students.push(data);
+          renderStudents();
+        }
+      });
+      
+      socket.on('studentLeft', (data) => {
+        students = students.filter(s => s.id !== data.id);
+        renderStudents();
+      });
+      
+      socket.on('studentAnswer', (data) => {
+        console.log('[Socket] Student answer:', data);
+        // TODO: Xử lý đáp án học sinh
+      });
+    }
+    
+    function renderStudents() {
+      const list = document.getElementById('studentsList');
+      document.getElementById('studentCount').textContent = students.length;
+      list.innerHTML = students.map(s => `
+        <div class="student-item">
+          <div class="status"></div>
+          <span>${s.name || s.id}</span>
+        </div>
+      `).join('');
+    }
+    
+    // ========== LOGIN ==========
+    async function loadSchools() {
+      try {
+        const res = await fetch(API_BASE + '/api/schools');
+        const data = await res.json();
+        const select = document.getElementById('loginSchool');
+        select.innerHTML = '<option value="">-- Chọn trường --</option>' + 
+          data.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      } catch (e) {
+        console.error('Load schools error:', e);
+      }
+    }
+    
+    async function doLogin() {
+      const school = document.getElementById('loginSchool').value;
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      
+      if (!user || !pass) {
+        document.getElementById('loginError').textContent = 'Vui lòng nhập đầy đủ thông tin';
+        return;
+      }
+      
+      try {
+        const res = await fetch(API_BASE + '/api/teacher/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ school, username: user, password: pass })
+        });
+        const data = await res.json();
+        
+        if (data.success) {
+          localStorage.setItem('teacherToken', data.token);
+          document.getElementById('loginOverlay').classList.add('hidden');
+          document.getElementById('mainApp').classList.remove('hidden');
+          initSocket();
+          loadLessons();
+        } else {
+          document.getElementById('loginError').textContent = data.message || 'Đăng nhập thất bại';
+        }
+      } catch (e) {
+        // Demo mode - skip login
+        document.getElementById('loginOverlay').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        initSocket();
+        loadDemoLesson();
+      }
+    }
+    
+    // ========== LESSON ==========
+    async function loadLessons() {
+      // TODO: Load danh sách bài từ API
+      loadDemoLesson();
+    }
+    
+    function loadDemoLesson() {
+      // Demo data
+      lessonData = {
+        title: 'Bài học Demo',
+        code: Math.random().toString(36).substring(2, 8).toUpperCase()
+      };
+      
+      slides = [
+        { id: 1, qtype: 'info', title: 'Giới thiệu', content: '<h1>Chào mừng!</h1><p>Đây là bài học demo.</p>' },
+        { id: 2, qtype: 'choice', title: 'Câu 1', question: 'Thủ đô Việt Nam là?', options: ['Hà Nội', 'HCM', 'Đà Nẵng', 'Huế'], answer: 0 },
+        { id: 3, qtype: 'boolean', title: 'Câu 2', question: 'Trái đất quay quanh Mặt trời?', answer: true },
+        { id: 4, qtype: 'multiple', title: 'Câu 3', question: 'Chọn số chẵn:', options: ['1', '2', '3', '4', '5', '6'], answer: [1, 3, 5] },
+        { id: 5, qtype: 'fill', title: 'Câu 4', question: 'Việt Nam có ___ tỉnh thành.', answer: '63' }
+      ];
+      
+      roomCode = lessonData.code;
+      document.getElementById('lessonCode').textContent = roomCode;
+      document.getElementById('lessonTitle').textContent = lessonData.title;
+      document.getElementById('totalSlides').textContent = slides.length;
+      
+      if (socket && socket.connected) {
+        socket.emit('teacherJoin', { room: roomCode });
+      }
+      
+      renderSlidesList();
+      goToSlide(0);
+    }
+    
+    function renderSlidesList() {
+      const list = document.getElementById('slidesList');
+      list.innerHTML = slides.map((s, i) => `
+        <div class="slide-thumb ${i === currentSlideIndex ? 'active' : ''}" onclick="goToSlide(${i})">
+          <div class="num">${i + 1}</div>
+          <div class="title">${s.title || s.question || 'Slide ' + (i + 1)}</div>
+          <div class="type">${s.qtype}</div>
+        </div>
+      `).join('');
+    }
+    
+    // ========== SLIDE CONTROL ==========
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      currentSlideIndex = index;
+      document.getElementById('currentSlideNum').textContent = index + 1;
+      
+      renderSlidesList();
+      
+      // Gửi slide đến iframe
+      const frame = document.getElementById('slideFrame');
+      if (frame.contentWindow) {
+        frame.contentWindow.postMessage({ type: 'render-slide', data: slides[index] }, '*');
+      }
+      
+      // Gửi đến học sinh qua socket
+      if (socket && socket.connected) {
+        socket.emit('slideChange', { room: roomCode, slide: slides[index], index });
+      }
+    }
+    
+    function prevSlide() { goToSlide(currentSlideIndex - 1); }
+    function nextSlide() { goToSlide(currentSlideIndex + 1); }
+    
+    function showAnswer() {
+      const slide = slides[currentSlideIndex];
+      if (socket && socket.connected) {
+        socket.emit('showAnswer', { room: roomCode, slide, index: currentSlideIndex });
+      }
+      // Gửi lệnh hiện đáp án đến iframe
+      const frame = document.getElementById('slideFrame');
+      if (frame.contentWindow) {
+        frame.contentWindow.postMessage({ type: 'show-answer', data: slide }, '*');
+      }
+    }
+    
+    function toggleFullscreen() {
+      document.body.classList.toggle('fullscreen');
+    }
+    
+    function copyCode() {
+      navigator.clipboard.writeText(roomCode);
+      alert('Đã copy mã: ' + roomCode);
+    }
+    
+    // ========== KEYBOARD ==========
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') nextSlide();
+      if (e.key === 'Escape') document.body.classList.remove('fullscreen');
+      if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    });
+    
+    // ========== INIT ==========
+    window.addEventListener('message', (e) => {
+      if (e.data?.type === 'slide-frame-ready') {
+        console.log('[Teacher] Slide frame ready');
+        if (slides.length > 0) {
+          goToSlide(currentSlideIndex);
+        }
+      }
+    });
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSchools();
+      
+      // Auto login nếu đã có token
+      if (localStorage.getItem('teacherToken')) {
+        document.getElementById('loginOverlay').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        initSocket();
+        loadLessons();
+      }
+    });
+  </script>
+</body>
+</html>

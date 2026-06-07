@@ -1,0 +1,33 @@
+window.questionsData = [
+  `test master câu hỏi`,
+  //TiÃªu Ä‘á» bÃ i há»c
+  {
+    text: `Trò chơi mê cung`,
+    type: "master",
+    id: "s_1767026385090_318a86b31d5a8",
+    gameType: "web:maze-quest",
+  },
+  {
+    text: `1+1=2`,
+    type: "boolean",
+    id: "s_1767026436297_84f7a3553b9bb8",
+    parentMasterId: "s_1767026385090_318a86b31d5a8",
+    answer: true,
+  },
+  {
+    text: `Chọn số lẻ`,
+    type: "choice",
+    id: "s_1767095521455_a9e8ad636b12e8",
+    parentMasterId: "s_1767026385090_318a86b31d5a8",
+    options: `1
+2
+4
+6`,
+    answer: 0,
+  },
+  {
+    type: "info",
+    id: "s_1767115593036_3481a0011fe95",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_7dfc12f1ac76e8_19b704c2b45","name":"","elements":[{"id":"question_57593f56c4381_19b704c3a49","type":"question","x":763.8604757834165,"y":635.3201680608621,"w":560,"h":110,"rotate":0,"z":0,"locked":false,"style":{"stroke":"transparent","strokeWidth":0,"fontSize":30,"color":"#0f172a","bg":"transparent"},"q":{"type":"boolean","text":"","answer":true},"tfLayout":true,"bundleId":"tf_81c74f9175b38_19b704c3a48"},{"id":"text_a5c1dee6bf8af_19b704c3a60","type":"text","x":623.7524504158805,"y":198.42459352619466,"w":720,"h":142,"rotate":0,"z":1,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":36,"color":"#0f172a","bg":"transparent","bold":true},"html":"<div><br></div>","bundleId":"tf_81c74f9175b38_19b704c3a48","bindQuestionId":"question_57593f56c4381_19b704c3a49","editorOnly":true}]}],"activePage":0},
+  }
+];

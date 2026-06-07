@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý chấm bài giấy</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e5e7eb; min-height: 100vh; }
+    .topbar { padding: 12px 24px; background: rgba(15,23,42,0.95); border-bottom: 1px solid rgba(148,163,184,0.2); display: flex; align-items: center; justify-content: space-between; }
+    .topbar h2 { font-size: 18px; font-weight: 900; }
+    .topbar a { color: #3b82f6; text-decoration: none; font-size: 13px; font-weight: 700; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 24px; }
+    .btn { border: 0; border-radius: 10px; padding: 8px 16px; font-weight: 800; font-size: 13px; cursor: pointer; transition: all 0.12s; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-primary { background: #3b82f6; color: #fff; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-secondary { background: rgba(148,163,184,0.15); color: #e5e7eb; }
+    .btn-secondary:hover { background: rgba(148,163,184,0.25); }
+    .btn-sm { padding: 4px 10px; font-size: 11px; }
+    .card { background: rgba(30,41,59,0.95); border: 1px solid rgba(148,163,184,0.2); border-radius: 12px; padding: 16px; margin-bottom: 12px; cursor: pointer; transition: border-color 0.15s; }
+    .card:hover { border-color: #3b82f6; }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .card-title { font-size: 16px; font-weight: 800; }
+    .card-meta { display: flex; gap: 12px; font-size: 12px; color: #94a3b8; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-blue { background: rgba(59,130,246,0.2); color: #3b82f6; }
+    .badge-green { background: rgba(34,197,94,0.2); color: #22c55e; }
+    .badge-yellow { background: rgba(245,158,11,0.2); color: #f59e0b; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(148,163,184,0.12); text-align: left; }
+    th { color: #94a3b8; font-weight: 700; font-size: 11px; text-transform: uppercase; }
+    tr:hover td { background: rgba(59,130,246,0.06); }
+    .stats { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .stat-card { flex: 1; min-width: 120px; background: rgba(30,41,59,0.8); border: 1px solid rgba(148,163,184,0.15); border-radius: 12px; padding: 16px; text-align: center; }
+    .stat-val { font-size: 28px; font-weight: 900; }
+    .stat-label { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+    .empty { text-align: center; padding: 60px 20px; color: #64748b; }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .detail-header { margin-bottom: 20px; }
+    .detail-header h3 { font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+    .loading { text-align: center; padding: 40px; color: #94a3b8; }
+    .img-thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; cursor: pointer; background: #1e293b; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+    .modal-bg img { max-width: 90vw; max-height: 90vh; border-radius: 12px; }
+    .qr-area { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 12px 0; }
+    .qr-area img { border-radius: 8px; background: #fff; padding: 6px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h2>📊 Quản lý chấm bài giấy</h2>
+    <a href="/pages/lessons.html">← Quay lại</a>
+  </div>
+  <div class="container" id="app"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script>
+  (function() {
+    'use strict';
+    var app = document.getElementById('app');
+    var token = localStorage.getItem('teacherToken') || sessionStorage.getItem('teacherToken') || '';
+    var currentView = 'list'; // list | detail
+    var currentSessionId = null;
+
+    if (!token) {
+      app.innerHTML = '<div class="empty"><div class="empty-icon">🔒</div><p>Bạn cần đăng nhập trước</p><a href="/pages/lessons.html" class="btn btn-primary" style="margin-top:12px;">Đăng nhập</a></div>';
+      return;
+    }
+
+    function render() {
+      if (currentView === 'detail') renderDetail();
+      else renderList();
+    }
+
+    // ============ LIST ============
+    function renderList() {
+      app.innerHTML = '<div class="loading">⏳ Đang tải...</div>';
+      fetch('/api/paper-grader/sessions', { headers: { 'X-Teacher-Token': token } })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (!data.success) { app.innerHTML = '<div class="empty"><p>Lỗi: ' + esc(data.message || '') + '</p></div>'; return; }
+          if (!data.sessions.length) {
+            app.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><p>Chưa có bài kiểm tra nào</p><p style="margin-top:8px;font-size:13px;color:#64748b;">Mở "Chấm bài giấy" từ trang bài giảng để tạo mới</p></div>';
+            return;
+          }
+          app.innerHTML = '';
+          var header = document.createElement('div');
+          header.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;';
+          header.innerHTML = '<h3 style="font-size:16px;font-weight:800;">📋 Danh sách bài kiểm tra (' + data.sessions.length + ')</h3>';
+          app.appendChild(header);
+
+          data.sessions.forEach(function(s) {
+            var card = document.createElement('div');
+            card.className = 'card';
+            var date = s.createdAt ? new Date(s.createdAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+            card.innerHTML =
+              '<div class="card-header"><div class="card-title">' + esc(s.testName) + '</div>'
+              + '<div><button class="btn btn-danger btn-sm" data-del="' + s.id + '">🗑️ Xóa</button></div></div>'
+              + '<div class="card-meta">'
+              + '<span>📚 Lớp: <span class="badge badge-blue">' + esc(s.className || '—') + '</span></span>'
+              + '<span>❓ Số câu: <strong>' + (s.marksCount || 0) + '</strong></span>'
+              + '<span>📝 Đã chấm: <span class="badge badge-green">' + (s.resultsCount || 0) + ' bài</span></span>'
+              + '<span>📅 ' + date + '</span>'
+              + (s.teacherName ? '<span>👤 ' + esc(s.teacherName) + '</span>' : '')
+              + (s.ready ? '' : '<span class="badge badge-yellow">⏳ Chưa có đáp án</span>')
+              + '</div>';
+            card.onclick = function(e) {
+              if (e.target.dataset.del) return;
+              currentSessionId = s.id; currentView = 'detail'; render();
+            };
+            card.querySelector('[data-del]').onclick = function(e) {
+              e.stopPropagation();
+              if (!confirm('Xóa bài kiểm tra "' + s.testName + '"?\nTất cả ảnh bài đã chấm sẽ bị xóa theo.')) return;
+              fetch('/api/paper-grader/session/' + s.id, { method: 'DELETE', headers: { 'X-Teacher-Token': token } })
+                .then(function(r) { return r.json(); })
+                .then(function(d) { if (d.success) render(); else alert('Lỗi: ' + (d.message || '')); })
+                .catch(function(e) { alert('Lỗi: ' + e.message); });
+            };
+            app.appendChild(card);
+          });
+        })
+        .catch(function(e) { app.innerHTML = '<div class="empty"><p>Lỗi kết nối: ' + esc(e.message) + '</p></div>'; });
+    }
+
+    // ============ DETAIL ============
+    function renderDetail() {
+      app.innerHTML = '<div class="loading">⏳ Đang tải...</div>';
+      fetch('/api/paper-grader/session/' + currentSessionId + '/results', { headers: { 'X-Teacher-Token': token } })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (!data.success) { app.innerHTML = '<div class="empty"><p>Lỗi: ' + esc(data.message || '') + '</p></div>'; return; }
+          app.innerHTML = '';
+          var s = data.session;
+          var results = data.results || [];
+
+          // Nút về list
+          var backRow = document.createElement('div');
+          backRow.style.cssText = 'margin-bottom:16px;';
+          var backBtn = document.createElement('button');
+          backBtn.className = 'btn btn-secondary';
+          backBtn.textContent = '← Danh sách bài kiểm tra';
+          backBtn.onclick = function() { currentView = 'list'; render(); };
+          backRow.appendChild(backBtn);
+          app.appendChild(backRow);
+
+          // Header
+          var hdr = document.createElement('div');
+          hdr.className = 'detail-header';
+          var date = s.createdAt ? new Date(s.createdAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+          hdr.innerHTML = '<h3>' + esc(s.testName) + '</h3>'
+            + '<div class="card-meta"><span>📚 Lớp: <span class="badge badge-blue">' + esc(s.className || '—') + '</span></span>'
+            + '<span>📝 Thang điểm: <strong>' + s.totalPoints + '</strong></span>'
+            + '<span>❓ Số câu: <strong>' + (s.masterMarks || []).length + '</strong></span>'
+            + '<span>📅 ' + date + '</span>'
+            + (s.teacherName ? '<span>👤 ' + esc(s.teacherName) + '</span>' : '')
+            + '</div>';
+          app.appendChild(hdr);
+
+          // QR code
+          if (data.session.scanToken) {
+            var qrArea = document.createElement('div');
+            qrArea.className = 'qr-area';
+            qrArea.id = 'manageQR';
+            app.appendChild(qrArea);
+            generateQR(qrArea, s.id, data.session.scanToken);
+          }
+
+          if (!results.length) {
+            app.innerHTML += '<div class="empty" style="padding:30px;"><div class="empty-icon">📝</div><p>Chưa có kết quả chấm bài nào</p></div>';
+            return;
+          }
+
+          // Thống kê
+          var scores = results.map(function(r) { return r.score || 0; });
+          var avg = (scores.reduce(function(a, b) { return a + b; }, 0) / scores.length).toFixed(1);
+          var max = Math.max.apply(null, scores);
+          var min = Math.min.apply(null, scores);
+          var passCount = scores.filter(function(sc) { return sc >= s.totalPoints * 0.5; }).length;
+
+          var statsDiv = document.createElement('div');
+          statsDiv.className = 'stats';
+          statsDiv.innerHTML =
+            '<div class="stat-card"><div class="stat-val" style="color:#3b82f6;">' + avg + '</div><div class="stat-label">Trung bình</div></div>'
+            + '<div class="stat-card"><div class="stat-val" style="color:#22c55e;">' + max + '</div><div class="stat-label">Cao nhất</div></div>'
+            + '<div class="stat-card"><div class="stat-val" style="color:#ef4444;">' + min + '</div><div class="stat-label">Thấp nhất</div></div>'
+            + '<div class="stat-card"><div class="stat-val" style="color:#f59e0b;">' + passCount + '/' + results.length + '</div><div class="stat-label">Đạt (≥50%)</div></div>';
+          app.appendChild(statsDiv);
+
+          // Bảng kết quả
+          var tableWrap = document.createElement('div');
+          tableWrap.style.cssText = 'overflow-x:auto;';
+          var table = document.createElement('table');
+          table.innerHTML = '<thead><tr><th>STT</th><th>Họ tên</th><th>Điểm</th><th>Đúng</th><th>Thời gian</th><th>Ảnh</th><th></th></tr></thead>';
+          var tbody = document.createElement('tbody');
+          results.forEach(function(r, i) {
+            var tr = document.createElement('tr');
+            var scoreColor = (r.score || 0) >= s.totalPoints * 0.5 ? '#22c55e' : '#ef4444';
+            var time = r.timestamp ? new Date(r.timestamp).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+            var imgCell = '';
+            if (r.imageFile && data.session.scanToken) {
+              imgCell = '<img class="img-thumb" data-img="/api/paper-grader/image/' + s.id + '/' + r.imageFile + '?token=' + encodeURIComponent(data.session.scanToken) + '" src="/api/paper-grader/image/' + s.id + '/' + r.imageFile + '?token=' + encodeURIComponent(data.session.scanToken) + '" alt="Ảnh">';
+            }
+            tr.innerHTML = '<td>' + (i + 1) + '</td>'
+              + '<td style="font-weight:700;">' + esc(r.studentName || '?') + '</td>'
+              + '<td style="font-weight:900;color:' + scoreColor + ';">' + (r.score || 0) + ' / ' + s.totalPoints + '</td>'
+              + '<td>' + (r.correctCount || 0) + ' / ' + (r.totalMarks || 0) + '</td>'
+              + '<td style="color:#94a3b8;font-size:12px;">' + time + '</td>'
+              + '<td>' + imgCell + '</td>'
+              + '<td><button class="btn btn-danger btn-sm" data-delidx="' + i + '">✕</button></td>';
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          tableWrap.appendChild(table);
+          app.appendChild(tableWrap);
+
+          // Event delegation
+          app.addEventListener('click', function handler(e) {
+            // Xem ảnh
+            var imgSrc = e.target.dataset.img;
+            if (imgSrc) {
+              var modal = document.createElement('div');
+              modal.className = 'modal-bg';
+              modal.innerHTML = '<img src="' + imgSrc + '">';
+              modal.onclick = function() { modal.remove(); };
+              document.body.appendChild(modal);
+              return;
+            }
+            // Xóa kết quả
+            var idx = e.target.dataset.delidx;
+            if (idx !== undefined) {
+              if (!confirm('Xóa kết quả này?')) return;
+              fetch('/api/paper-grader/session/' + currentSessionId + '/result/' + idx, { method: 'DELETE', headers: { 'X-Teacher-Token': token } })
+                .then(function(r) { return r.json(); })
+                .then(function(d) { if (d.success) { app.removeEventListener('click', handler); render(); } else alert('Lỗi: ' + (d.message || '')); })
+                .catch(function(e) { alert('Lỗi: ' + e.message); });
+            }
+          });
+        })
+        .catch(function(e) { app.innerHTML = '<div class="empty"><p>Lỗi kết nối: ' + esc(e.message) + '</p></div>'; });
+    }
+
+    // ============ QR ============
+    function generateQR(container, sid, stoken) {
+      fetch('/api/server-info').then(function(r) { return r.json(); }).then(function(info) {
+        var origin = window.location.origin;
+        if (info.success && info.lanIp && info.lanIp !== 'localhost') {
+          if (info.httpsPort) {
+            var hp = info.httpsPort == 443 ? '' : ':' + info.httpsPort;
+            origin = 'https://' + info.lanIp + hp;
+          } else {
+            var port = window.location.port ? ':' + window.location.port : '';
+            origin = 'http://' + info.lanIp + port;
+          }
+        }
+        var url = origin + '/pages/paper-grader-mobile.html?s=' + sid + '&t=' + stoken;
+        if (typeof qrcode === 'function') {
+          var qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+          container.innerHTML = qr.createImgTag(3, 3) + '<div style="font-size:11px;color:#64748b;word-break:break-all;max-width:300px;text-align:center;">📱 Quét QR để chấm trên điện thoại</div>';
+          var img = container.querySelector('img');
+          if (img) { img.style.width = '120px'; img.style.height = '120px'; img.style.imageRendering = 'pixelated'; img.style.borderRadius = '8px'; img.style.background = '#fff'; img.style.padding = '6px'; }
+        } else {
+          container.innerHTML = '<a href="' + url + '" target="_blank" style="color:#3b82f6;font-size:12px;">📱 Mở trang chấm bài</a>';
+        }
+      }).catch(function() {});
+    }
+
+    // ============ UTILS ============
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    render();
+  })();
+  </script>
+</body>
+</html>

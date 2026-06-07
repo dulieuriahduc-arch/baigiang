@@ -1,0 +1,172 @@
+window.questionsData = [
+  `Bài giảng Full nội dung slide`,
+  //TiÃªu Ä‘á» bÃ i há»c
+  {
+    type: "info",
+    id: "s_1766970501152_10c75db04b31a",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_f7412d63236598_19b81d27c70","name":"","elements":[{"id":"image_3f9968467753d8_19b86b5f2b6","type":"image","x":800.4997914723805,"y":419.633185217148,"w":340.32366412213753,"h":103.42700523178326,"rotate":0,"z":1,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#f1f5f9","__generated":"text3d","__animated":"1"},"url":"/data/Khối 1/Công nghệ/baigiangfullnoidung/text3d_1767491629684.gif","objectFit":"contain","animations":[]}]}],"activePage":0},
+  },
+  {
+    text: `<b>1+1=?</b>`,
+    type: "choice",
+    id: "s_1766809307444_8915d5374a4628",
+    options: `1
+2
+3
+4`,
+    answer: 1,
+  },
+  {
+    text: `Chọn số chẵn?`,
+    type: "multiple",
+    id: "s_1766809478026_b83a959da7707",
+    options: `1
+2
+3
+4`,
+    answer: [1,3],
+  },
+  {
+    text: `1+1=2?`,
+    type: "boolean",
+    id: "s_1766809757798_9f0a155c4a9a98",
+    answer: true,
+    url: "https://www.youtube.com/watch?v=ADq0Fa59emc",
+  },
+  {
+    text: `Một + _ = _`,
+    type: "fill",
+    id: "s_1766809868253_bad7fb3bced088",
+    answer: `một, 2`,
+  },
+  {
+    text: `Hoa _ màu đỏ, hoa hướng dương _`,
+    type: "fillkeotha",
+    id: "s_1766810001924_b92c8f39e2e738",
+    options: `hồng
+màu vàng
+đỏ
+sen`,
+    answer: ["hồng","màu vàng"],
+  },
+  {
+    text: `Sắp xếp đúng thứ tự các bước để lưu văn bản`,
+    type: "sort",
+    id: "s_1766810313111_cef68b9a1bfc9",
+    answer: `File
+Save
+Browse
+Chọn thư mục
+Đặt tên file
+Save kết thúc`,
+  },
+  {
+    text: `Sắp xếp thứ tự đúng các từ sau thành một câu có nghĩa?`,
+    type: "sapxepcau",
+    id: "s_1766810633459_31437c8d3287e",
+    answer: `Con/ cò/
+lặn lội/
+bờ ao`,
+  },
+  {
+    text: `Nối hai cột sau cho phù hợp nhất?`,
+    type: "ghepnoi",
+    id: "s_1766810808697_bdd72a84c54488",
+    answer: `Số chẵn_2
+Số lẻ_1
+Số thực_1.1
+Biểu thức_1+2=3`,
+  },
+  {
+    text: `Ghép nối sau cho phù hợp`,
+    type: "ghephinh",
+    id: "s_1766811346354_59520fab8c3f88",
+    answer: `Hoa lan_/data/Khối 1/Công nghệ/baigiangfullnoidung/hoa-lan-ho-diep_1766985993993.jpg
+Hoa hồng_/data/Khối 1/Công nghệ/baigiangfullnoidung/hoa_hong_a7120c48af.jpg
+Hoa huệ_/data/Khối 1/Công nghệ/baigiangfullnoidung/hue-kep.jpg`,
+  },
+  {
+    text: `Em cho biết điều em đang quan tâm nhất hiện nay?`,
+    type: "quantam",
+    id: "s_1766811590576_141175e128453",
+    placeholder: "Ví dụ: Em đang quan tâm đến...",
+  },
+  {
+    text: `Em yêu thích môn tin học không?`,
+    type: "binhchonsao",
+    id: "s_1766811976954_0b50f48c2750c",
+  },
+  {
+    text: `Quan điểm của em về xã hội hiện nay?`,
+    type: "essay",
+    id: "s_1766812025498_afdfa9613c4f58",
+    content: `Viết ngắn gọn`,
+    placeholder: "Nhập câu trả lời...",
+  },
+  {
+    type: "peergrade",
+    id: "s_1767496126222_5544783ac320b8",
+    parentMasterId: "s_1766812025498_afdfa9613c4f58",
+    peerTargetSlideNumber: 14,
+    maxScore: 10,
+    inputMode: "number",
+  },
+  {
+    text: `Nộp bài làm của em bằng tệp đính kèm`,
+    type: "upload",
+    id: "s_1766812100993_394b553b88b57",
+    content: `Chọn file bài làm của em để gửi`,
+  },
+  {
+    type: "rubric",
+    id: "s_1767499918672_94fb02c73ca188",
+    peerTargetSlideNumber: 16,
+    maxScore: 10,
+    inputMode: "stars",
+  },
+  {
+    text: `Tổng kết bằng sơ đồ tư duy`,
+    type: "mindmap",
+    id: "s_1766812249352_17a72702672038",
+    mindmap: {"center":"Máy tính","branches":[{"side":"right","text":"Phần mềm máy tính","children":[{"text":"Phần mềm hệ điều hành","children":[{"text":"window có nhiều loại khác nhau, win 7,8,10,11","children":[]},{"text":"IOS","children":[]},{"text":"linus","children":[]}]},{"text":"Phần mềm ứng dụng","children":[]}],"manualDy":21.999969482421875},{"side":"left","text":"Phần cứng máy tính","children":[{"text":"Thân máy","children":[]},{"text":"Màn hình","children":[]},{"text":"Chuột máy tính","children":[]},{"text":"Bàn phím máy tính","children":[]}]}],"rawList":"Máy tính\nPhần mềm máy tính\n\tPhần mềm hệ điều hành\n\t\twindow có nhiều loại khác nhau, win 7,8,10,11\n\t\tIOS\n\t\tlinus\n\tPhần mềm ứng dụng\nPhần cứng máy tính\n\tThân máy\n\tMàn hình\n\tChuột máy tính\n\tBàn phím máy tính","layout":"right"},
+  },
+  {
+    text: `Ai nhanh hơn về đích trước`,
+    type: "master",
+    id: "s_1766812730721_72fcc516108ea8",
+    gameType: "web:demo-clickspeed",
+  },
+  {
+    text: `Đâu là gia cầm`,
+    type: "choice",
+    id: "s_1766812779464_e30cc6ff47284",
+    parentMasterId: "s_1766812730721_72fcc516108ea8",
+    options: `Trâu
+Bò
+Dê
+Gà`,
+    answer: 3,
+  },
+  {
+    text: `Chọn động vật to nhất dưới nước và trên cạn hiện nay?`,
+    type: "multiple",
+    id: "s_1766812826624_e70d0aedfa8388",
+    parentMasterId: "s_1766812730721_72fcc516108ea8",
+    options: `Cá voi lưng gù
+Cá voi xanh
+Con tê giác
+con voi`,
+    answer: [1,2],
+  },
+  {
+    text: `Mùa xuân cây cối đâm _, nảy _.`,
+    type: "fillkeotha",
+    id: "s_1766812921406_3f97b0772cfcb8",
+    parentMasterId: "s_1766812730721_72fcc516108ea8",
+    options: `chồi
+lộc
+gốc
+lửa`,
+    answer: ["chồi","lộc"],
+  }
+];

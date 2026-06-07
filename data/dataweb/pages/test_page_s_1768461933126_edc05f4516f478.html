@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trang n?i dung - test</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; background: #0b1220; color: #0f172a; min-height: 100vh; }
+    .host { width: 100%; min-height: 100vh; overflow: auto; background:#0b1220; }
+    .sli-fit { position:relative !important; inset:auto !important; width:100% !important; height:auto !important; overflow:visible !important; }
+    .sli-stage { position:relative !important; left:0 !important; top:0 !important; }
+  </style>
+</head>
+<body>
+  <div id="app" class="host"></div>
+
+  <script id="designJson" type="application/json">{"version":1,"stage":{"width":1920,"height":1738},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_558f859ca78168_19bc08ba1f9","name":"","elements":[{"id":"text_e0a502d526425_19bc536e13b","type":"text","x":655.2036074660609,"y":450.3650682908479,"w":420,"h":180,"rotate":0,"z":0,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":30,"color":"#0f172a"},"html":"ascz&nbsp; dasvcdscsvcs","animations":[]},{"id":"note_c0c6647aa09b68_19bc536f5d2","type":"note","x":80,"y":80,"w":200,"h":52,"rotate":0,"z":1,"locked":false,"style":{"stroke":"#334155","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#ffffff"},"label":"Chú thích","note":"","animations":[]},{"id":"shape_beb8fd3db7172_19bc53700f2","type":"shape","x":1320.5121437291305,"y":626.0755680086052,"w":420,"h":220,"rotate":0,"z":2,"locked":false,"style":{"stroke":"#334155","strokeWidth":2,"fontSize":30,"color":"#0f172a","fill":"#e2e8f0"},"shape":"rect","animations":[]},{"id":"image_d9ff081ebd6888_19bc53732ec","type":"image","x":10.795284930108664,"y":1117.1243215833974,"w":1190.4,"h":560.1882352941177,"rotate":0,"z":3,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#f1f5f9","__generated":"text3d"},"url":"/data/Khối 1/Công nghệ/test/asset_1768540287699_646c025e8a555_text3d_1768540287673.png","objectFit":"contain","animations":[]}]}],"activePage":0}</script>
+  <script src="/modules/slide-infor.js"></script>
+  <script>
+    (function(){
+      const host = document.getElementById('app');
+      const raw = document.getElementById('designJson');
+      if (!host || !raw) return;
+
+      let design = null;
+      try { design = JSON.parse(String(raw.textContent || 'null')); } catch(_) { design = null; }
+      if (!design || !window.SlideInfor || typeof window.SlideInfor.renderInto !== 'function') {
+        host.innerHTML = '<div style="padding:14px; color:#94a3b8; font-weight:800;">(Kh�ng th? t?i SlideInfor)</div>';
+        return;
+      }
+
+      // Render
+      try { window.SlideInfor.renderInto(host, design, { showSafeGuides:false, mode:'present' }); } catch(e) { console.warn(e); }
+
+      // Fit width only + allow long scroll
+      function fitWidth(){
+        const stage = host.querySelector('.sli-stage');
+        if (!stage) return;
+        const w = Number(stage.getAttribute('data-w')) || 1920;
+        const h = Number(stage.getAttribute('data-h')) || 1080;
+        const availW = host.clientWidth;
+        const pad = 14;
+        if (!availW) return;
+        const s = Math.max(0.1, (availW - pad * 2) / w);
+        stage.style.transformOrigin = 'top left';
+        stage.style.transform = 'translate(' + pad + 'px,' + pad + 'px) scale(' + s + ')';
+        const scaledH = h * s + pad * 2;
+        let spacer = host.querySelector('.spacer');
+        if (!spacer) { spacer = document.createElement('div'); spacer.className = 'spacer'; spacer.style.cssText = 'width:1px; height:1px; opacity:0; pointer-events:none;'; host.appendChild(spacer); }
+        spacer.style.height = Math.ceil(scaledH) + 'px';
+      }
+
+      fitWidth();
+      if ('ResizeObserver' in window) {
+        try { new ResizeObserver(fitWidth).observe(host); } catch(_) {}
+      } else {
+        window.addEventListener('resize', fitWidth);
+      }
+    })();
+  </script>
+</body>
+</html>

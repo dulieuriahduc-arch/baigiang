@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Test Responsive Slide Renderers</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: #1e293b;
+      padding: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 1000;
+      border-bottom: 1px solid #334155;
+    }
+    .toolbar button {
+      padding: 8px 16px;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      background: #334155;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .toolbar button:hover {
+      background: #3b82f6;
+      border-color: #3b82f6;
+    }
+    .toolbar button.active {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+    .toolbar select {
+      padding: 8px 12px;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      background: #334155;
+      color: #e2e8f0;
+      font-size: 13px;
+    }
+    .device-frame {
+      margin: 80px auto 20px;
+      background: #1e293b;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+      transition: all 0.3s ease;
+      border: 3px solid #334155;
+    }
+    .device-header {
+      background: #0f172a;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .device-header .notch {
+      width: 80px;
+      height: 20px;
+      background: #000;
+      border-radius: 10px;
+    }
+    .slide-wrapper {
+      background: #ffffff;
+      overflow-y: auto;
+      overflow-x: hidden;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .slide-wrapper .slide-content {
+      flex: 1;
+      height: 100%;
+    }
+    .size-info {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #94a3b8;
+      border: 1px solid #334155;
+    }
+    .pass { color: #22c55e; }
+    .fail { color: #ef4444; }
+    .warn { color: #f59e0b; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="setDevice('iphone-se')">iPhone SE (375×667)</button>
+    <button onclick="setDevice('iphone-14')">iPhone 14 (390×844)</button>
+    <button onclick="setDevice('iphone-14-pro-max')">iPhone 14 Pro Max (430×932)</button>
+    <button onclick="setDevice('pixel-7')">Pixel 7 (412×915)</button>
+    <button onclick="setDevice('ipad-mini')">iPad Mini (768×1024)</button>
+    <button onclick="setDevice('ipad-pro')">iPad Pro (1024×1366)</button>
+    <button onclick="setDevice('laptop')">Laptop (1366×768)</button>
+    <button onclick="setDevice('desktop')">Desktop (1920×1080)</button>
+    <button onclick="setDevice('landscape')" id="btnLandscape">🔄 Xoay ngang</button>
+    <select id="slideTypeSelect" onchange="renderSlideType(this.value)">
+      <option value="choice">Trắc nghiệm (choice)</option>
+      <option value="multiple">Nhiều đáp án (multiple)</option>
+      <option value="boolean">Đúng/Sai (boolean)</option>
+      <option value="fill">Điền từ (fill)</option>
+      <option value="fillkeotha">Kéo thả điền (fillkeotha)</option>
+      <option value="sort">Sắp xếp (sort)</option>
+      <option value="sapxepcau">Sắp xếp câu (sapxepcau)</option>
+      <option value="ghepnoi">Ghép nối (ghepnoi)</option>
+      <option value="ghephinh">Ghép hình (ghephinh)</option>
+      <option value="essay">Tự luận (essay)</option>
+      <option value="upload">Nộp file (upload)</option>
+      <option value="quantam">Word Cloud (quantam)</option>
+      <option value="binhchonsao">Bình chọn sao</option>
+      <option value="info">Thông tin (info)</option>
+      <option value="master">Master Game</option>
+    </select>
+  </div>
+
+  <div class="device-frame" id="deviceFrame">
+    <div class="device-header">
+      <div class="notch"></div>
+    </div>
+    <div class="slide-wrapper" id="slideWrapper">
+      <!-- Slide content here -->
+    </div>
+  </div>
+
+  <div class="size-info" id="sizeInfo">
+    Loading...
+  </div>
+
+  <!-- Load slide renderers -->
+  <script src="/modules/shared-utils.js"></script>
+  <script src="/modules/media-utils.js"></script>
+  <script src="/modules/slide-renderers/utils.js"></script>
+  <script src="/modules/slide-renderers/styles.js"></script>
+  <script src="/modules/slide-renderers/index.js"></script>
+  <script src="/modules/slide-renderers/choice.js"></script>
+  <script src="/modules/slide-renderers/multiple.js"></script>
+  <script src="/modules/slide-renderers/boolean.js"></script>
+  <script src="/modules/slide-renderers/fill.js"></script>
+  <script src="/modules/slide-renderers/fillkeotha.js"></script>
+  <script src="/modules/slide-renderers/sort.js"></script>
+  <script src="/modules/slide-renderers/sapxepcau.js"></script>
+  <script src="/modules/slide-renderers/ghepnoi.js"></script>
+  <script src="/modules/slide-renderers/ghephinh.js"></script>
+  <script src="/modules/slide-renderers/essay.js"></script>
+  <script src="/modules/slide-renderers/upload.js"></script>
+  <script src="/modules/slide-renderers/quantam.js"></script>
+  <script src="/modules/slide-renderers/binhchonsao.js"></script>
+  <script src="/modules/slide-renderers/info.js"></script>
+  <script src="/modules/slide-renderers/master.js"></script>
+  <script src="/modules/slide-renderers/fallback.js"></script>
+
+  <script>
+    const devices = {
+      'iphone-se': { w: 375, h: 667 },
+      'iphone-14': { w: 390, h: 844 },
+      'iphone-14-pro-max': { w: 430, h: 932 },
+      'pixel-7': { w: 412, h: 915 },
+      'ipad-mini': { w: 768, h: 1024 },
+      'ipad-pro': { w: 1024, h: 1366 },
+      'laptop': { w: 1366, h: 768 },
+      'desktop': { w: 1920, h: 1080 }
+    };
+
+    let currentDevice = 'iphone-14';
+    let isLandscape = false;
+
+    // Ảnh biểu đồ từ user (base64 hoặc URL)
+    const chartImage = 'data:image/svg+xml,' + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300">
+        <rect fill="#fff" width="500" height="300"/>
+        <text x="250" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e293b">Số học sinh quan tâm</text>
+        <g transform="translate(50,50)">
+          <rect x="20" y="100" width="45" height="120" fill="#4a90d9"/>
+          <rect x="80" y="120" width="45" height="100" fill="#4a90d9"/>
+          <rect x="140" y="0" width="45" height="220" fill="#4a90d9"/>
+          <rect x="200" y="160" width="45" height="60" fill="#4a90d9"/>
+          <rect x="260" y="190" width="45" height="30" fill="#4a90d9"/>
+          <rect x="320" y="150" width="45" height="70" fill="#4a90d9"/>
+          <text x="42" y="240" text-anchor="middle" font-size="8" fill="#475569">Lập trình</text>
+          <text x="102" y="240" text-anchor="middle" font-size="8" fill="#475569">Mạng</text>
+          <text x="162" y="240" text-anchor="middle" font-size="8" fill="#475569">Đồ họa</text>
+          <text x="222" y="240" text-anchor="middle" font-size="8" fill="#475569">Excel</text>
+          <text x="282" y="240" text-anchor="middle" font-size="8" fill="#475569">Word</text>
+          <text x="342" y="240" text-anchor="middle" font-size="8" fill="#475569">Toán</text>
+          <text x="42" y="95" text-anchor="middle" font-size="10" fill="#1e293b">8</text>
+          <text x="102" y="115" text-anchor="middle" font-size="10" fill="#1e293b">7</text>
+          <text x="162" y="-5" text-anchor="middle" font-size="10" fill="#1e293b">15</text>
+          <text x="222" y="155" text-anchor="middle" font-size="10" fill="#1e293b">4</text>
+          <text x="282" y="185" text-anchor="middle" font-size="10" fill="#1e293b">2</text>
+          <text x="342" y="145" text-anchor="middle" font-size="10" fill="#1e293b">5</text>
+        </g>
+      </svg>
+    `);
+
+    const testSlides = {
+      choice: {
+        type: 'choice',
+        question: 'Theo biểu đồ, môn học nào được học sinh quan tâm nhiều nhất?',
+        options: [
+          '💻 Ngôn ngữ lập trình',
+          '🎨 Đồ họa máy tính',
+          '🌐 Mạng máy tính',
+          '📊 Bảng tính điện tử'
+        ],
+        answer: '🎨 Đồ họa máy tính',
+        media: chartImage
+      },
+      multiple: {
+        type: 'multiple',
+        question: 'Chọn các môn có trên 5 học sinh quan tâm:',
+        options: [
+          '💻 Ngôn ngữ lập trình (8)',
+          '🌐 Mạng máy tính (7)',
+          '🎨 Đồ họa máy tính (15)',
+          '📊 Bảng tính điện tử (4)',
+          '📝 Soạn thảo văn bản (2)',
+          '🔢 Phần mềm tính toán (5)'
+        ],
+        answer: '💻 Ngôn ngữ lập trình (8);🌐 Mạng máy tính (7);🎨 Đồ họa máy tính (15)',
+        media: chartImage
+      },
+      boolean: {
+        type: 'boolean',
+        question: 'Theo biểu đồ, môn Đồ họa máy tính có 15 học sinh quan tâm. Đúng hay Sai?',
+        answer: 'true',
+        media: chartImage
+      },
+      fill: {
+        type: 'fill',
+        question: 'Nhìn biểu đồ và điền số: "Môn Ngôn ngữ lập trình có ___ học sinh quan tâm"',
+        answer: '8',
+        media: chartImage
+      },
+      fillkeotha: {
+        type: 'fillkeotha',
+        question: 'Kéo số vào chỗ trống: "Mạng máy tính có ___ học sinh, Đồ họa có ___ học sinh"',
+        answer: '7;15',
+        options: ['7', '15', '8', '4'],
+        media: chartImage
+      },
+      sort: {
+        type: 'sort',
+        question: 'Sắp xếp các môn theo thứ tự từ ÍT quan tâm nhất đến NHIỀU nhất:',
+        options: [
+          '🎨 Đồ họa (15)',
+          '💻 Lập trình (8)',
+          '🌐 Mạng (7)',
+          '📝 Word (2)'
+        ],
+        answer: '📝 Word (2);🌐 Mạng (7);💻 Lập trình (8);🎨 Đồ họa (15)',
+        media: chartImage
+      },
+      sapxepcau: {
+        type: 'sapxepcau',
+        question: 'Sắp xếp các từ thành câu hoàn chỉnh:',
+        options: ['yêu', 'Tôi', 'Việt Nam', 'đất nước'],
+        answer: 'Tôi yêu đất nước Việt Nam'
+      },
+      ghepnoi: {
+        type: 'ghepnoi',
+        question: 'Ghép số học sinh với môn học đúng:',
+        leftItems: ['Đồ họa máy tính', 'Ngôn ngữ lập trình', 'Mạng máy tính', 'Soạn thảo văn bản'],
+        rightItems: ['15', '8', '7', '2'],
+        answer: '0-0;1-1;2-2;3-3',
+        media: chartImage
+      },
+      ghephinh: {
+        type: 'ghephinh',
+        question: 'Kéo thả để ghép đúng vị trí:',
+        options: ['💻 Lập trình', '🎨 Đồ họa', '🌐 Mạng', '📊 Excel']
+      },
+      essay: {
+        type: 'essay',
+        question: 'Quan sát biểu đồ và viết nhận xét ngắn về xu hướng quan tâm của học sinh:',
+        minWords: 50,
+        maxWords: 150,
+        media: chartImage
+      },
+      upload: {
+        type: 'upload',
+        question: 'Chụp ảnh bài tập đã hoàn thành và nộp lên:',
+        accept: '.pdf,.jpg,.png',
+        maxSize: 5
+      },
+      quantam: {
+        type: 'quantam',
+        question: 'Nhìn biểu đồ này, bạn muốn học môn nào nhất?',
+        media: chartImage
+      },
+      binhchonsao: {
+        type: 'binhchonsao',
+        question: 'Bạn đánh giá biểu đồ thống kê này như thế nào?',
+        maxStars: 5,
+        media: chartImage
+      },
+      info: {
+        type: 'info',
+        title: 'Kết quả khảo sát sở thích học sinh',
+        content: 'Biểu đồ thể hiện số học sinh quan tâm đến các môn tin học. Đồ họa máy tính được quan tâm nhiều nhất với 15 học sinh.',
+        media: chartImage
+      },
+      master: {
+        type: 'master',
+        question: 'Master Game - Ai biết nhiều về biểu đồ nhất?',
+        gameMode: 'classic'
+      }
+    };
+
+    function setDevice(name) {
+      currentDevice = name;
+      updateDeviceFrame();
+      
+      // Update active button
+      document.querySelectorAll('.toolbar button').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.toLowerCase().includes(name.replace('-', ' ').split(' ')[0])) {
+          btn.classList.add('active');
+        }
+      });
+    }
+
+    function updateDeviceFrame() {
+      const frame = document.getElementById('deviceFrame');
+      const wrapper = document.getElementById('slideWrapper');
+      const device = devices[currentDevice];
+      
+      let w = device.w;
+      let h = device.h;
+      
+      if (isLandscape) {
+        [w, h] = [h, w];
+      }
+      
+      // Scale to fit viewport
+      const maxW = window.innerWidth - 40;
+      const maxH = window.innerHeight - 140;
+      const scale = Math.min(maxW / w, maxH / h, 1);
+      
+      frame.style.width = (w * scale) + 'px';
+      wrapper.style.width = w + 'px';
+      wrapper.style.height = (h - 40) + 'px';
+      wrapper.style.transform = `scale(${scale})`;
+      wrapper.style.transformOrigin = 'top left';
+      frame.style.height = ((h - 40) * scale + 40) + 'px';
+      
+      updateSizeInfo(w, h);
+    }
+
+    function updateSizeInfo(w, h) {
+      const info = document.getElementById('sizeInfo');
+      const breakpoint = 
+        w < 360 ? 'XS (<360)' :
+        w < 480 ? 'SM (360-480)' :
+        w < 768 ? 'MD (480-768)' :
+        w < 1024 ? 'LG (768-1024)' :
+        'XL (1024+)';
+      
+      info.innerHTML = `
+        <div><strong>${currentDevice}</strong></div>
+        <div>${w} × ${h}px</div>
+        <div>Breakpoint: <span class="${w < 360 ? 'warn' : 'pass'}">${breakpoint}</span></div>
+        <div>Orientation: ${isLandscape ? 'Landscape' : 'Portrait'}</div>
+      `;
+    }
+
+    function renderSlideType(type) {
+      const wrapper = document.getElementById('slideWrapper');
+      wrapper.innerHTML = '<div id="slideContent"></div>';
+      
+      const host = document.getElementById('slideContent');
+      const slide = testSlides[type];
+      
+      if (window.SlideRenderers && slide) {
+        SlideRenderers.render(host, slide, { mode: 'student', slideNumber: 1 });
+      } else {
+        host.innerHTML = '<div style="padding:20px;color:red;">Renderer not found for: ' + type + '</div>';
+      }
+    }
+
+    // Landscape toggle
+    document.getElementById('btnLandscape').addEventListener('click', function() {
+      isLandscape = !isLandscape;
+      this.textContent = isLandscape ? '🔄 Xoay dọc' : '🔄 Xoay ngang';
+      updateDeviceFrame();
+      // Re-render slide
+      renderSlideType(document.getElementById('slideTypeSelect').value);
+    });
+
+    // Init
+    window.addEventListener('load', () => {
+      setDevice('iphone-14');
+      renderSlideType('choice');
+    });
+
+    window.addEventListener('resize', updateDeviceFrame);
+  </script>
+</body>
+</html>

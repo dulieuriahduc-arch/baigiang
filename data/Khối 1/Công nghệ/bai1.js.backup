@@ -1,0 +1,30 @@
+window.questionsData = [
+  `BÀI 1 BÀN PHÍM MÁY TÍNH`,
+  //Tiêu đề bài học
+  {
+    text: `Sap dsada ad`,
+    type: "master",
+    id: "s_1766715692324_5bb49978bdd0e",
+    gameType: "race",
+  },
+  {
+    text: `Câu hỏi mới`,
+    type: "choice",
+    id: "s_1766715692324_117afa47b4b3f",
+    options: `Đáp án A
+Đáp án B
+Đáp án C
+Đáp án D`,
+    answer: 0,
+    url: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Cherry_keyboard_105_keys.jpg/1200px-Cherry_keyboard_105_keys.jpg",
+  },
+  {
+    text: `Câu hỏi mới`,
+    type: "fillkeotha",
+    id: "s_1766715692324_8ac97f800e73b8",
+    options: `c
+f
+b`,
+    answer: `a`,
+  }
+];

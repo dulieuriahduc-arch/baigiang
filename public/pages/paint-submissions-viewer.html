@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paint submissions</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/modules/submission-grader.js"></script>
+</head>
+<body style="margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#0b1220; min-height:100vh;">
+  <div id="viewerContainer" style="min-height:100vh;"></div>
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const slideNumber = Number(params.get('slideNumber') || params.get('slide') || 0);
+      
+      // Kết nối socket (tái sử dụng từ parent nếu có)
+      let socket = null;
+      try {
+        if (window.parent && window.parent !== window && window.parent.socket) {
+          socket = window.parent.socket;
+        }
+      } catch (_) {}
+      if (!socket && window.io) {
+        socket = io();
+      }
+      window.socket = socket;
+
+      // Khởi tạo SubmissionGrader
+      if (window.SubmissionGrader) {
+        SubmissionGrader.init({
+          container: document.getElementById('viewerContainer'),
+          socket: socket,
+          role: 'teacher',
+          kind: 'paint',
+          slideNumber: slideNumber,
+          maxScore: 10,
+          gradeMode: 'teacher'
+        });
+      } else {
+        document.getElementById('viewerContainer').innerHTML = '<div style="padding:20px; color:#e5e7eb;">Lỗi: Không tìm thấy module SubmissionGrader</div>';
+      }
+
+      // Parent (teacher.html) có thể yêu cầu refresh
+      window.addEventListener('message', (e) => {
+        try {
+          const msg = e && e.data;
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'paintSubmissions:refresh') {
+            if (window.SubmissionGrader) SubmissionGrader.refresh();
+          }
+          if (msg.type === 'setSlide') {
+            const newSlide = Number(msg.slideNumber);
+            if (Number.isFinite(newSlide) && newSlide !== slideNumber) {
+              window.location.search = `slideNumber=${newSlide}`;
+            }
+          }
+        } catch (_) {}
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+window.questionsData = [
+  `soanthaovanban`,
+  //Tiêu đề bài học
+  {
+    text: `Soạn thảo nội dung văn bản`,
+    type: "essay",
+    id: "s_1769648433576_701ffc362b8e98",
+    placeholder: "Nhập câu trả lời...",
+  }
+];

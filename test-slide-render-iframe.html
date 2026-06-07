@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Slide Render - Iframe</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f1f5f9; padding: 20px; }
+    h1 { margin-bottom: 20px; color: #1e293b; }
+    .controls { margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .controls button { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+    .controls button.active { background: #3b82f6; color: white; }
+    .controls button:not(.active) { background: #e2e8f0; color: #475569; }
+    .slide-frame { width: 100%; height: 600px; border: 2px solid #cbd5e1; border-radius: 12px; background: white; }
+    .info { margin-top: 20px; padding: 15px; background: #fef3c7; border-radius: 8px; font-size: 14px; }
+    pre { background: #1e293b; color: #e2e8f0; padding: 15px; border-radius: 8px; overflow: auto; max-height: 300px; margin-top: 20px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>🧪 Test Slide Renderer (Iframe)</h1>
+  
+  <div class="controls" id="slideButtons"></div>
+  
+  <iframe id="slideFrame" class="slide-frame" src="about:blank"></iframe>
+  
+  <div class="info">
+    <strong>Mục đích:</strong> Test render slide độc lập, không phụ thuộc teacher.html<br>
+    <strong>Cách hoạt động:</strong> Mỗi slide được render trong iframe riêng.
+  </div>
+  
+  <h3 style="margin-top:20px;">📋 Slide Data:</h3>
+  <pre id="slideData">Loading...</pre>
+
+  <script>
+    const lessonPath = 'data/Khối 1/Công nghệ/test.js';
+    let slides = [];
+
+    async function loadLesson() {
+      const script = document.createElement('script');
+      script.src = '/' + lessonPath + '?t=' + Date.now();
+      script.onload = function() {
+        const data = window.questionsData || window.slides || [];
+        slides = typeof data[0] === 'string' ? data.slice(1) : data;
+        console.log('Loaded', slides.length, 'slides');
+        renderButtons();
+        if (slides.length > 0) showSlide(0);
+      };
+      document.head.appendChild(script);
+    }
+
+    function renderButtons() {
+      const container = document.getElementById('slideButtons');
+      let html = '';
+      for (let i = 0; i < slides.length; i++) {
+        const s = slides[i];
+        html += '<button onclick="showSlide(' + i + ')" id="btn' + i + '">' + (i + 1) + '. ' + (s.type || 'unknown') + '</button>';
+      }
+      container.innerHTML = html;
+    }
+
+    function showSlide(idx) {
+      const slide = slides[idx];
+      
+      const btns = document.querySelectorAll('.controls button');
+      for (let i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('active', i === idx);
+      }
+      
+      document.getElementById('slideData').textContent = JSON.stringify(slide, null, 2);
+      
+      const iframe = document.getElementById('slideFrame');
+      const doc = iframe.contentDocument || iframe.contentWindow.document;
+      doc.open();
+      doc.write(buildSlideHtml(slide, idx + 1));
+      doc.close();
+    }
+
+    function buildSlideHtml(q, num) {
+      const type = q.type || 'unknown';
+      const title = q.title || q.hint || getDefaultTitle(type);
+      
+      // Build elements HTML
+      let elementsHtml = '';
+      const design = q.questionDesign;
+      let stageW = 960, stageH = 280;
+      
+      if (design && design.elements && design.elements.length > 0) {
+        stageW = (design.stage && design.stage.width) || 960;
+        stageH = (design.stage && design.stage.height) || 280;
+        
+        elementsHtml = '<div class="canvas-wrapper"><div class="canvas-stage" id="stage" data-w="' + stageW + '" data-h="' + stageH + '" style="width:' + stageW + 'px; height:' + stageH + 'px; position:relative;">';
+        
+        for (let i = 0; i < design.elements.length; i++) {
+          elementsHtml += buildElement(design.elements[i]);
+        }
+        
+        elementsHtml += '</div></div>';
+      } else if (q.text) {
+        elementsHtml = '<div class="q-text">' + esc(q.text) + '</div>';
+      }
+      
+      // Build options HTML
+      let optionsHtml = '';
+      const options = parseOptions(q.options);
+      if (options.length > 0) {
+        optionsHtml = '<div class="options-list">';
+        for (let i = 0; i < options.length; i++) {
+          const letter = 'ABCDEFGHIJ'.charAt(i) || String(i + 1);
+          optionsHtml += '<div class="option-item"><span class="option-letter">' + letter + '</span><span class="option-text">' + esc(options[i]) + '</span></div>';
+        }
+        optionsHtml += '</div>';
+      }
+      
+      const elCount = (design && design.elements) ? design.elements.length : 0;
+      
+      let html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>';
+      html += '* { box-sizing: border-box; margin: 0; padding: 0; }';
+      html += 'body { font-family: Arial, sans-serif; background: #fff; }';
+      html += '.slide-container { min-height: 100vh; display: flex; flex-direction: column; }';
+      html += '.slide-title { background: linear-gradient(135deg, #475569, #64748b); color: white; padding: 16px 24px; font-size: 20px; font-style: italic; }';
+      html += '.slide-body { flex: 1; display: flex; }';
+      html += '.col-left { flex: 6; background: #f8fafc; border-right: 1px solid #e2e8f0; padding: 20px; overflow: auto; }';
+      html += '.col-right { flex: 4; padding: 20px; }';
+      html += '.canvas-wrapper { width: 100%; overflow: hidden; }';
+      html += '.canvas-stage { transform-origin: top left; background: #fff; }';
+      html += '.q-text { font-size: 20px; font-weight: 600; color: #1e293b; }';
+      html += '.options-list { display: flex; flex-direction: column; gap: 12px; }';
+      html += '.option-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #f1f5f9; border-radius: 12px; }';
+      html += '.option-letter { width: 36px; height: 36px; background: #3b82f6; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }';
+      html += '.option-text { flex: 1; font-size: 16px; }';
+      html += '.slide-footer { padding: 16px 20px; border-top: 1px solid #e2e8f0; text-align: right; }';
+      html += '.btn-answer { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border: none; padding: 12px 24px; border-radius: 25px; font-size: 16px; cursor: pointer; }';
+      html += '.el { position: absolute; }';
+      html += '.el-text { overflow: hidden; padding: 10px; line-height: 1.4; word-break: break-word; }';
+      html += '.el-image img, .el-geometry img { width: 100%; height: 100%; object-fit: contain; }';
+      html += '.el-video { background: #1e293b; border-radius: 8px; overflow: hidden; }';
+      html += '.el-video iframe, .el-video video { width: 100%; height: 100%; border: none; }';
+      html += '.el-math { display: flex; align-items: center; justify-content: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 18px; }';
+      html += '.el-shape { border-radius: 8px; }';
+      html += '.debug { position: fixed; bottom: 10px; left: 10px; background: rgba(0,0,0,0.8); color: #0f0; padding: 8px 12px; font-size: 11px; border-radius: 4px; font-family: monospace; }';
+      html += '</style></head><body>';
+      html += '<div class="slide-container">';
+      html += '<div class="slide-title">' + esc(title) + '</div>';
+      html += '<div class="slide-body">';
+      html += '<div class="col-left">' + (elementsHtml || '<div style="color:#94a3b8; text-align:center; padding:40px;">Không có nội dung</div>') + '</div>';
+      html += '<div class="col-right">' + optionsHtml + '</div>';
+      html += '</div>';
+      html += '<div class="slide-footer"><button class="btn-answer">Xem đáp án</button></div>';
+      html += '</div>';
+      html += '<div class="debug">Slide ' + num + ' | Type: ' + type + ' | Elements: ' + elCount + '</div>';
+      html += '<script>';
+      html += '(function() {';
+      html += '  var stage = document.getElementById("stage");';
+      html += '  if (!stage) return;';
+      html += '  var w = parseInt(stage.dataset.w) || 960;';
+      html += '  function resize() {';
+      html += '    var parent = stage.parentElement;';
+      html += '    if (!parent) return;';
+      html += '    var scale = Math.min(parent.offsetWidth / w, 1);';
+      html += '    stage.style.transform = "scale(" + scale + ")";';
+      html += '  }';
+      html += '  resize();';
+      html += '  window.addEventListener("resize", resize);';
+      html += '})();';
+      html += '<\/script>';
+      html += '</body></html>';
+      
+      return html;
+    }
+
+    function buildElement(el) {
+      if (!el || !el.type) return '';
+      
+      // Skip placeholders
+      if (el.id && el.id.indexOf('placeholder') >= 0) return '';
+      
+      var x = el.x || 0;
+      var y = el.y || 0;
+      var w = el.w || 100;
+      var h = el.h || 50;
+      var baseStyle = 'left:' + x + 'px; top:' + y + 'px; width:' + w + 'px; height:' + h + 'px;';
+      
+      if (el.type === 'text' || el.type === 'richtext') {
+        var content = el.html || el.text || '';
+        // Skip empty/placeholder text
+        var plain = content.replace(/<[^>]*>/g, '').trim();
+        if (!plain || /nhập.*nội.*dung/i.test(plain) || /nhập.*câu.*hỏi/i.test(plain)) {
+          return '';
+        }
+        var ts = el.style || {};
+        var fontSize = ts.fontSize || 22;
+        var color = ts.color || '#1e293b';
+        var align = ts.align || 'left';
+        var bg = ts.bg || 'transparent';
+        return '<div class="el el-text" style="' + baseStyle + 'font-size:' + fontSize + 'px; color:' + color + '; text-align:' + align + '; background:' + bg + ';">' + content + '</div>';
+      }
+      
+      if (el.type === 'image') {
+        var url = el.url || '';
+        if (!url || el.placeholder) return '';
+        // Skip small data URLs (placeholders)
+        if (url.indexOf('data:') === 0 && url.length < 500) return '';
+        return '<div class="el el-image" style="' + baseStyle + '"><img src="' + esc(url) + '" /></div>';
+      }
+      
+      if (el.type === 'video') {
+        var vurl = el.url || '';
+        var embedHtml = el.embedHtml || '';
+        var inner = '';
+        if (embedHtml) {
+          inner = embedHtml;
+        } else if (vurl) {
+          var ytMatch = vurl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&]+)/);
+          if (ytMatch) {
+            inner = '<iframe src="https://www.youtube.com/embed/' + ytMatch[1] + '" allowfullscreen></iframe>';
+          } else {
+            inner = '<video src="' + esc(vurl) + '" controls></video>';
+          }
+        } else {
+          inner = '<div style="color:#94a3b8; display:flex; align-items:center; justify-content:center; height:100%;">🎬 Video</div>';
+        }
+        return '<div class="el el-video" style="' + baseStyle + '">' + inner + '</div>';
+      }
+      
+      if (el.type === 'math') {
+        var latex = el.latex || '';
+        return '<div class="el el-math" style="' + baseStyle + '">📐 ' + esc(latex) + '</div>';
+      }
+      
+      if (el.type === 'geometry') {
+        var gurl = el.url || '';
+        if (gurl) {
+          return '<div class="el el-geometry" style="' + baseStyle + '"><img src="' + esc(gurl) + '" /></div>';
+        }
+        return '<div class="el el-geometry" style="' + baseStyle + 'background:#e2e8f0; display:flex; align-items:center; justify-content:center;">📐 Hình học</div>';
+      }
+      
+      if (el.type === 'shape') {
+        var sbg = (el.style && el.style.bg) || '#e2e8f0';
+        var radius = el.shape === 'ellipse' ? '50%' : '8px';
+        return '<div class="el el-shape" style="' + baseStyle + 'background:' + sbg + '; border-radius:' + radius + ';"></div>';
+      }
+      
+      // Unknown
+      return '<div class="el" style="' + baseStyle + 'background:#fef3c7; border:1px dashed #f59e0b; display:flex; align-items:center; justify-content:center; font-size:12px;">' + el.type + '</div>';
+    }
+
+    function parseOptions(opts) {
+      if (!opts) return [];
+      if (Array.isArray(opts)) {
+        var result = [];
+        for (var i = 0; i < opts.length; i++) {
+          var o = opts[i];
+          result.push(typeof o === 'string' ? o : (o.text || o.label || ''));
+        }
+        return result;
+      }
+      if (typeof opts === 'string') {
+        return opts.split('\n').map(function(s) { return s.trim(); }).filter(function(s) { return s; });
+      }
+      return [];
+    }
+
+    function getDefaultTitle(type) {
+      var titles = {
+        'choice': 'Trắc nghiệm: Chọn 1 đáp án đúng nhất',
+        'multiple': 'Nhiều đáp án: Chọn tất cả các đáp án đúng',
+        'boolean': 'Đúng/Sai',
+        'fill': 'Điền vào chỗ trống',
+        'essay': 'Tự luận'
+      };
+      return titles[type] || 'Câu hỏi';
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    loadLesson();
+  </script>
+</body>
+</html>

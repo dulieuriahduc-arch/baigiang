@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Test Student Minimal</title>
+  <link rel="stylesheet" href="/modules/student/student.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- LOGIN CONTAINER -->
+    <div id="login-container" class="login-container">
+      <div class="login-card">
+        <h2>📚 Test Login Form</h2>
+        <p>Nếu thấy form này = CSS hoạt động!</p>
+        <div class="form-group">
+          <label>Test Input</label>
+          <input type="text" placeholder="Test...">
+        </div>
+        <button class="btn-primary" onclick="testShowQuiz()">Test Chuyển Quiz</button>
+      </div>
+    </div>
+    
+    <!-- QUIZ CONTAINER -->
+    <div id="quiz-container" class="hidden">
+      <header class="info-bar">
+        <div class="info-bar-left">
+          <span>👨‍🎓 Test Student</span>
+        </div>
+      </header>
+      
+      <main class="main-content">
+        <div class="slides-container">
+          <div class="slide active">
+            <h2>🎉 Quiz Container hoạt động!</h2>
+            <p>Nếu thấy slide này = CSS cho quiz hoạt động!</p>
+          </div>
+        </div>
+      </main>
+    </div>
+    
+  </div>
+  
+  <script>
+    function testShowQuiz() {
+      document.getElementById('login-container').classList.add('hidden');
+      document.getElementById('quiz-container').classList.remove('hidden');
+      console.log('Switched to quiz!');
+    }
+  </script>
+</body>
+</html>

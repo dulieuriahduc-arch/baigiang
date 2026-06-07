@@ -1,0 +1,167 @@
+window.questionsData = [
+  `Bài giảng Full nội dung slide`,
+  //Tiêu đề bài học
+  {
+    text: `<b>1+1=?</b>`,
+    type: "choice",
+    id: "s_1766809307444_8915d5374a4628",
+    options: `1
+2
+3
+4`,
+    answer: 1,
+    url: "/data/Khối 1/Công nghệ/baigiangfullnoidung/a076984d817dbd445bda21ec231c41b9.jpg",
+  },
+  {
+    text: `Chọn số chẵn?`,
+    type: "multiple",
+    id: "s_1766809478026_b83a959da7707",
+    options: `1
+2
+3
+4`,
+    answer: [1,3],
+  },
+  {
+    text: `1+1=2?`,
+    type: "boolean",
+    id: "s_1766809757798_9f0a155c4a9a98",
+    answer: true,
+    url: "https://www.youtube.com/watch?v=ADq0Fa59emc",
+  },
+  {
+    text: `Một + _ = _`,
+    type: "fill",
+    id: "s_1766809868253_bad7fb3bced088",
+    answer: `một, 2`,
+  },
+  {
+    text: `Hoa _ màu đỏ, hoa hướng dương _`,
+    type: "fillkeotha",
+    id: "s_1766810001924_b92c8f39e2e738",
+    options: `hồng
+màu vàng
+đỏ
+sen`,
+    answer: ["hồng","màu vàng"],
+    url: "/data/Khối 1/Công nghệ/baigiangfullnoidung/images.jpg",
+  },
+  {
+    text: `Sắp xếp đúng thứ tự các bước để lưu văn bản`,
+    type: "sort",
+    id: "s_1766810313111_cef68b9a1bfc9",
+    answer: `File
+Save
+Browse
+Chọn thư mục
+Đặt tên file
+Save kết thúc`,
+  },
+  {
+    text: `Sắp xếp thứ tự đúng các từ sau thành một câu có nghĩa?`,
+    type: "sapxepcau",
+    id: "s_1766810633459_31437c8d3287e",
+    answer: `Con/ cò/
+lặn lội/
+bờ ao`,
+    url: "/data/Khối 1/Công nghệ/baigiangfullnoidung/a076984d817dbd445bda21ec231c41b9_1766832049828.jpg",
+  },
+  {
+    text: `Nối hai cột sau cho phù hợp nhất?`,
+    type: "ghepnoi",
+    id: "s_1766810808697_bdd72a84c54488",
+    answer: `Số chẵn_2
+Số lẻ_1
+Số thực_1.1
+Biểu thức_1+2=3`,
+  },
+  {
+    text: `Ghép nối sau cho phù hợp`,
+    type: "ghephinh",
+    id: "s_1766811346354_59520fab8c3f88",
+    answer: `Hoa lan_https://guitanghoa.com/wp-content/uploads/2021/01/hoa-lan-ho-diep.jpg
+Hoa hồng_https://cdn2.fptshop.com.vn/unsafe/1920x0/filters:format(webp):quality(75)/hoa_hong_a7120c48af.jpg
+Hoa huệ_https://dienhoasaigon.com.vn/wp-content/uploads/2021/11/hue-kep.jpg`,
+    url: "/data/Khối 1/Công nghệ/baigiangfullnoidung/cac-loai-hoa-nhieu-mau-sac.jpg",
+  },
+  {
+    text: `Em cho biết điều em đang quan tâm nhất hiện nay?`,
+    type: "quantam",
+    id: "s_1766811590576_141175e128453",
+    placeholder: "Ví dụ: Em đang quan tâm đến...",
+  },
+  {
+    text: `Em yêu thích môn tin học không?`,
+    type: "binhchonsao",
+    id: "s_1766811976954_0b50f48c2750c",
+    url: "/data/Khối 1/Công nghệ/baigiangfullnoidung/images.jpg",
+  },
+  {
+    text: `Quan điểm của em về xã hội hiện nay?`,
+    type: "essay",
+    id: "s_1766812025498_afdfa9613c4f58",
+    content: `Viết ngắn gọn`,
+    placeholder: "Nhập câu trả lời...",
+  },
+  {
+    text: `Nộp bài làm của em bằng tệp đính kèm`,
+    type: "upload",
+    id: "s_1766812100993_394b553b88b57",
+    content: `Chọn file bài làm của em để gửi`,
+    url: "/data/Khối 1/Công nghệ/baigiangfullnoidung/chia-se-du-lieu.jpg",
+  },
+  {
+    text: `Tổng kết bằng sơ đồ tư duy`,
+    type: "mindmap",
+    id: "s_1766812249352_17a72702672038",
+  },
+  {
+    text: `Hoa ưu đàm đối với tinh thần người dân`,
+    type: "content",
+    id: "s_1766812461197_ee53d9817f799",
+    content: `Hoa ưu đàm là gì vì sao lại có giá trị tinh thần rất sâu sắc?`,
+    layout: "twoCol",
+    layoutData: {"blocks":{"text1":{"html":"Hoa ưu đàm là gì vì sao lại có giá trị tinh thần rất sâu sắc?"},"media1":{"url":"https://cdn.tgdd.vn/Files/2021/07/22/1370028/hoa-uu-dam-doc-dao-nhu-the-nao-va-co-that-la-hoa-uu-dam-3000-nam-moi-no-1-lan-202201191504506106.jpg"}}},
+    url: "https://cdn.tgdd.vn/Files/2021/07/22/1370028/hoa-uu-dam-doc-dao-nhu-the-nao-va-co-that-la-hoa-uu-dam-3000-nam-moi-no-1-lan-202201191504506106.jpg",
+  },
+  {
+    text: `Ai nhanh hơn về đích trước`,
+    type: "master",
+    id: "s_1766812730721_72fcc516108ea8",
+    gameType: "race",
+  },
+  {
+    text: `Đâu là gia cầm`,
+    type: "choice",
+    id: "s_1766812779464_e30cc6ff47284",
+    parentMasterId: "s_1766812730721_72fcc516108ea8",
+    options: `Trâu
+Bò
+Dê
+Gà`,
+    answer: 3,
+  },
+  {
+    text: `Chọn động vật to nhất dưới nước và trên cạn hiện nay?`,
+    type: "multiple",
+    id: "s_1766812826624_e70d0aedfa8388",
+    parentMasterId: "s_1766812730721_72fcc516108ea8",
+    options: `Cá voi lưng gù
+Cá voi xanh
+Con tê giác
+con voi`,
+    answer: [1,2],
+  },
+  {
+    text: `Mùa xuân cây cối đâm _, nảy _.`,
+    type: "fillkeotha",
+    id: "s_1766812921406_3f97b0772cfcb8",
+    parentMasterId: "s_1766812730721_72fcc516108ea8",
+    options: `chồi
+lộc
+gốc
+lửa`,
+    answer: ["chồi","lộc"],
+    url: "https://i.pinimg.com/736x/a0/76/98/a076984d817dbd445bda21ec231c41b9.jpg",
+  }
+];

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Layout 60-40</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: Arial, sans-serif; }
+    
+    /* SLIDE CONTAINER - chiếm 100% */
+    .slide-wrapper {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+    
+    /* TITLE BAR */
+    .slide-title {
+      background: linear-gradient(135deg, #475569, #64748b);
+      color: white;
+      padding: 16px 24px;
+      font-size: 22px;
+      font-style: italic;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    
+    /* BODY - 2 cột 60-40 */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      min-height: 0;
+    }
+    
+    /* CỘT TRÁI - 60% */
+    .col-left {
+      flex: 6;
+      background: #f8fafc;
+      padding: 20px;
+      overflow: auto;
+      border-right: 1px solid #e2e8f0;
+    }
+    
+    /* CỘT PHẢI - 40% */
+    .col-right {
+      flex: 4;
+      background: #fff;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* CANVAS */
+    .canvas-wrapper {
+      width: 100%;
+      overflow: hidden;
+    }
+    .canvas-stage {
+      position: relative;
+      background: #fff;
+      transform-origin: top left;
+    }
+    .el {
+      position: absolute;
+      overflow: hidden;
+    }
+    
+    /* OPTIONS */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .option-item:hover { background: #e2e8f0; }
+    .option-letter {
+      width: 36px;
+      height: 36px;
+      background: #3b82f6;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .option-text { flex: 1; font-size: 16px; }
+    
+    /* FOOTER */
+    .slide-footer {
+      padding: 16px 0 0;
+      border-top: 1px solid #e2e8f0;
+      margin-top: auto;
+      text-align: right;
+    }
+    .btn-answer {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-wrapper">
+    <div class="slide-title">Trắc nghiệm: Chọn 1 đáp án đúng nhất</div>
+    <div class="slide-body">
+      <div class="col-left">
+        <div class="canvas-wrapper">
+          <div class="canvas-stage" id="stage" style="width:960px; height:280px;">
+            <!-- Math -->
+            <div class="el" style="left:40px; top:20px; width:200px; height:60px; background:#f0f9ff; border:1px solid #e2e8f0; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              📐 \frac{a}{b}
+            </div>
+            <!-- Geometry -->
+            <div class="el" style="left:40px; top:100px; width:180px; height:150px;">
+              <svg viewBox="0 0 180 150" style="width:100%; height:100%;">
+                <polyline points="20,130 90,20 160,130 20,130" fill="none" stroke="#3b82f6" stroke-width="2"/>
+              </svg>
+            </div>
+            <!-- Video -->
+            <div class="el" style="left:280px; top:20px; width:320px; height:180px; background:#1e293b; border-radius:8px; overflow:hidden;">
+              <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" style="width:100%; height:100%; border:none;" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-right">
+        <div class="options-list">
+          <div class="option-item">
+            <span class="option-letter">A</span>
+            <span class="option-text">😊 kjhljhjj kh jhjlk h</span>
+          </div>
+          <div class="option-item">
+            <span class="option-letter">B</span>
+            <span class="option-text">Cột</span>
+          </div>
+          <div class="option-item">
+            <span class="option-letter">C</span>
+            <span class="option-text">Đường gấp khúc</span>
+          </div>
+          <div class="option-item">
+            <span class="option-letter">D</span>
+            <span class="option-text">Tất cả</span>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <button class="btn-answer">Xem đáp án</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Scale canvas to fit
+    function scaleCanvas() {
+      const stage = document.getElementById('stage');
+      const wrapper = stage.parentElement;
+      const stageW = 960;
+      const stageH = 280;
+      const wrapperW = wrapper.offsetWidth;
+      const scale = Math.min(wrapperW / stageW, 1);
+      stage.style.transform = 'scale(' + scale + ')';
+      wrapper.style.height = (stageH * scale) + 'px';
+    }
+    scaleCanvas();
+    window.addEventListener('resize', scaleCanvas);
+  </script>
+</body>
+</html>

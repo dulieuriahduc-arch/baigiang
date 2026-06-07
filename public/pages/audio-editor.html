@@ -1,0 +1,1849 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track am thanh</title>
+  <style>
+    :root {
+      --bg: #0c2f46;
+      --line: #e7eef4;
+      --text: #ecf3f8;
+      --panel: #1f698d;
+      --meter: #c9c9cb;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, #13384e 0%, #0b2537 100%);
+      color: var(--text);
+    }
+
+    .app {
+      min-height: 100dvh;
+      padding: 14px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 12px;
+    }
+
+    .top-box {
+      border: 2px solid #02263c;
+      background: #1f698d;
+      min-height: 64px;
+      display: grid;
+      align-content: center;
+      padding: 8px 12px;
+      overflow: hidden;
+      gap: 8px;
+    }
+
+    .top-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      width: min(100%, 1100px);
+      justify-content: flex-start;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .top-tools {
+      width: min(100%, 1100px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .top-title {
+      font-size: clamp(20px, 2.2vw, 28px);
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      flex: 0 0 auto;
+    }
+
+    .meta {
+      margin-top: 0;
+      font-size: 18px;
+      color: #d8ecf7;
+      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      opacity: 0.95;
+    }
+
+    .preview-wrap {
+      background: #174f6d;
+      border: 2px solid var(--line);
+      padding: 8px 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .waveform-wrap {
+      position: relative;
+      border: 2px solid #7ec2df;
+      background: linear-gradient(180deg, #123e57 0%, #0c3046 100%);
+      min-height: 210px;
+      overflow: hidden;
+    }
+
+    #audio-waveform {
+      width: 100%;
+      height: 210px;
+      display: block;
+    }
+
+    .waveform-hint {
+      position: absolute;
+      right: 8px;
+      top: 6px;
+      padding: 2px 8px;
+      border: 1px solid rgba(210, 236, 248, 0.8);
+      background: rgba(8, 28, 40, 0.5);
+      color: #e5f5fd;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      pointer-events: none;
+    }
+
+    .waveform-ruler {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      color: #d6edf8;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.2px;
+      padding: 2px 2px 0;
+      min-height: 12px;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    #audio-preview {
+      width: 100%;
+      height: 34px;
+    }
+
+    .preview-transport {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid #b8d8e8;
+      background: #0f3e57;
+      color: #ecf7fd;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ctrl-btn[aria-pressed="true"] {
+      background: #dff1fb;
+      color: #0d3950;
+      border-color: #eff8fd;
+    }
+
+    .noise-indicator {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d8eef9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: min(56ch, 100%);
+    }
+
+    .preview-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .sample-tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tool-inline-range {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(211, 236, 248, 0.45);
+      background: rgba(8, 30, 43, 0.32);
+      padding: 3px 7px;
+      min-height: 30px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e8f5fc;
+    }
+
+    .tool-inline-range input[type="range"] {
+      width: 120px;
+    }
+
+    .tool-inline-range .val {
+      min-width: 36px;
+      text-align: right;
+      color: #d8eef9;
+    }
+
+    .sample-readout {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d8eef9;
+      opacity: 0.95;
+    }
+
+    .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #e8f5fc;
+    }
+
+    .status {
+      color: #d8eef9;
+      min-height: 16px;
+    }
+
+    .mixer {
+      background: var(--bg);
+      border: 2px solid var(--line);
+      padding: 8px 0 0;
+      overflow: auto hidden;
+    }
+
+    .strip-row {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(88px, 1fr);
+      min-width: 1080px;
+      border-top: 2px solid var(--line);
+      border-bottom: 2px solid var(--line);
+    }
+
+    .channel {
+      border-right: 2px solid var(--line);
+      background: var(--panel);
+      display: grid;
+      grid-template-rows: 34px 250px 62px;
+      min-height: 346px;
+    }
+
+    .channel:first-child {
+      border-left: 2px solid var(--line);
+    }
+
+    .label {
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      border-bottom: 2px solid var(--line);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .fader-wrap {
+      padding: 10px 6px;
+      display: grid;
+      place-items: center;
+      background: #1f698d;
+    }
+
+    .meter {
+      width: 64px;
+      height: 224px;
+      border: 2px solid #0f4b68;
+      background: linear-gradient(180deg, var(--meter) 0%, #d5d5d7 100%);
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .meter::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 48px;
+      background: rgba(158, 210, 227, 0.95);
+    }
+
+    .fader {
+      -webkit-appearance: slider-vertical;
+      appearance: slider-vertical;
+      width: 50px;
+      height: 196px;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      writing-mode: bt-lr;
+      cursor: ns-resize;
+    }
+
+    .fader::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 84px;
+      height: 56px;
+      border: 2px solid #e5e5e5;
+      background: linear-gradient(180deg, #ececef 0%, #d6d6d9 100%);
+      box-shadow: 0 2px 0 #9a9aa0;
+      cursor: ns-resize;
+    }
+
+    .fader::-moz-range-thumb {
+      width: 74px;
+      height: 44px;
+      border: 2px solid #e6e6e8;
+      background: linear-gradient(180deg, #ececef 0%, #d6d6d9 100%);
+      box-shadow: 0 2px 0 #9a9aa0;
+      cursor: ns-resize;
+      border-radius: 2px;
+    }
+
+    .value {
+      border-top: 2px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #f1f7fc;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .simple-edit-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .simple-edit-tools .ctrl-btn {
+      min-width: 74px;
+    }
+
+    .simple-file-input {
+      display: none;
+    }
+
+    .btn {
+      min-width: 132px;
+      height: 36px;
+      border: 1px solid #dce8f0;
+      background: #1f698d;
+      color: #edf6fb;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn.save {
+      background: #e2eef6;
+      color: #11405a;
+    }
+
+    @media (max-width: 980px) {
+      .top-box { min-height: 54px; }
+      .top-title { font-size: clamp(16px, 5.2vw, 22px); }
+      .meta { font-size: 12px; }
+      .label { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="top-box">
+      <div class="top-heading">
+        <div class="top-title">Track am thanh</div>
+        <div class="meta" id="audio-name">Audio</div>
+      </div>
+      <div class="top-tools">
+        <div class="sample-tools">
+          <button class="ctrl-btn" id="btn-sample-noise" type="button" aria-pressed="false">Quet chon: On</button>
+          <label class="tool-inline-range" for="tool-crackle">
+            <span>Loc re</span>
+            <input id="tool-crackle" type="range" min="0" max="100" step="1" value="0" aria-label="Loc re nhanh tren thanh cong cu">
+            <span class="val" id="tool-crackle-v">0%</span>
+          </label>
+          <button class="ctrl-btn" id="btn-crackle-down-all" type="button">Re -10 (All)</button>
+          <button class="ctrl-btn" id="btn-crackle-up-all" type="button">Re +10 (All)</button>
+          <button class="ctrl-btn" id="btn-crackle-apply-sample-all" type="button">Ap dung mau (All)</button>
+          <div class="sample-readout" id="sample-readout">Chua chon mau re</div>
+        </div>
+        <div class="simple-edit-tools">
+          <button class="ctrl-btn" id="btn-simple-cut" type="button">Cat</button>
+          <button class="ctrl-btn" id="btn-simple-edit" type="button">Sua</button>
+          <button class="ctrl-btn" id="btn-simple-delete" type="button">Xoa</button>
+          <button class="ctrl-btn" id="btn-simple-add" type="button">Them</button>
+          <button class="ctrl-btn" id="btn-simple-insert" type="button">Chen</button>
+          <input id="simple-audio-file" class="simple-file-input" type="file" accept="audio/*">
+        </div>
+      </div>
+    </section>
+
+    <section class="preview-wrap">
+      <div class="waveform-wrap">
+        <canvas id="audio-waveform"></canvas>
+        <div class="waveform-hint">WAVEFORM</div>
+      </div>
+      <div class="waveform-ruler" id="audio-waveform-ruler"></div>
+      <audio id="audio-preview" controls></audio>
+      <div class="preview-transport">
+        <div class="noise-indicator" id="noise-indicator">Tan so nhieu: none</div>
+      </div>
+      <div class="preview-tools">
+        <label class="check" for="ed-realtime-noise">
+          <input id="ed-realtime-noise" type="checkbox" checked>
+          Preview Loc nhieu/Khu re
+        </label>
+        <div class="status" id="audio-status"></div>
+      </div>
+    </section>
+
+    <section class="mixer" id="audio-controls">
+      <div class="strip-row">
+        <div class="channel"><div class="label">Vol</div><div class="fader-wrap"><div class="meter"><input aria-label="Volume" class="fader" id="ed-gain" type="range" min="0" max="200" step="1" value="100"></div></div><div class="value" id="ed-gain-v">100%</div></div>
+        <div class="channel"><div class="label">echo</div><div class="fader-wrap"><div class="meter"><input aria-label="Echo" class="fader" id="ed-echo" type="range" min="0" max="100" step="1" value="0"></div></div><div class="value" id="ed-echo-v">0%</div></div>
+        <div class="channel"><div class="label">vang</div><div class="fader-wrap"><div class="meter"><input aria-label="Vang" class="fader" id="ed-reverb" type="range" min="0" max="100" step="1" value="0"></div></div><div class="value" id="ed-reverb-v">0%</div></div>
+        <div class="channel"><div class="label">Tram</div><div class="fader-wrap"><div class="meter"><input aria-label="Tram" class="fader" id="ed-bass" type="range" min="-18" max="18" step="1" value="0"></div></div><div class="value" id="ed-bass-v">0dB</div></div>
+        <div class="channel"><div class="label">Thanh</div><div class="fader-wrap"><div class="meter"><input aria-label="Thanh" class="fader" id="ed-mid" type="range" min="-18" max="18" step="1" value="0"></div></div><div class="value" id="ed-mid-v">0dB</div></div>
+        <div class="channel"><div class="label">Trong</div><div class="fader-wrap"><div class="meter"><input aria-label="Trong" class="fader" id="ed-clarity" type="range" min="0" max="100" step="1" value="0"></div></div><div class="value" id="ed-clarity-v">0%</div></div>
+        <div class="channel"><div class="label">Loc re</div><div class="fader-wrap"><div class="meter"><input aria-label="Loc re" class="fader" id="ed-crackle" type="range" min="0" max="100" step="1" value="0"></div></div><div class="value" id="ed-crackle-v">0%</div></div>
+        <div class="channel"><div class="label">Loc nhieu</div><div class="fader-wrap"><div class="meter"><input aria-label="Loc nhieu" class="fader" id="ed-noise" type="range" min="0" max="100" step="1" value="0"></div></div><div class="value" id="ed-noise-v">0%</div></div>
+        <div class="channel"><div class="label">Tao nhieu</div><div class="fader-wrap"><div class="meter"><input aria-label="Tao nhieu" class="fader" id="ed-treble" type="range" min="-18" max="18" step="1" value="0"></div></div><div class="value" id="ed-treble-v">0dB</div></div>
+        <div class="channel"><div class="label">Bat dau</div><div class="fader-wrap"><div class="meter"><input aria-label="Bat dau" class="fader" id="ed-start" type="range" min="0" max="99" step="1" value="0"></div></div><div class="value" id="ed-start-v">0%</div></div>
+        <div class="channel"><div class="label">Ket thuc</div><div class="fader-wrap"><div class="meter"><input aria-label="Ket thuc" class="fader" id="ed-end" type="range" min="1" max="100" step="1" value="100"></div></div><div class="value" id="ed-end-v">100%</div></div>
+        <div class="channel"><div class="label">Hum</div><div class="fader-wrap"><div class="meter"><input aria-label="Hum" class="fader" id="ed-hum" type="range" min="0" max="2" step="1" value="0"></div></div><div class="value" id="ed-hum-v">Off</div></div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="btn" id="btn-close" type="button">Dong</button>
+      <button class="btn save" id="btn-save" type="button">Luu ve timeline</button>
+    </div>
+
+  </div>
+
+  <script>
+    (function initAudioEditor() {
+      const CHANNEL_NAME = "media-studio-audio-edit";
+      const AUDIO_EDITOR_SOURCE_CACHE_NAME = "media-studio-audio-editor-source-v1";
+      const params = new URLSearchParams(location.search);
+      const rawPayload = params.get("payload") || "";
+      let payload = {};
+      try {
+        payload = rawPayload ? JSON.parse(decodeURIComponent(rawPayload)) : {};
+      } catch (_) {
+        payload = {};
+      }
+
+      const clipId = String(payload.clipId || "").trim();
+      const audioName = document.getElementById("audio-name");
+      const audioEl = document.getElementById("audio-preview");
+      const waveformCanvas = document.getElementById("audio-waveform");
+      const waveformRuler = document.getElementById("audio-waveform-ruler");
+      const statusEl = document.getElementById("audio-status");
+      const btnSampleNoise = document.getElementById("btn-sample-noise");
+      const toolCrackle = document.getElementById("tool-crackle");
+      const toolCrackleV = document.getElementById("tool-crackle-v");
+      const btnCrackleDownAll = document.getElementById("btn-crackle-down-all");
+      const btnCrackleUpAll = document.getElementById("btn-crackle-up-all");
+      const btnCrackleApplySampleAll = document.getElementById("btn-crackle-apply-sample-all");
+      const btnSimpleCut = document.getElementById("btn-simple-cut");
+      const btnSimpleEdit = document.getElementById("btn-simple-edit");
+      const btnSimpleDelete = document.getElementById("btn-simple-delete");
+      const btnSimpleAdd = document.getElementById("btn-simple-add");
+      const btnSimpleInsert = document.getElementById("btn-simple-insert");
+      const simpleAudioFileInput = document.getElementById("simple-audio-file");
+      const noiseIndicator = document.getElementById("noise-indicator");
+      const edRealtimeNoise = document.getElementById("ed-realtime-noise");
+      const sampleReadout = document.getElementById("sample-readout");
+
+      const edGain = document.getElementById("ed-gain");
+      const edNoise = document.getElementById("ed-noise");
+      const edCrackle = document.getElementById("ed-crackle");
+      const edHum = document.getElementById("ed-hum");
+      const edClarity = document.getElementById("ed-clarity");
+      const edBass = document.getElementById("ed-bass");
+      const edMid = document.getElementById("ed-mid");
+      const edTreble = document.getElementById("ed-treble");
+      const edReverb = document.getElementById("ed-reverb");
+      const edEcho = document.getElementById("ed-echo");
+      const edStart = document.getElementById("ed-start");
+      const edEnd = document.getElementById("ed-end");
+
+      const edGainV = document.getElementById("ed-gain-v");
+      const edNoiseV = document.getElementById("ed-noise-v");
+      const edCrackleV = document.getElementById("ed-crackle-v");
+      const edHumV = document.getElementById("ed-hum-v");
+      const edClarityV = document.getElementById("ed-clarity-v");
+      const edBassV = document.getElementById("ed-bass-v");
+      const edMidV = document.getElementById("ed-mid-v");
+      const edTrebleV = document.getElementById("ed-treble-v");
+      const edReverbV = document.getElementById("ed-reverb-v");
+      const edEchoV = document.getElementById("ed-echo-v");
+      const edStartV = document.getElementById("ed-start-v");
+      const edEndV = document.getElementById("ed-end-v");
+
+      let previewCtx = null;
+      let previewChain = null;
+      let previewReverbImpulse = null;
+      let waveformPeaks = null;
+      let waveformDpr = 1;
+      let waveformAnimRaf = 0;
+      let waveformDecodeToken = 0;
+      let waveformZoom = 1;
+      let waveformViewAnchor = 0.5;
+      let loopPreview = false;
+      let playbackRate = 1;
+      let sampleMode = false;
+      let sampleDragStartRatio = null;
+      let sampleDragCurrentRatio = null;
+      let sampleDragStartClientX = 0;
+      let sampleRangeStartRatio = null;
+      let sampleRangeEndRatio = null;
+      let sampleSuggestedCrackle = null;
+      let fallbackObjectUrl = "";
+      let pendingSimpleFileAction = "";
+      let sourceRequestInFlight = false;
+
+      function cleanupFallbackObjectUrl() {
+        if (!fallbackObjectUrl) return;
+        try {
+          URL.revokeObjectURL(fallbackObjectUrl);
+        } catch (_) {}
+        fallbackObjectUrl = "";
+      }
+
+      function openerMediaEntryByKey() {
+        const key = String(payload.mediaNameKey || payload.name || "").trim().toLowerCase();
+        if (!key) return null;
+        const openerWindow = window.opener;
+        if (!openerWindow || openerWindow.closed) return null;
+        const registry = openerWindow.__explorerMediaSourceByName;
+        if (!registry || typeof registry !== "object") return null;
+        return registry[key] || null;
+      }
+
+      function resolveFallbackSourceFromOpener() {
+        const entry = openerMediaEntryByKey();
+        if (!entry || typeof entry !== "object") return "";
+
+        if (entry.file instanceof Blob) {
+          cleanupFallbackObjectUrl();
+          fallbackObjectUrl = URL.createObjectURL(entry.file);
+          return fallbackObjectUrl;
+        }
+        if (entry.blob instanceof Blob) {
+          cleanupFallbackObjectUrl();
+          fallbackObjectUrl = URL.createObjectURL(entry.blob);
+          return fallbackObjectUrl;
+        }
+
+        const src = String(entry.url || "");
+        return src || "";
+      }
+
+      function assignAudioSource(src) {
+        if (!audioEl) return false;
+        const nextSrc = String(src || "").trim();
+        if (!nextSrc) return false;
+        audioEl.src = nextSrc;
+        decodeWaveformFromSrc(nextSrc);
+        return true;
+      }
+
+      function initAudioSource() {
+        const primary = String(payload.mediaSrc || "").trim();
+        const fallback = resolveFallbackSourceFromOpener();
+        const primaryIsBlob = primary.startsWith("blob:");
+
+        // Blob URLs from another tab/window can become unreadable here; prefer opener-backed source.
+        if (primaryIsBlob && fallback && fallback !== primary) {
+          if (assignAudioSource(fallback)) return;
+        }
+
+        if (assignAudioSource(primary)) return;
+        assignAudioSource(fallback);
+      }
+
+      async function tryLoadSourceFromCachePayload() {
+        const cacheUrl = String(payload.cachedSourceUrl || "").trim();
+        if (!cacheUrl) return false;
+        if (!("caches" in window)) return false;
+
+        try {
+          const cache = await caches.open(AUDIO_EDITOR_SOURCE_CACHE_NAME);
+          const resp = await cache.match(cacheUrl);
+          if (!resp || !resp.ok) return false;
+          const blob = await resp.blob();
+          if (!(blob instanceof Blob)) return false;
+
+          cleanupFallbackObjectUrl();
+          fallbackObjectUrl = URL.createObjectURL(blob);
+          return assignAudioSource(fallbackObjectUrl);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function resolveSourceFromResponsePayload(resp) {
+        if (!resp || typeof resp !== "object") return "";
+        if (resp.file instanceof Blob) {
+          cleanupFallbackObjectUrl();
+          fallbackObjectUrl = URL.createObjectURL(resp.file);
+          return fallbackObjectUrl;
+        }
+        if (resp.blob instanceof Blob) {
+          cleanupFallbackObjectUrl();
+          fallbackObjectUrl = URL.createObjectURL(resp.blob);
+          return fallbackObjectUrl;
+        }
+        return String(resp.sourceUrl || "").trim();
+      }
+
+      function requestSourceFromStudio() {
+        if (sourceRequestInFlight) return;
+        if (!("BroadcastChannel" in window)) return;
+
+        sourceRequestInFlight = true;
+        const requestId = "req-" + String(Date.now()) + "-" + String(Math.floor(Math.random() * 100000));
+        const channel = new BroadcastChannel(CHANNEL_NAME);
+
+        const finish = function() {
+          sourceRequestInFlight = false;
+          try { channel.close(); } catch (_) {}
+        };
+
+        const timeout = window.setTimeout(function() {
+          finish();
+        }, 1600);
+
+        channel.addEventListener("message", function(evt) {
+          const data = evt && evt.data ? evt.data : null;
+          if (!data || data.type !== "audio-edit-source-response") return;
+          const payloadResp = data.payload || null;
+          if (!payloadResp || String(payloadResp.requestId || "") !== requestId) return;
+
+          window.clearTimeout(timeout);
+          const source = resolveSourceFromResponsePayload(payloadResp);
+          if (source && assignAudioSource(source)) {
+            setStatus("Da khoi phuc nguon audio tu Media Studio");
+          }
+          finish();
+        });
+
+        channel.postMessage({
+          type: "audio-edit-request-source",
+          payload: {
+            requestId,
+            clipId: String(payload.clipId || ""),
+            mediaNameKey: String(payload.mediaNameKey || payload.name || "").trim().toLowerCase(),
+            name: String(payload.name || ""),
+          },
+        });
+      }
+
+      function tryRepairAudioSourceOnce() {
+        const fallback = resolveFallbackSourceFromOpener();
+        const current = String(audioEl && audioEl.src || "");
+        if (fallback && fallback !== current) {
+          if (assignAudioSource(fallback)) {
+            setStatus("Da khoi phuc nguon audio tu Media Studio");
+            return;
+          }
+        }
+        requestSourceFromStudio();
+      }
+
+      function setStatus(text) {
+        if (!statusEl) return;
+        statusEl.textContent = String(text || "");
+      }
+
+      function formatTimeShort(seconds) {
+        const s = Math.max(0, Number(seconds) || 0);
+        const whole = Math.floor(s);
+        const min = Math.floor(whole / 60);
+        const sec = whole % 60;
+        return String(min) + ":" + String(sec).padStart(2, "0");
+      }
+
+      function ratioToSeconds(ratio) {
+        const duration = getAudioDuration();
+        if (!duration) return 0;
+        return clamp(Number(ratio) || 0, 0, 1) * duration;
+      }
+
+      function formatSampleRangeText() {
+        if (!Number.isFinite(sampleRangeStartRatio) || !Number.isFinite(sampleRangeEndRatio)) {
+          return "Chua chon mau re";
+        }
+        const startSec = ratioToSeconds(sampleRangeStartRatio);
+        const endSec = ratioToSeconds(sampleRangeEndRatio);
+        const crackle = Number.isFinite(sampleSuggestedCrackle)
+          ? (" | Khu re goi y: " + String(sampleSuggestedCrackle) + "%")
+          : "";
+        return "Mau: " + formatTimeShort(startSec) + " - " + formatTimeShort(endSec) + crackle;
+      }
+
+      function updateSampleReadout() {
+        if (!sampleReadout) return;
+        sampleReadout.textContent = formatSampleRangeText();
+      }
+
+      function updateSampleButtonUI() {
+        if (!btnSampleNoise) return;
+        btnSampleNoise.setAttribute("aria-pressed", sampleMode ? "true" : "false");
+        btnSampleNoise.textContent = sampleMode ? "Quet chon: On" : "Quet chon: Off";
+      }
+
+      function getSampleRangeOrNull() {
+        if (!Number.isFinite(sampleRangeStartRatio) || !Number.isFinite(sampleRangeEndRatio)) return null;
+        const start = clamp(sampleRangeStartRatio, 0, 1);
+        const end = clamp(sampleRangeEndRatio, 0, 1);
+        if (end - start < 0.002) return null;
+        return { start, end };
+      }
+
+      function getAudioDuration() {
+        const d = Number(audioEl && audioEl.duration);
+        return Number.isFinite(d) && d > 0 ? d : 0;
+      }
+
+      function applyPlaybackRate() {
+        if (!audioEl) return;
+        audioEl.playbackRate = clamp(playbackRate, 0.5, 2);
+      }
+
+      function freqToY(freq, height) {
+        const fMin = 20;
+        const fMax = 12000;
+        const f = clamp(Number(freq) || fMin, fMin, fMax);
+        const ratio = (Math.log(f) - Math.log(fMin)) / (Math.log(fMax) - Math.log(fMin));
+        return Math.round(height - (ratio * height));
+      }
+
+      function getNoiseBands() {
+        const bands = [];
+        const noise = clamp(Number(edNoise && edNoise.value) || 0, 0, 100);
+        const crackle = clamp(Number(edCrackle && edCrackle.value) || 0, 0, 100);
+        const hum = String(edHum && edHum.value || "0");
+
+        if (noise > 0) {
+          bands.push({
+            minHz: 6500,
+            maxHz: 12000,
+            alpha: 0.08 + ((noise / 100) * 0.22),
+            label: "High-noise 6.5-12kHz",
+            color: "#ffd36e",
+          });
+        }
+
+        if (crackle > 0) {
+          bands.push({
+            minHz: 4800,
+            maxHz: 8400,
+            alpha: 0.08 + ((crackle / 100) * 0.22),
+            label: "Crackle 4.8-8.4kHz",
+            color: "#ff9f6e",
+          });
+        }
+
+        if (hum === "1" || hum === "2") {
+          const base = hum === "1" ? 50 : 60;
+          bands.push({
+            minHz: Math.max(20, base - 8),
+            maxHz: base + 8,
+            alpha: 0.34,
+            label: "Hum " + String(base) + "Hz",
+            color: "#9ef79a",
+          });
+        }
+
+        return bands;
+      }
+
+      function updateNoiseIndicator() {
+        if (!noiseIndicator) return;
+        const bands = getNoiseBands();
+        if (!bands.length) {
+          noiseIndicator.textContent = "Tan so nhieu: none";
+          return;
+        }
+        noiseIndicator.textContent = "Tan so nhieu: " + bands.map((b) => b.label).join(" | ");
+      }
+
+      function getWaveformViewWindow() {
+        const span = 1 / Math.max(1, waveformZoom);
+        const playRatio = (() => {
+          const d = getAudioDuration();
+          if (!d) return null;
+          return clamp((Number(audioEl && audioEl.currentTime) || 0) / d, 0, 1);
+        })();
+
+        const center = playRatio == null ? waveformViewAnchor : playRatio;
+        const start = clamp(center - (span / 2), 0, Math.max(0, 1 - span));
+        const end = Math.min(1, start + span);
+        return { start, end, span, center };
+      }
+
+      function updateWaveformRuler(viewStart, viewEnd) {
+        if (!waveformRuler) return;
+        const duration = getAudioDuration();
+        if (!duration) {
+          waveformRuler.textContent = "0:00  0:00";
+          return;
+        }
+
+        const ticks = 7;
+        const labels = [];
+        for (let i = 0; i < ticks; i += 1) {
+          const t = i / (ticks - 1);
+          const ratio = viewStart + ((viewEnd - viewStart) * t);
+          labels.push(formatTimeShort(ratio * duration));
+        }
+        waveformRuler.innerHTML = labels.map((txt) => "<span>" + txt + "</span>").join("");
+      }
+
+      function getWaveformVisualProfile() {
+        const gain = clamp(Number(edGain && edGain.value) || 100, 0, 200);
+        const bass = clamp(Number(edBass && edBass.value) || 0, -18, 18);
+        const mid = clamp(Number(edMid && edMid.value) || 0, -18, 18);
+        const treble = clamp(Number(edTreble && edTreble.value) || 0, -18, 18);
+        const clarity = clamp(Number(edClarity && edClarity.value) || 0, 0, 100);
+        const noise = clamp(Number(edNoise && edNoise.value) || 0, 0, 100);
+
+        const ampMul = clamp(0.35 + ((gain / 100) * 0.95) + ((clarity / 100) * 0.35), 0.3, 2.4);
+        const detailMul = clamp(1 + (treble / 36) + (clarity / 240) - (noise / 300), 0.55, 1.8);
+        const toneMul = clamp(1 + ((Math.abs(bass) + Math.abs(mid)) / 120), 1, 1.35);
+
+        return {
+          ampMul,
+          detailMul,
+          toneMul,
+        };
+      }
+
+      function resizeWaveformCanvas() {
+        if (!waveformCanvas) return;
+        const rect = waveformCanvas.getBoundingClientRect();
+        const width = Math.max(320, Math.floor(rect.width || waveformCanvas.clientWidth || 640));
+        const height = Math.max(170, Math.floor(rect.height || waveformCanvas.clientHeight || 210));
+        const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+        const pxW = Math.floor(width * dpr);
+        const pxH = Math.floor(height * dpr);
+        if (waveformCanvas.width !== pxW || waveformCanvas.height !== pxH) {
+          waveformCanvas.width = pxW;
+          waveformCanvas.height = pxH;
+        }
+        waveformDpr = dpr;
+      }
+
+      function computeWindowMaskX(widthCss, startPct, endPct) {
+        const start = clamp((Number(startPct) || 0) / 100, 0, 0.99);
+        const end = clamp((Number(endPct) || 100) / 100, 0.01, 1);
+        const x1 = Math.floor(start * widthCss);
+        const x2 = Math.floor(end * widthCss);
+        return { x1: Math.min(x1, x2), x2: Math.max(x1, x2) };
+      }
+
+      function drawWaveform() {
+        if (!waveformCanvas) return;
+        resizeWaveformCanvas();
+        const ctx = waveformCanvas.getContext("2d");
+        if (!ctx) return;
+
+        const width = Math.floor(waveformCanvas.width / waveformDpr);
+        const height = Math.floor(waveformCanvas.height / waveformDpr);
+        const midY = Math.floor(height / 2);
+        const ampScale = Math.max(38, Math.floor((height / 2) - 14));
+        const view = getWaveformViewWindow();
+        const visual = getWaveformVisualProfile();
+
+        if (audioEl && !audioEl.paused) {
+          waveformViewAnchor = view.center;
+        }
+
+        ctx.setTransform(waveformDpr, 0, 0, waveformDpr, 0, 0);
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "#0f3a53";
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.strokeStyle = "rgba(186, 221, 238, 0.22)";
+        ctx.lineWidth = 1;
+        for (let y = 14; y < height; y += 14) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+
+        const mask = computeWindowMaskX(width, edStart && edStart.value, edEnd && edEnd.value);
+        ctx.fillStyle = "rgba(4, 22, 31, 0.52)";
+        if (mask.x1 > 0) ctx.fillRect(0, 0, mask.x1, height);
+        if (mask.x2 < width) ctx.fillRect(mask.x2, 0, width - mask.x2, height);
+
+        ctx.strokeStyle = "rgba(218, 241, 252, 0.25)";
+        ctx.beginPath();
+        ctx.moveTo(0, midY + 0.5);
+        ctx.lineTo(width, midY + 0.5);
+        ctx.stroke();
+
+        const noiseBands = getNoiseBands();
+        if (noiseBands.length) {
+          for (let b = 0; b < noiseBands.length; b += 1) {
+            const band = noiseBands[b];
+            const yTop = freqToY(band.maxHz, height);
+            const yBottom = freqToY(band.minHz, height);
+            const bandHeight = Math.max(2, yBottom - yTop);
+            const rgb = band.color === "#9ef79a"
+              ? "158, 247, 154"
+              : (band.color === "#ff9f6e" ? "255, 159, 110" : "255, 211, 110");
+
+            ctx.fillStyle = "rgba(" + rgb + ", " + String(Math.min(0.52, band.alpha)) + ")";
+            ctx.fillRect(0, yTop, width, bandHeight);
+            ctx.strokeStyle = "rgba(" + rgb + ", " + String(Math.min(0.88, band.alpha + 0.2)) + ")";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(0.5, yTop + 0.5, width - 1, Math.max(1, bandHeight - 1));
+          }
+
+          ctx.fillStyle = "rgba(232, 246, 252, 0.92)";
+          ctx.font = "700 11px Segoe UI";
+          for (let i = 0; i < noiseBands.length; i += 1) {
+            ctx.fillText(noiseBands[i].label, 8, 14 + (i * 12));
+          }
+        }
+
+        const peaks = waveformPeaks;
+        if (peaks && peaks.length) {
+          const barWidth = 2;
+          const barGap = 1;
+          const barStep = barWidth + barGap;
+          const barCount = Math.max(1, Math.floor(width / barStep));
+
+          const topGrad = ctx.createLinearGradient(0, 0, 0, midY);
+          topGrad.addColorStop(0, "#ffffff");
+          topGrad.addColorStop(1, "#9fe7ff");
+          const bottomGrad = ctx.createLinearGradient(0, midY, 0, height);
+          bottomGrad.addColorStop(0, "#9fe7ff");
+          bottomGrad.addColorStop(1, "#ffffff");
+
+          for (let i = 0; i < barCount; i += 1) {
+            const x = i * barStep;
+            const barStartRatio = view.start + ((i / barCount) * (view.end - view.start));
+            const barEndRatio = view.start + ((((i + 1) / barCount)) * (view.end - view.start));
+            const startIdx = Math.floor(barStartRatio * peaks.length);
+            const endIdx = Math.min(peaks.length, Math.floor(barEndRatio * peaks.length));
+
+            let peak = 0;
+            let sum = 0;
+            let cnt = 0;
+            for (let j = startIdx; j < endIdx; j += 1) {
+              const v = peaks[j] || 0;
+              if (v > peak) peak = v;
+              sum += v;
+              cnt += 1;
+            }
+
+            const avg = cnt > 0 ? (sum / cnt) : peak;
+            const mixed = (peak * (0.68 * visual.detailMul)) + (avg * (2 - visual.detailMul) * 0.32);
+            const boosted = Math.pow(Math.max(0.02, Math.min(1, mixed)), 0.62 / visual.detailMul) * visual.toneMul;
+            const h = Math.min(ampScale, Math.round(boosted * ampScale * visual.ampMul));
+
+            ctx.fillStyle = topGrad;
+            ctx.fillRect(x, midY - h, barWidth, h);
+            ctx.fillStyle = bottomGrad;
+            ctx.fillRect(x, midY, barWidth, h);
+          }
+        } else {
+          ctx.fillStyle = "rgba(226, 243, 252, 0.7)";
+          ctx.font = "700 12px Segoe UI";
+          ctx.fillText("Dang tai waveform...", 10, 18);
+        }
+
+        if (audioEl && !audioEl.paused && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+          const ratio = clamp((audioEl.currentTime || 0) / audioEl.duration, 0, 1);
+          const localRatio = clamp((ratio - view.start) / Math.max(0.00001, view.end - view.start), 0, 1);
+          const x = Math.round(localRatio * width);
+          ctx.strokeStyle = "#ffd86a";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x + 0.5, 0);
+          ctx.lineTo(x + 0.5, height);
+          ctx.stroke();
+        }
+
+        const sampleRange = getSampleRangeOrNull();
+        if (sampleRange) {
+          const x1 = Math.round(clamp((sampleRange.start - view.start) / Math.max(0.00001, view.end - view.start), 0, 1) * width);
+          const x2 = Math.round(clamp((sampleRange.end - view.start) / Math.max(0.00001, view.end - view.start), 0, 1) * width);
+          const w = Math.max(2, x2 - x1);
+          ctx.fillStyle = "rgba(255, 110, 110, 0.22)";
+          ctx.fillRect(x1, 0, w, height);
+          ctx.strokeStyle = "rgba(255, 172, 172, 0.95)";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x1 + 0.5, 1.5, Math.max(1, w - 1), height - 3);
+        }
+
+        ctx.strokeStyle = "rgba(118, 201, 231, 0.95)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(mask.x1 + 0.5, 1.5, Math.max(2, mask.x2 - mask.x1 - 1), height - 3);
+        updateWaveformRuler(view.start, view.end);
+      }
+
+      function startWaveformPlayhead() {
+        if (waveformAnimRaf) return;
+        const tick = function() {
+          waveformAnimRaf = window.requestAnimationFrame(tick);
+          drawWaveform();
+        };
+        waveformAnimRaf = window.requestAnimationFrame(tick);
+      }
+
+      function stopWaveformPlayhead() {
+        if (!waveformAnimRaf) return;
+        window.cancelAnimationFrame(waveformAnimRaf);
+        waveformAnimRaf = 0;
+        drawWaveform();
+      }
+
+      async function decodeWaveformFromSrc(src) {
+        const token = ++waveformDecodeToken;
+        waveformPeaks = null;
+        drawWaveform();
+        if (!src) return;
+
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) {
+          waveformPeaks = [];
+          drawWaveform();
+          return;
+        }
+
+        try {
+          const response = await fetch(src, { credentials: "same-origin" });
+          const arr = await response.arrayBuffer();
+          const decodeCtx = new Ctor();
+          const audioBuffer = await decodeCtx.decodeAudioData(arr.slice(0));
+          try { await decodeCtx.close(); } catch (_) {}
+          if (token !== waveformDecodeToken) return;
+
+          const target = 3000;
+          const channels = audioBuffer.numberOfChannels;
+          const sampleCount = audioBuffer.length;
+          const step = Math.max(1, Math.floor(sampleCount / target));
+          const outLen = Math.ceil(sampleCount / step);
+          const peaks = new Float32Array(outLen);
+
+          for (let i = 0; i < outLen; i += 1) {
+            const start = i * step;
+            const end = Math.min(sampleCount, start + step);
+            let peak = 0;
+            for (let ch = 0; ch < channels; ch += 1) {
+              const data = audioBuffer.getChannelData(ch);
+              for (let j = start; j < end; j += 1) {
+                const abs = Math.abs(data[j] || 0);
+                if (abs > peak) peak = abs;
+              }
+            }
+            peaks[i] = peak;
+          }
+
+          let maxPeak = 0;
+          for (let k = 0; k < peaks.length; k += 1) {
+            if (peaks[k] > maxPeak) maxPeak = peaks[k];
+          }
+
+          if (maxPeak > 0.0001) {
+            const gain = 1 / maxPeak;
+            for (let n = 0; n < peaks.length; n += 1) {
+              peaks[n] = Math.min(1, peaks[n] * gain);
+            }
+          }
+
+          waveformPeaks = peaks;
+        } catch (_) {
+          waveformPeaks = [];
+        }
+
+        if (token !== waveformDecodeToken) return;
+        drawWaveform();
+      }
+
+      function handleWaveformSeek(clientX) {
+        if (!audioEl || !waveformCanvas) return;
+        const duration = getAudioDuration();
+        if (!duration) return;
+
+        const rect = waveformCanvas.getBoundingClientRect();
+        if (!rect.width) return;
+        const x = clamp(clientX - rect.left, 0, rect.width);
+        const localRatio = x / rect.width;
+        const view = getWaveformViewWindow();
+        const targetRatio = clamp(view.start + (localRatio * (view.end - view.start)), 0, 1);
+
+        waveformViewAnchor = targetRatio;
+        audioEl.currentTime = targetRatio * duration;
+        drawWaveform();
+      }
+
+      function clientXToGlobalRatio(clientX) {
+        if (!waveformCanvas) return 0;
+        const rect = waveformCanvas.getBoundingClientRect();
+        if (!rect.width) return 0;
+        const x = clamp(clientX - rect.left, 0, rect.width);
+        const localRatio = x / rect.width;
+        const view = getWaveformViewWindow();
+        return clamp(view.start + (localRatio * (view.end - view.start)), 0, 1);
+      }
+
+      function estimateCrackleFromSample() {
+        const sampleRange = getSampleRangeOrNull();
+        if (!sampleRange || !waveformPeaks || !waveformPeaks.length) {
+          sampleSuggestedCrackle = null;
+          updateSampleReadout();
+          return;
+        }
+        const startIdx = clamp(Math.floor(sampleRange.start * waveformPeaks.length), 0, waveformPeaks.length - 1);
+        const endIdx = clamp(Math.floor(sampleRange.end * waveformPeaks.length), startIdx + 1, waveformPeaks.length);
+        let diffSum = 0;
+        let peakSum = 0;
+        let count = 0;
+        for (let i = startIdx + 1; i < endIdx; i += 1) {
+          const prev = waveformPeaks[i - 1] || 0;
+          const cur = waveformPeaks[i] || 0;
+          diffSum += Math.abs(cur - prev);
+          peakSum += Math.abs(cur);
+          count += 1;
+        }
+        if (!count) {
+          sampleSuggestedCrackle = null;
+          updateSampleReadout();
+          return;
+        }
+
+        const avgDiff = diffSum / count;
+        const avgPeak = peakSum / count;
+        const raw = (avgDiff * 2.8) + (avgPeak * 0.35);
+        sampleSuggestedCrackle = clamp(Math.round(raw * 100), 0, 100);
+        edCrackle.value = String(sampleSuggestedCrackle);
+        syncUI();
+        setStatus("Da lay mau re va de xuat " + String(sampleSuggestedCrackle) + "%");
+      }
+
+      function applyCrackleAll(payloadData) {
+        if (!("BroadcastChannel" in window)) {
+          setStatus("Trinh duyet khong ho tro dong bo all");
+          return;
+        }
+        const channel = new BroadcastChannel(CHANNEL_NAME);
+        channel.postMessage({
+          type: "audio-edit-apply-all",
+          payload: payloadData,
+        });
+        window.setTimeout(function() {
+          try { channel.close(); } catch (_) {}
+        }, 120);
+      }
+
+      function applyCrackleDeltaAll(delta) {
+        const safeDelta = clamp(Number(delta) || 0, -100, 100);
+        if (!safeDelta) return;
+        applyCrackleAll({
+          fxCrackleDelta: safeDelta,
+          fxRealtimeNoiseCrackle: Boolean(edRealtimeNoise && edRealtimeNoise.checked),
+        });
+        setStatus("Da ap dung Khu re " + (safeDelta > 0 ? "+" : "") + String(safeDelta) + " cho tat ca file");
+      }
+
+      function applySampleCrackleAll() {
+        const sampleRange = getSampleRangeOrNull();
+        if (!sampleRange) {
+          setStatus("Hay chon vung mau re truoc");
+          return;
+        }
+        if (!Number.isFinite(sampleSuggestedCrackle)) {
+          estimateCrackleFromSample();
+        }
+        const crackleValue = clamp(Number(sampleSuggestedCrackle) || Number(edCrackle.value || 0), 0, 100);
+        applyCrackleAll({
+          fxCrackle: crackleValue,
+          fxRealtimeNoiseCrackle: Boolean(edRealtimeNoise && edRealtimeNoise.checked),
+          sampleWindow: {
+            startPct: Math.round(sampleRange.start * 1000) / 10,
+            endPct: Math.round(sampleRange.end * 1000) / 10,
+          },
+        });
+        setStatus("Da ap dung mau re " + String(Math.round(crackleValue)) + "% cho tat ca file");
+      }
+
+      function postSimpleAction(payloadData) {
+        if (!("BroadcastChannel" in window)) {
+          setStatus("Khong ho tro BroadcastChannel");
+          return false;
+        }
+        const channel = new BroadcastChannel(CHANNEL_NAME);
+        channel.postMessage({
+          type: "audio-edit-simple-action",
+          payload: payloadData,
+        });
+        window.setTimeout(function() {
+          try { channel.close(); } catch (_) {}
+        }, 120);
+        return true;
+      }
+
+      function attachWaveformInteractions() {
+        if (!waveformCanvas) return;
+
+        waveformCanvas.addEventListener("wheel", function(event) {
+          event.preventDefault();
+          const rect = waveformCanvas.getBoundingClientRect();
+          if (!rect.width) return;
+
+          const localRatio = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+          const before = getWaveformViewWindow();
+          const focusRatio = before.start + (before.span * localRatio);
+
+          const zoomStep = event.deltaY < 0 ? 1.2 : (1 / 1.2);
+          const nextZoom = clamp(waveformZoom * zoomStep, 1, 20);
+          const nextSpan = 1 / nextZoom;
+          const nextStart = clamp(focusRatio - (localRatio * nextSpan), 0, Math.max(0, 1 - nextSpan));
+
+          waveformZoom = nextZoom;
+          waveformViewAnchor = nextStart + (nextSpan / 2);
+          drawWaveform();
+        }, { passive: false });
+
+        waveformCanvas.addEventListener("click", function(event) {
+          if (sampleMode) return;
+          handleWaveformSeek(event.clientX);
+        });
+
+        waveformCanvas.addEventListener("pointerdown", function(event) {
+          if (!sampleMode) return;
+          if (event.button !== 0) return;
+          sampleDragStartRatio = clientXToGlobalRatio(event.clientX);
+          sampleDragCurrentRatio = sampleDragStartRatio;
+          sampleDragStartClientX = event.clientX;
+          try {
+            waveformCanvas.setPointerCapture(event.pointerId);
+          } catch (_) {}
+          event.preventDefault();
+          drawWaveform();
+        });
+
+        waveformCanvas.addEventListener("pointermove", function(event) {
+          if (!sampleMode) return;
+          if (!Number.isFinite(sampleDragStartRatio)) return;
+          sampleDragCurrentRatio = clientXToGlobalRatio(event.clientX);
+          const start = Math.min(sampleDragStartRatio, sampleDragCurrentRatio);
+          const end = Math.max(sampleDragStartRatio, sampleDragCurrentRatio);
+          sampleRangeStartRatio = start;
+          sampleRangeEndRatio = end;
+          sampleSuggestedCrackle = null;
+          updateSampleReadout();
+          drawWaveform();
+        });
+
+        waveformCanvas.addEventListener("pointerup", function(event) {
+          if (!sampleMode) return;
+          if (!Number.isFinite(sampleDragStartRatio)) return;
+          sampleDragCurrentRatio = clientXToGlobalRatio(event.clientX);
+          const deltaPx = Math.abs(Number(event.clientX) - Number(sampleDragStartClientX || 0));
+          if (deltaPx < 4) {
+            sampleDragStartRatio = null;
+            sampleDragCurrentRatio = null;
+            handleWaveformSeek(event.clientX);
+            return;
+          }
+          const start = Math.min(sampleDragStartRatio, sampleDragCurrentRatio);
+          const end = Math.max(sampleDragStartRatio, sampleDragCurrentRatio);
+          sampleRangeStartRatio = start;
+          sampleRangeEndRatio = end;
+          sampleDragStartRatio = null;
+          sampleDragCurrentRatio = null;
+          estimateCrackleFromSample();
+          drawWaveform();
+        });
+
+        waveformCanvas.addEventListener("pointercancel", function() {
+          if (!sampleMode) return;
+          sampleDragStartRatio = null;
+          sampleDragCurrentRatio = null;
+          sampleDragStartClientX = 0;
+        });
+      }
+
+      function attachTransportInteractions() {
+        if (toolCrackle) {
+          toolCrackle.addEventListener("input", function() {
+            edCrackle.value = String(clamp(Number(toolCrackle.value || 0), 0, 100));
+            syncUI();
+          });
+        }
+
+        if (btnSampleNoise) {
+          btnSampleNoise.addEventListener("click", function() {
+            sampleMode = !sampleMode;
+            updateSampleButtonUI();
+            if (sampleMode) {
+              setStatus("Bat che do chon mau re: keo tren waveform de chon");
+            } else {
+              setStatus("Da tat che do chon mau re");
+            }
+          });
+        }
+
+        if (btnCrackleDownAll) {
+          btnCrackleDownAll.addEventListener("click", function() {
+            applyCrackleDeltaAll(-10);
+          });
+        }
+
+        if (btnCrackleUpAll) {
+          btnCrackleUpAll.addEventListener("click", function() {
+            applyCrackleDeltaAll(10);
+          });
+        }
+
+        if (btnCrackleApplySampleAll) {
+          btnCrackleApplySampleAll.addEventListener("click", function() {
+            applySampleCrackleAll();
+          });
+        }
+
+      }
+
+      if (audioName) {
+        const name = String(payload.name || "Audio");
+        audioName.textContent = clipId ? (name + " | " + clipId) : name;
+      }
+
+      if (audioEl) {
+        initAudioSource();
+        tryLoadSourceFromCachePayload().then(function(ok) {
+          if (ok) {
+            setStatus("Da nap nguon audio tu cache");
+          }
+        }).catch(function() {});
+        const initialSrc = String(audioEl.src || "").trim();
+        if (!initialSrc || initialSrc.startsWith("blob:")) {
+          requestSourceFromStudio();
+        }
+        audioEl.addEventListener("error", function() {
+          tryRepairAudioSourceOnce();
+        });
+        audioEl.addEventListener("loadedmetadata", function() {
+          if (!Number.isFinite(audioEl.duration) || audioEl.duration <= 0) {
+            tryRepairAudioSourceOnce();
+          }
+        });
+        window.setTimeout(function() {
+          if (!audioEl) return;
+          if (audioEl.readyState >= 1) return;
+          tryRepairAudioSourceOnce();
+        }, 500);
+      }
+
+      attachWaveformInteractions();
+      attachTransportInteractions();
+
+      function clamp(v, min, max) {
+        return Math.min(max, Math.max(min, v));
+      }
+
+      function signedDb(v) {
+        const n = Math.round(Number(v) || 0);
+        return (n > 0 ? "+" : "") + String(n) + "dB";
+      }
+
+      function humText(v) {
+        const s = String(v || "0");
+        if (s === "1") return "50Hz";
+        if (s === "2") return "60Hz";
+        return "Off";
+      }
+
+      function ensurePreviewReverbImpulse(ctx) {
+        if (!ctx) return null;
+        if (previewReverbImpulse) return previewReverbImpulse;
+        const seconds = 1.8;
+        const decay = 2.0;
+        const sampleRate = ctx.sampleRate || 44100;
+        const length = Math.max(1, Math.floor(sampleRate * seconds));
+        const impulse = ctx.createBuffer(2, length, sampleRate);
+        for (let ch = 0; ch < 2; ch += 1) {
+          const data = impulse.getChannelData(ch);
+          for (let i = 0; i < length; i += 1) {
+            const t = i / length;
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, decay);
+          }
+        }
+        previewReverbImpulse = impulse;
+        return previewReverbImpulse;
+      }
+
+      function ensurePreviewChain() {
+        if (!audioEl) return null;
+        if (previewChain) return previewChain;
+
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return null;
+        if (!previewCtx) {
+          try {
+            previewCtx = new Ctor();
+          } catch (_) {
+            previewCtx = null;
+          }
+        }
+        if (!previewCtx) return null;
+
+        let source = null;
+        try {
+          source = previewCtx.createMediaElementSource(audioEl);
+        } catch (_) {
+          return previewChain;
+        }
+
+        const bass = previewCtx.createBiquadFilter();
+        bass.type = "lowshelf";
+        bass.frequency.value = 180;
+
+        const mid = previewCtx.createBiquadFilter();
+        mid.type = "peaking";
+        mid.frequency.value = 1000;
+        mid.Q.value = 1.0;
+
+        const treble = previewCtx.createBiquadFilter();
+        treble.type = "highshelf";
+        treble.frequency.value = 4200;
+
+        const clarity = previewCtx.createBiquadFilter();
+        clarity.type = "peaking";
+        clarity.frequency.value = 2600;
+        clarity.Q.value = 0.85;
+
+        const noiseFilter = previewCtx.createBiquadFilter();
+        noiseFilter.type = "highshelf";
+        noiseFilter.frequency.value = 7200;
+        noiseFilter.gain.value = 0;
+
+        const crackleFilter = previewCtx.createBiquadFilter();
+        crackleFilter.type = "peaking";
+        crackleFilter.frequency.value = 6500;
+        crackleFilter.Q.value = 1.2;
+
+        const humNotch = previewCtx.createBiquadFilter();
+        humNotch.type = "notch";
+        humNotch.frequency.value = 60;
+        humNotch.Q.value = 0.0001;
+
+        const gainNode = previewCtx.createGain();
+        gainNode.gain.value = 1;
+
+        const echoDelay = previewCtx.createDelay(1.2);
+        echoDelay.delayTime.value = 0.26;
+
+        const echoFeedback = previewCtx.createGain();
+        echoFeedback.gain.value = 0;
+
+        const echoGain = previewCtx.createGain();
+        echoGain.gain.value = 0;
+
+        const reverbConvolver = previewCtx.createConvolver();
+        reverbConvolver.buffer = ensurePreviewReverbImpulse(previewCtx);
+
+        const reverbGain = previewCtx.createGain();
+        reverbGain.gain.value = 0;
+
+        source.connect(bass);
+        bass.connect(mid);
+        mid.connect(treble);
+        treble.connect(clarity);
+        clarity.connect(noiseFilter);
+        noiseFilter.connect(crackleFilter);
+        crackleFilter.connect(humNotch);
+        humNotch.connect(gainNode);
+
+        gainNode.connect(previewCtx.destination);
+        gainNode.connect(echoDelay);
+        echoDelay.connect(echoFeedback);
+        echoFeedback.connect(echoDelay);
+        echoDelay.connect(echoGain);
+        echoGain.connect(previewCtx.destination);
+
+        gainNode.connect(reverbConvolver);
+        reverbConvolver.connect(reverbGain);
+        reverbGain.connect(previewCtx.destination);
+
+        previewChain = {
+          bass,
+          mid,
+          treble,
+          clarity,
+          noiseFilter,
+          crackleFilter,
+          humNotch,
+          gainNode,
+          echoDelay,
+          echoFeedback,
+          echoGain,
+          reverbGain,
+        };
+        return previewChain;
+      }
+
+      function applyPreviewEffects() {
+        if (!audioEl) return;
+
+        const chain = ensurePreviewChain();
+        const volume = clamp((Number(edGain.value) || 0) / 100, 0, 2);
+        if (!chain || !previewCtx) {
+          audioEl.muted = false;
+          audioEl.volume = clamp(volume, 0, 1);
+          return;
+        }
+
+        if (previewCtx.state === "suspended") {
+          previewCtx.resume().catch(() => {});
+          audioEl.muted = false;
+          audioEl.volume = clamp(volume, 0, 1);
+          return;
+        }
+
+        if (previewCtx.state !== "running") {
+          audioEl.muted = false;
+          audioEl.volume = clamp(volume, 0, 1);
+          return;
+        }
+
+        audioEl.muted = false;
+        audioEl.volume = clamp(volume, 0, 1);
+        chain.gainNode.gain.value = volume;
+
+        const bass = clamp(Number(edBass.value || 0), -18, 18);
+        const mid = clamp(Number(edMid.value || 0), -18, 18);
+        const treble = clamp(Number(edTreble.value || 0), -18, 18);
+        const clarity = clamp(Number(edClarity.value || 0), 0, 100);
+        const noise = clamp(Number(edNoise.value || 0), 0, 100);
+        const crackle = clamp(Number(edCrackle.value || 0), 0, 100);
+        const reverb = clamp(Number(edReverb.value || 0), 0, 100);
+        const echo = clamp(Number(edEcho.value || 0), 0, 100);
+
+        chain.bass.gain.value = bass;
+        chain.mid.gain.value = mid;
+        chain.treble.gain.value = treble;
+        chain.clarity.gain.value = (clarity / 100) * 8;
+
+        const allowNoisePreview = Boolean(edRealtimeNoise && edRealtimeNoise.checked);
+        chain.noiseFilter.gain.value = allowNoisePreview ? -((noise / 100) * 8) : 0;
+        chain.crackleFilter.Q.value = allowNoisePreview ? (1.2 + ((crackle / 100) * 1.1)) : 1.2;
+        chain.crackleFilter.gain.value = allowNoisePreview ? -((crackle / 100) * 4) : 0;
+        chain.reverbGain.gain.value = (reverb / 100) * 0.7;
+        chain.echoDelay.delayTime.value = 0.16 + ((echo / 100) * 0.36);
+        chain.echoFeedback.gain.value = (echo / 100) * 0.58;
+        chain.echoGain.gain.value = (echo / 100) * 0.46;
+
+        const hum = String(edHum.value || "0");
+        if (hum === "1" || hum === "2") {
+          chain.humNotch.frequency.value = hum === "1" ? 50 : 60;
+          chain.humNotch.Q.value = 18;
+        } else {
+          chain.humNotch.frequency.value = 60;
+          chain.humNotch.Q.value = 0.0001;
+        }
+      }
+
+      function ensureRangeOrder() {
+        const start = clamp(Number(edStart.value || 0), 0, 99);
+        const end = clamp(Number(edEnd.value || 100), 1, 100);
+        if (start >= end) {
+          if (document.activeElement === edStart) {
+            edEnd.value = String(clamp(start + 1, 1, 100));
+          } else {
+            edStart.value = String(clamp(end - 1, 0, 99));
+          }
+        }
+      }
+
+      function syncUI() {
+        ensureRangeOrder();
+
+        if (edGainV) edGainV.textContent = String(Math.round(Number(edGain.value) || 0)) + "%";
+        if (edNoiseV) edNoiseV.textContent = String(Math.round(Number(edNoise.value) || 0)) + "%";
+        if (edCrackleV) edCrackleV.textContent = String(Math.round(Number(edCrackle.value) || 0)) + "%";
+        if (toolCrackle) toolCrackle.value = String(clamp(Number(edCrackle.value || 0), 0, 100));
+        if (toolCrackleV) toolCrackleV.textContent = String(Math.round(Number(edCrackle.value) || 0)) + "%";
+        if (edHumV) edHumV.textContent = humText(edHum.value);
+        if (edClarityV) edClarityV.textContent = String(Math.round(Number(edClarity.value) || 0)) + "%";
+        if (edBassV) edBassV.textContent = signedDb(edBass.value);
+        if (edMidV) edMidV.textContent = signedDb(edMid.value);
+        if (edTrebleV) edTrebleV.textContent = signedDb(edTreble.value);
+        if (edReverbV) edReverbV.textContent = String(Math.round(Number(edReverb.value) || 0)) + "%";
+        if (edEchoV) edEchoV.textContent = String(Math.round(Number(edEcho.value) || 0)) + "%";
+        if (edStartV) edStartV.textContent = String(Math.round(Number(edStart.value) || 0)) + "%";
+        if (edEndV) edEndV.textContent = String(Math.round(Number(edEnd.value) || 0)) + "%";
+
+        applyPreviewEffects();
+        updateNoiseIndicator();
+        drawWaveform();
+      }
+
+      function getTrimWindowSeconds() {
+        const duration = Number(audioEl && audioEl.duration);
+        if (!duration || !Number.isFinite(duration)) {
+          return { start: 0, end: Infinity };
+        }
+        const startPct = clamp(Number(edStart.value || 0), 0, 99) / 100;
+        const endPct = clamp(Number(edEnd.value || 100), 1, 100) / 100;
+        return {
+          start: duration * startPct,
+          end: duration * endPct,
+        };
+      }
+
+      edGain.value = String(clamp(Number(payload.gain || 100), 0, 200));
+      edNoise.value = String(clamp(Number(payload.fxNoise || 0), 0, 100));
+      edCrackle.value = String(clamp(Number(payload.fxCrackle || 0), 0, 100));
+      edHum.value = String(payload.fxHum === "50" ? 1 : (payload.fxHum === "60" ? 2 : 0));
+      edClarity.value = String(clamp(Number(payload.fxClarity || 0), 0, 100));
+      edBass.value = String(clamp(Number(payload.fxBass || 0), -18, 18));
+      edMid.value = String(clamp(Number(payload.fxMid || 0), -18, 18));
+      edTreble.value = String(clamp(Number(payload.fxTreble || 0), -18, 18));
+      edReverb.value = String(clamp(Number(payload.fxReverb || 0), 0, 100));
+      edEcho.value = String(clamp(Number(payload.fxEcho || 0), 0, 100));
+      edStart.value = String(clamp(Number(payload.trimStartPct || 0), 0, 99));
+      edEnd.value = String(clamp(Number(payload.trimEndPct || 100), 1, 100));
+
+      if (edRealtimeNoise) {
+        edRealtimeNoise.checked = payload.fxRealtimeNoiseCrackle === true;
+      }
+
+      playbackRate = 1;
+      applyPlaybackRate();
+      sampleMode = true;
+      updateSampleButtonUI();
+      updateSampleReadout();
+      updateNoiseIndicator();
+
+      [edGain, edNoise, edCrackle, edHum, edClarity, edBass, edMid, edTreble, edReverb, edEcho, edStart, edEnd, edRealtimeNoise].forEach((el) => {
+        if (!el) return;
+        el.addEventListener("input", syncUI);
+      });
+
+      if (audioEl) {
+        audioEl.addEventListener("play", function() {
+          const windowSec = getTrimWindowSeconds();
+          if (Number.isFinite(windowSec.start)) {
+            audioEl.currentTime = windowSec.start;
+          }
+          setStatus("Dang preview realtime");
+          applyPlaybackRate();
+          applyPreviewEffects();
+          startWaveformPlayhead();
+        });
+
+        audioEl.addEventListener("pause", function() {
+          setStatus("Da tam dung");
+          stopWaveformPlayhead();
+        });
+
+        audioEl.addEventListener("timeupdate", function() {
+          const windowSec = getTrimWindowSeconds();
+          if (!Number.isFinite(windowSec.end)) return;
+          if (audioEl.currentTime >= windowSec.end) {
+            if (loopPreview) {
+              audioEl.currentTime = windowSec.start;
+              setStatus("Dang lap preview");
+              if (audioEl.paused) {
+                audioEl.play().catch(() => {});
+              }
+            } else {
+              audioEl.pause();
+              audioEl.currentTime = windowSec.start;
+              setStatus("Da den diem ket thuc preview");
+            }
+          }
+          drawWaveform();
+        });
+
+        audioEl.addEventListener("ended", function() {
+          stopWaveformPlayhead();
+          if (!loopPreview) return;
+          const windowSec = getTrimWindowSeconds();
+          audioEl.currentTime = Number.isFinite(windowSec.start) ? windowSec.start : 0;
+          audioEl.play().catch(() => {});
+        });
+
+        audioEl.addEventListener("loadedmetadata", function() {
+          drawWaveform();
+        });
+      }
+
+      window.addEventListener("resize", drawWaveform);
+      drawWaveform();
+
+      setStatus("San sang chinh audio");
+      syncUI();
+
+      const btnClose = document.getElementById("btn-close");
+      if (btnClose) {
+        btnClose.addEventListener("click", function() {
+          window.close();
+        });
+      }
+
+      const btnSave = document.getElementById("btn-save");
+      if (btnSave) {
+        btnSave.addEventListener("click", function() {
+          if (!clipId) {
+            window.close();
+            return;
+          }
+          if (!("BroadcastChannel" in window)) {
+            window.close();
+            return;
+          }
+
+          const channel = new BroadcastChannel(CHANNEL_NAME);
+          channel.postMessage({
+            type: "audio-edit-save",
+            payload: {
+              clipId,
+              gain: clamp(Number(edGain.value || 100), 0, 200),
+              fxNoise: clamp(Number(edNoise.value || 0), 0, 100),
+              fxCrackle: clamp(Number(edCrackle.value || 0), 0, 100),
+              fxRealtimeNoiseCrackle: Boolean(edRealtimeNoise && edRealtimeNoise.checked),
+              fxHum: String(edHum.value || "0") === "1" ? "50" : (String(edHum.value || "0") === "2" ? "60" : "off"),
+              fxClarity: clamp(Number(edClarity.value || 0), 0, 100),
+              fxBass: clamp(Number(edBass.value || 0), -18, 18),
+              fxMid: clamp(Number(edMid.value || 0), -18, 18),
+              fxTreble: clamp(Number(edTreble.value || 0), -18, 18),
+              fxReverb: clamp(Number(edReverb.value || 0), 0, 100),
+              fxEcho: clamp(Number(edEcho.value || 0), 0, 100),
+              trimStartPct: clamp(Number(edStart.value || 0), 0, 99),
+              trimEndPct: clamp(Number(edEnd.value || 100), 1, 100),
+            }
+          });
+
+          setStatus("Da luu ve timeline");
+          window.setTimeout(function() {
+            try { channel.close(); } catch (_) {}
+            window.close();
+          }, 160);
+        });
+      }
+
+      if (btnSimpleCut) {
+        btnSimpleCut.addEventListener("click", function() {
+          const range = getSampleRangeOrNull();
+          if (!range) {
+            setStatus("Hay chon mau tren waveform truoc khi cat");
+            return;
+          }
+          edStart.value = String(clamp(Math.round(range.start * 100), 0, 99));
+          edEnd.value = String(clamp(Math.round(range.end * 100), 1, 100));
+          syncUI();
+          setStatus("Da cat theo vung mau da chon");
+        });
+      }
+
+      if (btnSimpleEdit) {
+        btnSimpleEdit.addEventListener("click", function() {
+          if (btnSave) {
+            btnSave.click();
+          }
+        });
+      }
+
+      if (btnSimpleDelete) {
+        btnSimpleDelete.addEventListener("click", function() {
+          if (!clipId) {
+            setStatus("Khong tim thay clip de xoa");
+            return;
+          }
+          postSimpleAction({
+            action: "delete",
+            clipId,
+          });
+          setStatus("Da xoa clip tren timeline");
+          window.setTimeout(function() {
+            window.close();
+          }, 180);
+        });
+      }
+
+      if (simpleAudioFileInput) {
+        simpleAudioFileInput.addEventListener("change", function() {
+          const files = simpleAudioFileInput.files ? Array.from(simpleAudioFileInput.files) : [];
+          const file = files[0] || null;
+          if (!file) return;
+          const action = pendingSimpleFileAction === "insert" ? "insert" : "add";
+          postSimpleAction({
+            action,
+            name: String(file.name || "audio_new.webm"),
+            file,
+          });
+          setStatus(action === "insert" ? "Da chen audio moi vao timeline" : "Da them audio moi vao timeline");
+          simpleAudioFileInput.value = "";
+        });
+      }
+
+      if (btnSimpleAdd) {
+        btnSimpleAdd.addEventListener("click", function() {
+          if (!simpleAudioFileInput) return;
+          pendingSimpleFileAction = "add";
+          simpleAudioFileInput.click();
+        });
+      }
+
+      if (btnSimpleInsert) {
+        btnSimpleInsert.addEventListener("click", function() {
+          if (!simpleAudioFileInput) return;
+          pendingSimpleFileAction = "insert";
+          simpleAudioFileInput.click();
+        });
+      }
+
+      window.addEventListener("beforeunload", function() {
+        cleanupFallbackObjectUrl();
+      });
+    })();
+  </script>
+</body>
+</html>

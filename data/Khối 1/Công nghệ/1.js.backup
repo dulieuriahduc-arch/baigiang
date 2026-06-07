@@ -1,0 +1,10 @@
+window.questionsData = [
+  `1`,
+  //Tiêu đề bài học
+  {
+    text: `Câu hỏi mới`,
+    type: "boolean",
+    id: "s_1766718600665_9583e707625e4",
+    answer: true,
+  }
+];

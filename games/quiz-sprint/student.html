@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>⚡ Quiz Sprint (Student)</title>
+  <link rel="stylesheet" href="/games/quiz-sprint/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <div class="title">⚡ Quiz Sprint</div>
+        <div class="sub">Trả lời nhanh • Tính điểm theo số câu đúng</div>
+      </div>
+      <div class="badge" id="roleBadge">Student</div>
+    </div>
+
+    <div class="stage">
+      <div class="hud">
+        <div class="hud-item"><span class="k">Tên</span><span class="v" id="hudName">(chưa có)</span></div>
+        <div class="hud-item"><span class="k">Điểm</span><span class="v" id="hudScore">0</span></div>
+        <div class="hud-item"><span class="k">Câu</span><span class="v" id="hudProg">0/0</span></div>
+        <div class="hud-item"><span class="k">Thời gian</span><span class="v" id="hudTime">60s</span></div>
+      </div>
+
+      <div class="card" id="card">
+        <div class="qtitle" id="qtitle">Câu hỏi</div>
+        <div class="qbody" id="qbody">Đang tải…</div>
+        <div class="opts" id="opts"></div>
+        <div class="row" style="margin-top:12px; justify-content:space-between;">
+          <button class="btn btn-secondary" id="btnSkip" type="button">Bỏ qua</button>
+          <div class="note" id="note"></div>
+        </div>
+      </div>
+
+      <div class="overlay" id="overlay">
+        <div class="panel">
+          <h3>Sẵn sàng</h3>
+          <p>Khi giáo viên bấm <strong>Bắt đầu</strong>, trò chơi sẽ chạy. Em trả lời càng nhiều câu càng tốt.</p>
+          <div class="row">
+            <button class="btn btn-primary" id="btnStart" type="button">▶ Bắt đầu</button>
+            <button class="btn btn-secondary" id="btnReset" type="button">↺ Reset</button>
+          </div>
+          <div class="sub" style="margin-top:10px;" id="statusText">Đang chờ giáo viên…</div>
+          <div class="sub" style="margin-top:8px; color:#94a3b8;" id="packText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/games/quiz-sprint/src/main.js"></script>
+</body>
+</html>

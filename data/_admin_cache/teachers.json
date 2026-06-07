@@ -1,0 +1,167 @@
+{
+  "teachers": [
+    {
+      "id": "T1",
+      "truong": "TH&THCS Huỳnh Thúc Kháng",
+      "diachi": "Bến Giằng, Đà Nẵng",
+      "hoten": "Riah Đức",
+      "email": "riahduc.cntt@gmail.com",
+      "matkhau": "@N3t9n1989",
+      "chuyenmon": "Tin học, Công nghệ",
+      "thongtinkhac": "1",
+      "thumucquanly": "*",
+      "quyenadmin": "",
+      "adminRole": "none",
+      "adminSchools": [],
+      "isAdmin": false,
+      "createdAt": "2026-05-18T15:32:20.850Z",
+      "updatedAt": "2026-05-18T15:32:20.850Z"
+    },
+    {
+      "id": "T2",
+      "truong": "TH&THCS Huỳnh Thúc Kháng",
+      "diachi": "Bến Giằng, Đà Nẵng",
+      "hoten": "Super Admin",
+      "email": "admin@riahduc.com",
+      "matkhau": "@N3t9n1989",
+      "chuyenmon": "Quản trị",
+      "thongtinkhac": "Tài khoản Super Admin",
+      "thumucquanly": "*",
+      "quyenadmin": "super",
+      "adminRole": "super",
+      "adminSchools": [
+        "*"
+      ],
+      "isAdmin": true,
+      "createdAt": "2026-05-18T15:32:20.851Z",
+      "updatedAt": "2026-05-18T15:32:20.851Z"
+    },
+    {
+      "id": "T3",
+      "truong": "TH&THCS Huỳnh Thúc Kháng",
+      "diachi": "Bến Giằng, Đà Nẵng",
+      "hoten": "Multi Admin",
+      "email": "multiadmin@demo.com",
+      "matkhau": "admin123",
+      "chuyenmon": "Quản trị",
+      "thongtinkhac": "Quản lý 2 trường",
+      "thumucquanly": "*",
+      "quyenadmin": "TH&THCS Huỳnh Thúc Kháng, THCS Bến Giằng",
+      "adminRole": "multi",
+      "adminSchools": [
+        "TH&THCS Huỳnh Thúc Kháng",
+        "THCS Bến Giằng"
+      ],
+      "isAdmin": true,
+      "createdAt": "2026-05-18T15:32:20.851Z",
+      "updatedAt": "2026-05-18T15:32:20.851Z"
+    },
+    {
+      "id": "T4",
+      "truong": "TH&THCS Huỳnh Thúc Kháng",
+      "diachi": "Bến Giằng, Đà Nẵng",
+      "hoten": "School Admin HTK",
+      "email": "schooladmin.htk@demo.com",
+      "matkhau": "admin123",
+      "chuyenmon": "Quản trị",
+      "thongtinkhac": "Quản lý 1 trường",
+      "thumucquanly": "*",
+      "quyenadmin": "TH&THCS Huỳnh Thúc Kháng",
+      "adminRole": "single",
+      "adminSchools": [
+        "TH&THCS Huỳnh Thúc Kháng"
+      ],
+      "isAdmin": true,
+      "createdAt": "2026-05-18T15:32:20.851Z",
+      "updatedAt": "2026-05-18T15:32:20.851Z"
+    },
+    {
+      "id": "T5",
+      "truong": "THCS Bến Giằng",
+      "diachi": "Bến Giằng, Đà Nẵng",
+      "hoten": "School Admin BG",
+      "email": "schooladmin.bg@demo.com",
+      "matkhau": "admin123",
+      "chuyenmon": "Quản trị",
+      "thongtinkhac": "Quản lý 1 trường",
+      "thumucquanly": "*",
+      "quyenadmin": "THCS Bến Giằng",
+      "adminRole": "single",
+      "adminSchools": [
+        "THCS Bến Giằng"
+      ],
+      "isAdmin": true,
+      "createdAt": "2026-05-18T15:32:20.851Z",
+      "updatedAt": "2026-05-18T15:32:20.851Z"
+    },
+    {
+      "id": "T6",
+      "truong": "TH&THCS Huỳnh Thúc Kháng",
+      "diachi": "Bến Giằng, Đà Nẵng",
+      "hoten": "GV Toán K1-3",
+      "email": "gvtoan@demo.com",
+      "matkhau": "123456",
+      "chuyenmon": "Toán",
+      "thongtinkhac": "Giáo viên Toán",
+      "thumucquanly": "Khối 1/Toán, Khối 2/Toán, Khối 3/Toán",
+      "quyenadmin": "",
+      "adminRole": "none",
+      "adminSchools": [],
+      "isAdmin": false,
+      "createdAt": "2026-05-18T15:32:20.851Z",
+      "updatedAt": "2026-05-18T15:32:20.851Z"
+    },
+    {
+      "id": "T7",
+      "truong": "TH&THCS Huỳnh Thúc Kháng",
+      "diachi": "Bến Giằng, Đà Nẵng",
+      "hoten": "GV Tin học",
+      "email": "gvtin@demo.com",
+      "matkhau": "123456",
+      "chuyenmon": "Tin học",
+      "thongtinkhac": "Giáo viên Tin học",
+      "thumucquanly": "Khối 4/Tin học, Khối 5/Tin học",
+      "quyenadmin": "",
+      "adminRole": "none",
+      "adminSchools": [],
+      "isAdmin": false,
+      "createdAt": "2026-05-18T15:32:20.851Z",
+      "updatedAt": "2026-05-18T15:32:20.851Z"
+    },
+    {
+      "id": "T8",
+      "truong": "THCS Bến Giằng",
+      "diachi": "Bến Giằng, Đà Nẵng",
+      "hoten": "GV Văn",
+      "email": "gvvan@demo.com",
+      "matkhau": "123456",
+      "chuyenmon": "Ngữ văn",
+      "thongtinkhac": "Giáo viên Văn",
+      "thumucquanly": "Khối 6/Ngữ văn, Khối 7/Ngữ văn",
+      "quyenadmin": "",
+      "adminRole": "none",
+      "adminSchools": [],
+      "isAdmin": false,
+      "createdAt": "2026-05-18T15:32:20.851Z",
+      "updatedAt": "2026-05-18T15:32:20.851Z"
+    }
+  ],
+  "schools": [
+    "TH&THCS Huỳnh Thúc Kháng",
+    "THCS Bến Giằng"
+  ],
+  "headers": [
+    "Trường",
+    "Địa chỉ",
+    "Họ và tên",
+    "email",
+    "mật khẩu",
+    "Chuyên môn",
+    "Thông tin khác",
+    "Thư mục quản lý",
+    "Quyền Admin"
+  ],
+  "lastUpdated": "2026-05-18T15:32:20.851Z",
+  "sourceFile": "E:\\baigiang\\data\\TKGiaoVien.xlsx",
+  "sourceMtime": 1779118340362.542
+}

@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="vi">
+<script>
+// RESET toàn bộ dữ liệu trình duyệt khi tải lại trang
+// Nhưng giữ lại dữ liệu đăng nhập và bài giảng nếu có
+try {
+  var teacherLoginBackup = localStorage.getItem('teacherLoginData');
+  var teacherSession = sessionStorage.getItem('teacherLoggedIn');
+  var currentLessonBackup = localStorage.getItem('currentLesson');
+  var currentLessonTitleBackup = localStorage.getItem('currentLessonTitle');
+  var currentGradeBackup = localStorage.getItem('currentGrade');
+  var currentSubjectBackup = localStorage.getItem('currentSubject');
+  localStorage.clear();
+  if (teacherLoginBackup) localStorage.setItem('teacherLoginData', teacherLoginBackup);
+  if (currentLessonBackup) localStorage.setItem('currentLesson', currentLessonBackup);
+  if (currentLessonTitleBackup) localStorage.setItem('currentLessonTitle', currentLessonTitleBackup);
+  if (currentGradeBackup) localStorage.setItem('currentGrade', currentGradeBackup);
+  if (currentSubjectBackup) localStorage.setItem('currentSubject', currentSubjectBackup);
+  // Không xóa session vì cần giữ trạng thái đăng nhập
+} catch (e) { console.warn('Không thể reset storage:', e); }
+</script>
+<head>
+  <script src="/modules/teacher-login.js"></script>
+  <script src="/modules/api-auth.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản Lý Bài Giảng</title>
+  <link rel="stylesheet" href="/node_modules/katex/dist/katex.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f8fafc;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .app-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* ============================================
+       SIDEBAR STYLES
+       ============================================ */
+    .sidebar {
+      width: 280px;
+      background: #1e293b;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+      color: white;
+    }
+
+    .sidebar-header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .sidebar-header p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .sidebar-menu {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 0;
+    }
+
+    /* Scrollbar styling */
+    .sidebar-menu::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-menu::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+
+    .sidebar-menu::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 3px;
+    }
+
+    .sidebar-menu::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    /* Grade Item (Khối) */
+    .grade-item {
+      margin-bottom: 2px;
+    }
+
+    .grade-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #cbd5e1;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .grade-header:hover {
+      background: #334155;
+      color: #f1f5f9;
+    }
+
+    .grade-header.active {
+      background: #334155;
+      color: #60a5fa;
+    }
+
+    .grade-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .grade-icon {
+      font-size: 18px;
+    }
+
+    .grade-arrow {
+      transition: transform 0.3s ease;
+      font-size: 12px;
+    }
+
+    .grade-arrow.open {
+      transform: rotate(90deg);
+    }
+
+    .grade-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grade-action-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .grade-action-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Subject List (Môn học) */
+    .subject-list {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      background: #0f172a;
+    }
+
+    .subject-list.open {
+      max-height: 500px;
+    }
+
+    .subject-item {
+      padding: 10px 20px 10px 45px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #94a3b8;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .subject-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subject-action-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .subject-action-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f1f5f9;
+    }
+
+    .subject-action-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fecaca;
+    }
+
+    .subject-item:hover {
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    .subject-item.selected {
+      background: #3b82f6;
+      color: white;
+      font-weight: 500;
+    }
+
+    .subject-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subject-badge {
+      background: #475569;
+      color: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .subject-item.selected .subject-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    /* ============================================
+       MAIN CONTENT STYLES
+       ============================================ */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    .content-header {
+      background: white;
+      padding: 20px 30px;
+      border-bottom: 2px solid #e2e8f0;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-title h2 {
+      font-size: 24px;
+      color: #1e293b;
+      font-weight: 600;
+    }
+
+    .current-path {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 6px 15px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box input {
+      padding: 10px 15px 10px 40px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      width: 300px;
+      transition: all 0.2s ease;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 16px;
+    }
+
+    .btn-new-lesson {
+      background: #16825d;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-new-lesson:hover {
+      background: #1a9870;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(22, 130, 93, 0.3);
+    }
+
+    .btn-paper-grader {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-paper-grader:hover {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-pdf-tools {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-pdf-tools:hover {
+      background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+    }
+
+    .btn-media-studio {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-media-studio:hover {
+      background: linear-gradient(135deg, #115e59 0%, #134e4a 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(17, 94, 89, 0.28);
+    }
+
+    .btn-admin-manage {
+      display: none;
+      background: rgba(16, 185, 129, 0.16);
+      color: #047857;
+    }
+
+    .btn-admin-manage:hover {
+      background: rgba(16, 185, 129, 0.26);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    /* Content Body */
+    .content-body {
+      flex: 1;
+      padding: 20px 30px;
+      overflow-y: auto;
+    }
+
+    .welcome-message {
+      text-align: center;
+      padding: 100px 20px;
+      color: #64748b;
+    }
+
+    .welcome-message h3 {
+      font-size: 28px;
+      margin-bottom: 10px;
+      color: #475569;
+    }
+
+    .welcome-message p {
+      font-size: 16px;
+    }
+
+    /* ============================================
+       SCORES DASHBOARD (landing center)
+       ============================================ */
+    .scores-dashboard-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .scores-dashboard-card {
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+
+    .scores-dashboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .scores-dashboard-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .scores-dashboard-sub {
+      font-size: 12px;
+      opacity: 0.92;
+    }
+
+    .scores-dashboard-body {
+      padding: 14px 16px 18px;
+    }
+
+    .scores-dashboard-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+
+    .scores-dashboard-controls label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .scores-dashboard-controls select,
+    .scores-dashboard-controls button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+      font-size: 13px;
+      background: white;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .scores-dashboard-controls select:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+    }
+
+    .scores-dashboard-controls button {
+      background: #0ea5e9;
+      border-color: #0ea5e9;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .scores-dashboard-controls button:hover {
+      filter: brightness(0.98);
+      transform: translateY(-1px);
+    }
+
+    .scores-dashboard-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .scores-stat {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+
+    .scores-stat .k {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .scores-stat .v {
+      font-size: 18px;
+      color: #0f172a;
+      font-weight: 900;
+    }
+
+    .scores-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .scores-table thead {
+      background: #f1f5f9;
+    }
+
+    .scores-table th,
+    .scores-table td {
+      padding: 12px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    .scores-table th {
+      font-weight: 800;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-size: 12px;
+    }
+
+    .scores-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .scores-muted {
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    .scores-panels {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .scores-panel {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .scores-panel-h {
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      font-weight: 900;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scores-panel-b {
+      padding: 10px 12px;
+    }
+
+    .band-legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .band-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #fff;
+    }
+
+    .band-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .band-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+
+    .band-name {
+      font-weight: 800;
+      color: #334155;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .band-val {
+      font-weight: 900;
+      color: #0f172a;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .stacked-bar {
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      display: flex;
+      margin: 10px 0 8px;
+    }
+
+    .stacked-seg {
+      height: 100%;
+    }
+
+    .issues-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .issue {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #fff;
+    }
+
+    .issue .k {
+      font-weight: 900;
+      color: #0f172a;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+
+    .issue .d {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .scores-dashboard-controls {
+        grid-template-columns: 1fr;
+      }
+      .scores-dashboard-stats {
+        grid-template-columns: 1fr;
+      }
+      .scores-panels {
+        grid-template-columns: 1fr;
+      }
+      .band-legend {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Lessons Table */
+    .lessons-container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+
+    .lessons-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px 20px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .lessons-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .lessons-table thead {
+      background: #f1f5f9;
+    }
+
+    .lessons-table th {
+      padding: 15px 20px;
+      text-align: left;
+      font-weight: 600;
+      color: #475569;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .lessons-table th:first-child {
+      width: 60px;
+      text-align: center;
+    }
+
+    .lessons-table th:last-child {
+      width: 250px;
+      text-align: center;
+    }
+
+    .lessons-table tbody tr {
+      border-bottom: 1px solid #e2e8f0;
+      transition: background 0.2s ease;
+    }
+
+    .lessons-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .lessons-table td {
+      padding: 15px 20px;
+      color: #1e293b;
+    }
+
+    .lessons-table td:first-child {
+      text-align: center;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .lesson-title {
+      font-weight: 500;
+      color: #1e293b;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-view {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-view:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+
+    .btn-edit {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .btn-edit:hover {
+      background: #d97706;
+      transform: translateY(-1px);
+    }
+
+    .btn-teach {
+      background: #10b981;
+      color: white;
+    }
+
+    .btn-teach:hover {
+      background: #059669;
+      transform: translateY(-1px);
+    }
+
+    .btn-delete {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-delete:hover {
+      background: #dc2626;
+      transform: translateY(-1px);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #94a3b8;
+    }
+
+    .empty-state p {
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    /* Preview Styles */
+    .preview-row {
+      background: #f8fafc !important;
+    }
+    
+    .slide-preview-container {
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      margin: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .preview-header h3 {
+      margin: 0;
+      color: #667eea;
+      font-size: 20px;
+    }
+    
+    .btn-close-preview {
+      padding: 8px 16px;
+      background: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    
+    .btn-close-preview:hover {
+      background: #dc2626;
+      transform: scale(1.05);
+    }
+    
+    .slide-viewer {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .slide-navigation {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      background: rgba(255,255,255,0.1);
+      padding: 10px 20px;
+      border-radius: 8px;
+    }
+    
+    .slide-navigation button {
+      padding: 8px 20px;
+      background: white;
+      color: #667eea;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    
+    .slide-navigation button:hover:not(:disabled) {
+      background: #f8fafc;
+      transform: translateY(-2px);
+    }
+    
+    .slide-navigation button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .slide-navigation span {
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    
+    .slide-content {
+      flex: 1;
+      background: white;
+      border-radius: 8px;
+      padding: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 300px;
+    }
+    
+    .slide-text {
+      font-size: 18px;
+      line-height: 1.6;
+      color: #1e293b;
+      text-align: center;
+    }
+    
+    .slide-question h2 {
+      font-size: 24px;
+      color: #1e293b;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .slide-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    
+    .choice-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 15px 20px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 2px solid #e2e8f0;
+      transition: all 0.2s;
+    }
+    
+    .choice-item:hover {
+      border-color: #667eea;
+      background: #ede9fe;
+    }
+    
+    .choice-label {
+      width: 35px;
+      height: 35px;
+      background: #667eea;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        max-height: 40vh;
+      }
+
+      .app-container {
+        flex-direction: column;
+      }
+
+      .search-box input {
+        width: 200px;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+    }
+
+    /* ============================================
+       MODAL STYLES
+       ============================================ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #2d2d30;
+      border-radius: 12px;
+      padding: 30px;
+      width: 90%;
+      max-width: 550px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 25px;
+      font-size: 22px;
+      font-weight: 600;
+      color: #ffffff;
+      border-bottom: 2px solid #3e3e42;
+      padding-bottom: 15px;
+    }
+
+    .modal-body {
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #cccccc;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px;
+      background: #1e1e1e;
+      border: 1px solid #3e3e42;
+      border-radius: 6px;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+    }
+
+    .form-select {
+      cursor: pointer;
+    }
+
+    .form-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #858585;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .modal-btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .modal-btn-cancel {
+      background: #3e3e42;
+      color: #cccccc;
+    }
+
+    .modal-btn-cancel:hover {
+      background: #505053;
+    }
+
+    .modal-btn-create {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .modal-btn-create:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .modal-btn-create:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Delete Confirmation Popup */
+    .delete-confirm-popup {
+      position: fixed;
+      background: #ffffff;
+      border: 2px solid #ef4444;
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 9999;
+      min-width: 280px;
+      animation: popupSlideIn 0.2s ease;
+    }
+
+    @keyframes popupSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .delete-confirm-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ef4444;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .delete-confirm-text {
+      color: #1e293b;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .delete-confirm-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .delete-confirm-btn {
+      padding: 6px 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .delete-confirm-btn-cancel {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .delete-confirm-btn-cancel:hover {
+      background: #cbd5e1;
+    }
+
+    .delete-confirm-btn-delete {
+      background: #ef4444;
+      color: white;
+    }
+
+    .delete-confirm-btn-delete:hover {
+      background: #dc2626;
+    }
+
+    .action-buttons {
+      position: relative;
+    }
+
+    .lesson-row-deleting {
+      opacity: 0.3;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Sidebar Footer - Trash */
+    .sidebar-footer {
+      padding: 15px;
+      border-top: 1px solid #334155;
+      background: #0f172a;
+    }
+
+    .trash-button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #e2e8f0;
+    }
+
+    .trash-button:hover {
+      background: #334155;
+      border-color: #ef4444;
+    }
+
+    .trash-icon {
+      font-size: 24px;
+    }
+
+    .trash-info {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .trash-label {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .trash-count {
+      background: #ef4444;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    /* Trash Modal */
+    .trash-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trash-modal.show {
+      display: flex;
+    }
+
+    .trash-modal-content {
+      background: white;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 900px;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .trash-modal-header {
+      padding: 20px 30px;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .trash-modal-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .trash-modal-close {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.2s;
+    }
+
+    .trash-modal-close:hover {
+      background: #e2e8f0;
+    }
+
+    .trash-modal-body {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: visible;
+      padding: 20px 30px;
+    }
+
+    .trash-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 15px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      transition: all 0.2s;
+      position: relative;
+      overflow: visible;
+    }
+
+    .trash-item:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .trash-item-icon {
+      font-size: 32px;
+    }
+
+    .trash-item-info {
+      flex: 1;
+    }
+
+    .trash-item-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .trash-item-path {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .trash-item-date {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .trash-item-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .trash-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trash-btn-restore {
+      background: #10b981;
+      color: white;
+    }
+
+    .trash-btn-restore:hover {
+      background: #059669;
+    }
+
+    .trash-btn-permanent {
+      background: #ef4444;
+      color: white;
+    }
+
+    .trash-btn-permanent:hover {
+      background: #dc2626;
+    }
+
+    .trash-empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: #94a3b8;
+    }
+
+    .trash-empty-icon {
+      font-size: 64px;
+      margin-bottom: 15px;
+    }
+
+    /* Trash Confirm Popup */
+    .trash-confirm-popup {
+      position: fixed;
+      background: #ffffff;
+      border: 2px solid #3b82f6;
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 9999;
+      min-width: 280px;
+      animation: popupSlideIn 0.2s ease;
+    }
+
+    .trash-confirm-popup.danger {
+      border-color: #ef4444;
+    }
+
+
+
+    .trash-confirm-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .trash-confirm-header.restore {
+      color: #10b981;
+    }
+
+    .trash-confirm-header.danger {
+      color: #ef4444;
+    }
+
+    .trash-confirm-text {
+      color: #1e293b;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .trash-confirm-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .trash-confirm-btn {
+      padding: 6px 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .trash-confirm-btn-cancel {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .trash-confirm-btn-cancel:hover {
+      background: #cbd5e1;
+    }
+
+    .trash-confirm-btn-restore {
+      background: #10b981;
+      color: white;
+    }
+
+    .trash-confirm-btn-restore:hover {
+      background: #059669;
+    }
+
+    .trash-confirm-btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+
+    .trash-confirm-btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .trash-item-actions {
+      position: relative;
+    }
+
+    /* ===== TEACH QUICK POPUP ===== */
+    .teach-quick-popup {
+      position: fixed;
+      z-index: 10001;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05);
+      padding: 8px;
+      min-width: 200px;
+      animation: teachPopupIn 0.15s ease-out;
+    }
+    @keyframes teachPopupIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .teach-quick-option {
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .teach-quick-option:first-child {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #a7f3d0;
+    }
+    .teach-quick-option:first-child:hover {
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+      transform: translateX(4px);
+    }
+    .teach-quick-option:last-child {
+      margin-top: 6px;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border-color: #fcd34d;
+    }
+    .teach-quick-option:last-child:hover {
+      background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%);
+      transform: translateX(4px);
+    }
+    .teach-quick-option .tqo-icon {
+      font-size: 20px;
+      margin-bottom: 2px;
+    }
+    .teach-quick-option .tqo-text {
+      font-weight: 700;
+      font-size: 13px;
+      color: #1e293b;
+    }
+    .teach-quick-option .tqo-desc {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    /* Teach mode modal */
+    .teach-mode-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      backdrop-filter: blur(6px);
+      padding: 20px;
+    }
+    .teach-mode-modal.show { display: flex; }
+    .teach-mode-card {
+      width: min(920px, 96vw);
+      max-height: 94vh;
+      overflow: hidden;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+    }
+    .teach-mode-header {
+      padding: 18px 24px;
+      font-weight: 800;
+      font-size: 20px;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .teach-mode-header::before {
+      content: '📋';
+      font-size: 24px;
+    }
+    .teach-mode-body { padding: 20px 24px; overflow: auto; flex: 1; }
+    .teach-mode-options { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+    .teach-mode-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .teach-mode-option input { transform: translateY(1px); }
+    .teach-roster {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      background: #f9fafb;
+    }
+    .teach-roster.is-hidden { display: none; }
+    .teach-roster-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    .teach-roster-row label { font-weight: 700; color: #334155; }
+    .teach-roster-select {
+      min-width: 200px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+    }
+    .teach-roster-list {
+      max-height: 280px;
+      overflow: auto;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 4px;
+    }
+    .teach-roster-item { 
+      display: flex; 
+      align-items: center; 
+      gap: 8px; 
+      padding: 8px 10px; 
+      border-radius: 8px;
+      background: #f8fafc;
+      transition: all 0.15s;
+    }
+    .teach-roster-item:hover { background: #ecfdf5; }
+    .teach-roster-item input { transform: translateY(1px); cursor: pointer; }
+    .teach-roster-item input:checked + span { color: #059669; font-weight: 700; }
+    .teach-roster-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+    .teach-roster-actions button { padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-weight: 700; transition: all 0.15s; }
+    .teach-roster-actions button:hover { background: #f1f5f9; }
+    .teach-roster-actions .primary { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+    .teach-group { margin-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .teach-group input[type="number"] { width: 90px; padding: 6px 8px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .teach-group-editor { margin-top: 12px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+    .teach-group-editor.is-hidden { display: none; }
+    .teach-group-editor h4 { margin-bottom: 8px; font-size: 13px; color: #0f172a; }
+    .teach-group-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .teach-group-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    .teach-group-card label { display: block; font-size: 11px; font-weight: 800; color: #64748b; margin-bottom: 6px; }
+    .teach-group-card input { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-weight: 700; }
+    .teach-group-students { margin-top: 12px; display: grid; gap: 8px; }
+    .teach-group-students .row { display: grid; grid-template-columns: 1fr 160px; gap: 8px; align-items: center; }
+    .teach-group-students select { padding: 6px 8px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; }
+    .teach-mode-footer { padding: 14px 20px; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid #e2e8f0; background: #f8fafc; }
+    .teach-mode-footer button { padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer; }
+    .teach-mode-footer .primary { background: #10b981; border-color: #10b981; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h1>📚 Quản Lý Bài Giảng</h1>
+        <p>Chọn khối và môn học</p>
+      </div>
+      <div class="sidebar-menu" id="sidebarMenu">
+        <!-- Menu will be rendered here by JavaScript -->
+      </div>
+      <div class="sidebar-footer">
+        <button class="trash-button" onclick="openTrash()">
+          <span class="trash-icon">🗑️</span>
+          <div class="trash-info">
+            <span class="trash-label">Sọt rác</span>
+            <span class="trash-count" id="trashCount">0</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="content-header">
+        <div class="header-top">
+          <div class="header-title">
+            <h2>Danh Sách Bài Giảng</h2>
+            <span class="current-path" id="currentPath">Chưa chọn môn học</span>
+          </div>
+          <div class="header-actions">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Tìm kiếm bài giảng..." 
+                oninput="filterLessons()"
+              >
+            </div>
+            <button class="btn-new-lesson" onclick="showCreateLessonModal()">
+              ➕ Thêm mới
+            </button>
+            <button class="btn-paper-grader" onclick="window.PaperGrader && window.PaperGrader.open()">
+              📝 Chấm bài giấy
+            </button>
+            <button class="btn-pdf-tools" onclick="window.location.href='/pdf-tools.html'">
+              🧩 PDF Tools
+            </button>
+            <button class="btn-media-studio" onclick="window.open('/pages/media-studio.html', '_blank')">
+              🎬 Media Studio
+            </button>
+            <button class="btn-paper-grader" onclick="window.open('/pages/paper-grader-manage.html','_blank')" style="background:rgba(59,130,246,0.15);color:#3b82f6;">
+              📊 Quản lý bài giấy
+            </button>
+            <button class="btn-paper-grader btn-admin-manage" id="adminManageBtn" onclick="window.location.href='/admin.html'">
+              👤 Quản lý tài khoản
+            </button>
+            <button class="btn-primary" onclick="goToClassroom()">
+              🎓 Vào Lớp Học
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-body" id="contentBody">
+        <div class="scores-dashboard-wrap" id="scoresDashboardMount"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tạo Bài Giảng Mới -->
+  <div class="modal-overlay" id="createLessonModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>📝</span>
+        <span>Tạo Bài Giảng Mới</span>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Khối lớp</label>
+          <select class="form-select" id="newLessonGrade" onchange="updateNewLessonPath()">
+            <option value="">-- Chọn khối --</option>
+            <option value="Khối 1">Khối 1</option>
+            <option value="Khối 2">Khối 2</option>
+            <option value="Khối 3">Khối 3</option>
+            <option value="Khối 4">Khối 4</option>
+            <option value="Khối 5">Khối 5</option>
+            <option value="Khối 6">Khối 6</option>
+            <option value="Khối 7">Khối 7</option>
+            <option value="Khối 8">Khối 8</option>
+            <option value="Khối 9">Khối 9</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Môn học</label>
+          <select class="form-select" id="newLessonSubject" onchange="updateNewLessonPath()">
+            <option value="">-- Chọn môn --</option>
+            <option value="Tin học">Tin học</option>
+            <option value="Công nghệ">Công nghệ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tên file</label>
+          <input type="text" class="form-input" id="newLessonFilename" placeholder="VD: Bai1-TaoVanBan.js" oninput="updateNewLessonPath()">
+          <div class="form-hint">Tên file nên viết liền không dấu, có thể dùng dấu gạch ngang</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Đường dẫn đầy đủ</label>
+          <input type="text" class="form-input" id="newLessonFullPath" readonly style="background: #1a1a1a; color: #858585;">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn modal-btn-cancel" onclick="hideCreateLessonModal()">Hủy</button>
+        <button class="modal-btn modal-btn-create" id="createLessonBtn" onclick="createNewLesson()" disabled>Tạo và Chỉnh sửa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Sật Rác -->
+  <div class="trash-modal" id="trashModal">
+    <div class="trash-modal-content">
+      <div class="trash-modal-header">
+        <div class="trash-modal-title">
+          <span>🗑️</span>
+          <span>Sật Rác</span>
+        </div>
+        <button class="trash-modal-close" onclick="closeTrash()">×</button>
+      </div>
+      <div class="trash-modal-body" id="trashModalBody">
+        <div class="trash-empty">
+          <div class="trash-empty-icon">🗑️</div>
+          <p>Sật rác trống</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Chọn chế độ giảng -->
+  <div class="teach-mode-modal" id="teachModeModal" aria-hidden="true">
+    <div class="teach-mode-card" role="dialog" aria-label="Cài đặt buổi giảng">
+      <div class="teach-mode-header">Cài đặt buổi giảng - HS không có thiết bị</div>
+      <div class="teach-mode-body">
+        <div class="teach-mode-options" style="display: none;">
+          <label class="teach-mode-option">
+            <input type="radio" name="teachMode" value="no-device" checked>
+            Học sinh không có thiết bị
+          </label>
+          <label class="teach-mode-option">
+            <input type="radio" name="teachMode" value="device">
+            Học sinh có thiết bị
+          </label>
+        </div>
+
+        <div class="teach-roster" id="teachRosterSection">
+          <div class="teach-roster-row">
+            <label for="teachRosterClass">📚 Lớp:</label>
+            <select id="teachRosterClass" class="teach-roster-select"></select>
+            <button type="button" id="teachRosterLoad" class="teach-roster-btn">📥 Tải DS</button>
+            <span id="teachRosterStats" style="margin-left: auto; font-size: 13px; color: #059669; font-weight: 700;">Đã chọn: 0</span>
+          </div>
+          <div class="teach-roster-row">
+            <label>👥 Chọn học sinh tham gia:</label>
+          </div>
+          <div class="teach-roster-list" id="teachRosterList">
+            <div style="color:#94a3b8; font-weight:700; font-size:12px;">Nhấn “📥 Tải DS” để hiện danh sách.</div>
+          </div>
+          <div class="teach-roster-actions">
+            <button type="button" id="teachRosterSelectAll">✅ Chọn tất cả</button>
+            <button type="button" id="teachRosterClear">🚫 Bỏ chọn</button>
+          </div>
+          <div class="teach-group">
+            <label style="display: flex; align-items: center; gap: 6px;"><input type="checkbox" id="teachGroupToggle"> 📌 Chia nhóm</label>
+            <label>Số nhóm:</label>
+            <input type="number" id="teachGroupCount" min="2" max="12" value="2" disabled>
+          </div>
+          <div class="teach-group-editor is-hidden" id="teachGroupEditor">
+            <h4 id="teachGroupEditorTitle">👥 Học sinh tham gia</h4>
+            <div id="teachGroupEditorBody" style="color:#94a3b8; font-weight:700; font-size:12px;">Chọn học sinh để tham gia lớp.</div>
+          </div>
+        </div>
+      </div>
+      <div class="teach-mode-footer">
+        <button type="button" id="teachModeCancel">Hủy</button>
+        <button type="button" class="primary" id="teachModeStart">🚀 Bắt đầu giảng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- External JavaScript Module -->
+  <script src="/modules/media-utils.js"></script>
+  <script src="/modules/score-dashboard.js"></script>
+  <!-- Slide rendering modules -->
+  <script defer src="/node_modules/katex/dist/katex.min.js"></script>
+  <script src="/modules/math-formula.js"></script>
+  <script src="/modules/slide-infor.js"></script>
+  <!-- [REMOVED] Collapsible sections - feature disabled -->
+  <!-- <script src="/modules/slide-layout-sections.js"></script> -->
+  <script src="/modules/slide-infor-present.js"></script>
+  <script src="/modules/branch/branch-editor.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="/modules/paper-grader.js"></script>
+  <script src="/lessons.js"></script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+================================================================================
+  PROSLIDE — BẢN GHI NỘI DUNG TỪ ẢNH THAM CHIẾU + KẾ HOẠCH CẬP NHẬT
+  (Tài liệu tham chiếu tầm nhìn sản phẩm & lộ trình; không thay thế README)
+  Ngày soạn: 2026-05-15
+================================================================================
+
+PHẦN 1 — HỆ THỐNG TOÀN BỘ NỘI DUNG TRONG ẢNH (INFOGRAPHIC / DASHBOARD)
+--------------------------------------------------------------------------------
+
+1. TỔNG QUAN SẢN PHẨM (HIGH-LEVEL)
+---------------------------------
+- Tên nền tảng: ProSlide
+- Mô tả: Comprehensive Interactive Presentation & Challenge Game Platform
+  (Nền tảng trình chiếu tương tác & thử thách/trò chơi toàn diện)
+- Giá trị cốt lõi:
+  + Tương tác thời gian thực (real-time)
+  + Đa nền tảng (cross-platform)
+  + Gamification (hóa trò chơi, điểm, xếp hạng)
+  + Thống kê & phân tích chi tiết
+
+- Tương thích thiết bị / HĐH:
+  iOS, Android, Windows, macOS, Linux, ChromeOS
+
+- Trình duyệt hỗ trợ:
+  Chrome, Edge, Safari, Firefox, Opera
+
+- Kết nối mạng:
+  LAN, Wi-Fi, Hotspot
+
+
+2. KHỐI A — DÀNH CHO NGƯỜI TRÌNH CHIẾU (FOR PRESENTERS)
+-------------------------------------------------------
+Các module chức năng cho người điều phối phiên:
+
+a) Tạo & quản lý bài trình chiếu
+   - Slide, câu hỏi, trò chơi, media, tệp đính kèm
+
+b) Chạy bài trình chiếu & game
+   - Toàn màn hình (full-screen)
+   - Điều khiển từ xa (remote control)
+   - Tùy chỉnh chế độ hiển thị
+
+c) Tương tác hai chiều
+   - Gửi câu hỏi / khảo sát (poll)
+   - Nhận phản hồi / ý tưởng từ người tham gia
+
+d) Quản lý người tham gia
+   - Thêm, xóa, nhóm, phân quyền
+   - Tham chiếu mô hình tương tự NetSupport School
+
+e) Giám sát & hỗ trợ
+   - Xem màn hình người tham gia (khi được cấp quyền)
+   - Chat hỗ trợ, thông báo
+
+f) Báo cáo & thống kê
+   - Kết quả realtime
+   - Xuất Excel, PDF
+
+g) Gamification & phần thưởng
+   - Thử thách (challenges), bảng xếp hạng (leaderboard)
+   - Huy hiệu (badges), chứng chỉ (certificates)
+
+
+3. KHỐI B — GIAO DIỆN NGƯỜI TRÌNH CHIẾU (DASHBOARD MOCK-UP)
+------------------------------------------------------------
+Bảng điều khiển trung tâm (dark theme) với các chỉ số & widget mẫu:
+
+- Chỉ số chính (ví dụ demo):
+  + Tổng người tham gia: 36
+  + Đang hoạt động: 32
+  + Đã trả lời: 4
+  + Tổng điểm: 721
+  + Tỷ lệ hoàn thành: 88%
+  + Số câu hỏi đã hỏi: 12
+
+- Tiến độ game / câu hỏi:
+  + Biểu đồ cột: điểm theo từng câu
+
+- Leaderboard:
+  + Top 5 (ví dụ tên): Minh Anh, Tuấn Kiệt, Lan Phương, Gia Hân, Đức Mạnh
+
+- Phân bố điểm:
+  + Biểu đồ donut: % người tham gia theo khoảng điểm
+
+- Hoạt động gần đây (feed):
+  + Ai vào phòng, ai trả lời đúng, ai gửi file
+
+- Tương tác “nóng”:
+  + Thảo luận: 12
+  + Poll đang hoạt động: 2
+  + Tệp đính kèm mới: 5
+  + Yêu cầu trợ giúp: 3
+
+- Thống kê thiết bị / kết nối:
+  + PC 60%, Mobile 30%, Tablet 10%
+
+
+4. KHỐI C — MÀN HÌNH TRÒ CHƠI / CÂU HỎI (NGƯỜI THAM GIA)
+---------------------------------------------------------
+- Câu hỏi mẫu: "Smart City brings the most benefit in which field?"
+- Lựa chọn: A. Transportation, B. Health, C. Education, D. Environment
+- Đồng hồ đếm ngược dạng vòng (ví dụ còn 15 giây)
+
+
+5. KHỐI D — CHẾ ĐỘ XEM NGƯỜI THAM GIA — DANH SÁCH GẦN ĐÂY / CÙNG PHÒNG
+-----------------------------------------------------------------------
+- Thanh cuộn ngang avatar các người tham gia đang trong cùng phòng
+
+
+6. KHỐI E — ỨNG DỤNG DI ĐỘNG CHO NGƯỜI THAM GIA
+-----------------------------------------------
+Mock-up màn hình mobile:
+- Màn nhập mã phòng (ví dụ: SC2024)
+- Màn câu hỏi đang hoạt động (đồng bộ với người trình chiếu)
+- Màn kết quả: "Correct!", điểm kiếm được (ví dụ 980), nút "Next Question"
+- Leaderboard trên mobile
+
+
+7. KHỐI F — CÁC LOẠI TRÒ CHƠI & HÌNH THỨC TƯƠNG TÁC
+---------------------------------------------------
+Biểu tượng / loại hình tương tác được liệt kê:
+- Quiz (trắc nghiệm nhiều lựa chọn)
+- Khảo sát ý kiến (Opinion Poll)
+- Ai là triệu phú — 2 phiên bản
+- Vòng quay may mắn (Spin Wheel)
+- Điền vào chỗ trống (Fill in the Blanks)
+- Ghép nối (Matching)
+- Sắp xếp lại (Reorder)
+- Word Cloud — 2 phiên bản
+- Thử thách sáng tạo: luận, video, hình ảnh, ý tưởng (Creative Challenge)
+
+
+8. KHỐI G — QUẢN LÝ NGƯỜI DÙNG (MÔ HÌNH NETSUPPORT SCHOOL)
+----------------------------------------------------------
+- Thanh công cụ: lớp/nhóm, danh sách user, vai trò & quyền
+- Khóa màn hình, xem màn hình, nhắn tin, chuyển file, báo cáo hoạt động
+- Chế độ xem nhóm: ví dụ "Group 1 - Project Discussion", "Group 2 - Research"
+- Công tắc điều khiển:
+  + Cho phép chat / gửi file / truy cập web
+  + Khóa màn hình, ngắt kết nối
+
+
+9. KHỐI H — THỐNG KÊ & BÁO CÁO
+-------------------------------
+- Tóm tắt: số người tham gia, tổng điểm, % hoàn thành, thời gian trung bình
+- Biểu đồ: điểm theo thời gian, phân bố điểm
+- Lưới chi tiết theo từng câu: Đúng / Sai / Không trả lời
+- Hành động: Xuất Excel, Xuất PDF, Chia sẻ báo cáo
+
+
+10. KHỐI I — CHẾ ĐỘ TRÌNH CHIẾU
+--------------------------------
+- Chuyển đổi: Toàn màn hình (Presentation) ↔ Thu nhỏ bảng điều khiển (Control)
+- Phím tắt: F11 toàn màn hình, ESC thoát
+
+
+11. KHỐI J — ỔN ĐỊNH & BẢO MẬT
+-------------------------------
+- Hoạt động realtime và hỗ trợ vận hành offline (theo mô tả ảnh)
+- Mã hóa dữ liệu SSL/TLS
+- Sao lưu tự động định kỳ
+- Phân quyền đa cấp
+
+
+12. KHỐI K — CÔNG NGHỆ (TECH STACK TRONG ẢNH)
+---------------------------------------------
+- WebRTC — giao tiếp thời gian thực
+- HTML5 — đa nền tảng
+- Cloud / On-premise — triển khai linh hoạt
+- Open API — tích hợp hệ thống khác
+
+
+13. GỢI Ý CẬP NHẬT TƯƠNG LAI (ĐI KÈM TRONG MÔ TẢ ẢNH — Ý TƯỞNG CHUNG)
+----------------------------------------------------------------------
+- AI: sinh câu hỏi từ nội dung slide; phân tích cảm xúc / chất lượng bài nộp sáng tạo
+- Mở rộng thư viện game: mô phỏng phức tạp, VR/AR (mức độ tầm nhìn xa)
+- Phân tích nâng cao: dự đoán học viên gặp khó; tích hợp LMS sâu hơn
+- Điều khiển từ xa chi tiết hơn lên thiết bị người tham gia
+- Accessibility: screen reader, độ tương phản cao, đa ngôn ngữ giao diện người tham gia
+
+
+================================================================================
+PHẦN 2 — KẾ HOẠCH CẬP NHẬT TƯƠNG LAI CHO HIỆU QUẢ NHẤT
+(Gắn với codebase "baigiang": Node.js + Express + Socket.IO + dữ liệu file/Excel)
+--------------------------------------------------------------------------------
+
+Nguyên tắc lập kế hoạch:
+- Ưu tiên tính năng tận dụng sẵn hạ tầng (Socket.IO, phòng GV, sync slide, submit).
+- Chia pha: nền tảng đo lường → trải nghiệm người dùng → mở rộng nặng (WebRTC, app native).
+- Mỗi pha có "đầu ra đo được" (metric) để tránh đầu tư tràn không kiểm soát.
+
+--------------------------------------------------------------------------------
+PHA 0 — CHUẨN HÓA & ĐO LƯỜNG (1–2 tuần, hiệu quả cao / rủi ro thấp)
+--------------------------------------------------------------------------------
+Mục tiêu: biết hệ thống đang ở đâu so với khối A–K trong ảnh.
+
+- Lập bảng đối chiếu "ProSlide ảnh" ↔ module thực tế trong repo (teacher/student,
+  room-manager, admin, results/submissions, chat, timer, paint, mindmap...).
+- Thống nhất một "session model": ai là presenter, ai là participant, trạng thái
+  bài giảng, revision mã bài (đã có một phần trong server — cần tài liệu hóa).
+- Chuẩn hóa log sự kiện: navigateSlide, submitAnswer, join/leave → phục vụ báo cáo
+  (khối H) mà không cần UI hoàn chỉnh ngay.
+
+Đầu ra: tài liệu mapping + checklist gap; giảm lệch kỳ vọng với stakeholder.
+
+--------------------------------------------------------------------------------
+PHA 1 — DASHBOARD GIÁO VIÊN THEO HƯỚNG KHỐI B & H (2–6 tuần)
+--------------------------------------------------------------------------------
+Mục tiêu: gần với mock-up dashboard trong ảnh, dùng dữ liệu thật từ socket/API.
+
+Ưu tiên widget (theo ROI):
+1) Tổng quan phiên: số người online, đã join bài, đã trả lời slide hiện tại.
+2) Leaderboard realtime (đã có sự kiện leaderboard trong server — mở rộng UI).
+3) Feed hoạt động gần đây (join, đúng/sai, nộp file nếu có).
+4) Lưới câu hỏi: Đúng/Sai/Không trả lời — build từ audit/submit đã ghi.
+5) Xuất Excel (đã có xlsx trong stack); PDF có thể sau (thư viện báo cáo).
+
+Đầu ra: một trang `/teacher-analytics` hoặc tab trong teacher — giảm thao tác
+thủ công khi dạy lớp đông.
+
+--------------------------------------------------------------------------------
+PHA 2 — TRẢI NGHIỆM NGƯỜI THAM GIA: KHỐI C, D, F (song song 4–8 tuần)
+--------------------------------------------------------------------------------
+Mục tiêu: giao diện học sinh ổn định trên mobile (khối E có thể là PWA trước).
+
+- Timer đồng nhất server-side (tránh lệch đồng hồ từng máy).
+- Thanh avatar / "nearby list" (D): tái sử dụng danh sách online + avatar API.
+- Thư viện loại câu (F): không làm hết một lúc — chọn 2–3 dạng thiếu nhất so với
+  nhu cầu giảng dạy VN (poll, matching, fill-blank), map vào format slide hiện có.
+
+Đầu ra: ít loại câu nhưng chạy mượt + đồng bộ tốt hơn nhiều loại nửa vời.
+
+--------------------------------------------------------------------------------
+PHA 3 — QUẢN LÝ LỚP NÂNG CAO (KHỐI G) — CÓ KIỂM SOÁT PHÁP LÝ & KỸ THUẬT
+--------------------------------------------------------------------------------
+Mục tiêu: gần NetSupport nhưng bước đầu chỉ các tính năng "an toàn triển khai".
+
+- Giai đoạn 3a: quyền chat, khóa gửi file, khóa vào bài (đã có hướng approve join).
+- Giai đoạn 3b: "xem màn hình" — chỉ nên sau khi có chính sách đồng ë (consent),
+  bandwidth, và công nghệ (WebRTC) rõ ràng.
+
+Đầu ra: bảng quyền đơn giản + audit ai bật/tắt tính năng nhạy cảm.
+
+--------------------------------------------------------------------------------
+PHA 4 — WEBRTC & ỔN ĐỊNH (KHỐI J, K — 2+ tháng, phụ thuộc nguồn lực)
+--------------------------------------------------------------------------------
+Mục tiêu: đúng stack trong ảnh (WebRTC) cho hỗ trợ/xem màn hình nếu thật sự cần.
+
+- Signaling server (có thể mở rộng từ Socket.IO).
+- TURN/STUN cho NAT — chi phí vận hành cần tính trước.
+- Sao lưu tự động: job zip thư mục data/results theo lịch + retention.
+
+Đầu ra: pilot nhóm nhỏ trước khi mở rộng trường học.
+
+--------------------------------------------------------------------------------
+PHA 5 — OPEN API & TÍCH HỢP (KHỐI K)
+--------------------------------------------------------------------------------
+Mục tiêu: tách một lớp API ổn định (REST) cho điểm, danh sách phiên, báo cáo;
+tài liệu OpenAPI (Swagger) cho IT trường tích hợp LMS/SIS.
+
+Đầu ra: giảm fork tùy chỉnh, tăng khả năng bảo trì.
+
+--------------------------------------------------------------------------------
+PHA 6 — AI (BỔ SUNG CHO ẢNH & DỰ ÁN HIỆN TẠI)
+--------------------------------------------------------------------------------
+Dự án đã có module AI slide — mở rộng có kiểm soát:
+
+- Sinh câu hỏi từ outline slide (kèm review GV bắt buộc).
+- Gợi ý phân loại câu trả lời mở (không thay thế chấm của GV trong kỳ thi chính thức).
+
+Đầu ra: tiết kiệm thời gian soạn bài, không hy sinh độ chính xác pháp lý giáo dục.
+
+================================================================================
+PHẦN 3 — ƯU TIÊN GỢI Ý (TÓM TẮT 5 DÒNG)
+================================================================================
+1) Mapping tính năng hiện có vs ảnh ProSlide — tránh làm trùng / thiếu sót tên gọi.
+2) Dashboard GV + xuất báo cáo — thấy hiệu quả ngay trong lớp học thật.
+3) Cải thiện mobile/PWA + đồng bộ timer/slide — giảm khiếu nại kỹ thuật.
+4) Quyền & nhóm lớp từ từ; WebRTC chỉ khi đã có nhu cầu & nguồn lực vận hành.
+5) Open API / tích hợp LMS sau khi nội bộ đã ổn định.
+
+================================================================================
+HẾT FILE
+================================================================================

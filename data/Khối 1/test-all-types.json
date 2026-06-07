@@ -1,0 +1,60 @@
+[
+  {
+    "type": "info",
+    "text": "Bài kiểm tra tổng hợp các loại slide",
+    "content": "Bài này dùng để kiểm tra hiển thị và chức năng của tất cả các loại slide trong hệ thống."
+  },
+  {
+    "type": "multiple",
+    "text": "Chọn các màu cơ bản:",
+    "options": "Đỏ\nVàng\nXanh\nCam",
+    "answer": [0,1,2]
+  },
+  {
+    "type": "boolean",
+    "text": "Trái đất là hình cầu.",
+    "answer": true
+  },
+  {
+    "type": "fill",
+    "text": "_ là thủ đô của Việt Nam.",
+    "answer": "Hà Nội"
+  },
+  {
+    "type": "fillkeotha",
+    "text": "Chọn từ đúng điền vào chỗ trống: Con mèo _ trên mái nhà.",
+    "options": "chạy\nngủ\nnhảy\năn",
+    "answer": "nhảy"
+  },
+  {
+    "type": "sort",
+    "text": "Sắp xếp các số theo thứ tự tăng dần:",
+    "answer": "1\n2\n3\n4"
+  },
+  {
+    "type": "ghepnoi",
+    "text": "Ghép tên nước với thủ đô:",
+    "answer": "Việt Nam_Hà Nội\nPháp_Paris\nNhật Bản_Tokyo"
+  },
+  {
+    "type": "ghephinh",
+    "text": "Ghép hình với tên con vật:",
+    "answer": "Mèo_https://images.unsplash.com/photo-1518717758536-85ae29035b6d?w=300&h=200&fit=crop\nChó_https://images.unsplash.com/photo-1558788353-f76d92427f16?w=300&h=200&fit=crop"
+  },
+  {
+    "type": "sapxepcau",
+    "text": "Sắp xếp các từ thành câu hoàn chỉnh:",
+    "answer": "Tôi / yêu / Việt Nam"
+  },
+  {
+    "type": "essay",
+    "text": "Viết đoạn văn ngắn về sở thích của em.",
+    "content": "Tối thiểu 3 câu.",
+    "placeholder": "Nhập bài viết của bạn vào đây..."
+  },
+  {
+    "type": "upload",
+    "text": "Nộp ảnh vẽ về gia đình.",
+    "content": "Chỉ nhận file ảnh (jpg, png)."
+  }
+]

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Render Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #1e293b; color: #e2e8f0; padding: 20px; }
+    h1 { color: #60a5fa; }
+    .test-box { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 20px; margin: 20px 0; min-height: 200px; }
+    .log { background: #000; color: #4ade80; padding: 10px; font-family: monospace; font-size: 12px; max-height: 200px; overflow: auto; margin-top: 10px; }
+    button { background: #3b82f6; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; margin: 5px; font-size: 14px; }
+    button:hover { background: #2563eb; }
+    .status { padding: 8px 12px; margin: 4px; display: inline-block; border-radius: 4px; font-size: 12px; }
+    .status.ok { background: #166534; }
+    .status.fail { background: #7f1d1d; }
+    
+    /* Basic slide styles */
+    .question-text { font-size: 18px; margin-bottom: 16px; }
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .option-item { padding: 12px 16px; background: rgba(255,255,255,0.1); border: 2px solid #475569; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+    .option-item:hover { border-color: #3b82f6; }
+    .option-letter { width: 28px; height: 28px; background: #3b82f6; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .boolean-buttons { display: flex; gap: 16px; justify-content: center; margin: 20px 0; }
+    .bool-btn { padding: 16px 32px; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; }
+    .true-btn { background: #10b981; color: white; }
+    .false-btn { background: #ef4444; color: white; }
+    .fill-input { padding: 8px 12px; border: 2px solid #3b82f6; border-radius: 6px; margin: 0 6px; background: #1e293b; color: #e2e8f0; }
+    .submit-btn { display: block; margin: 16px auto; padding: 12px 24px; background: #10b981; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .feedback { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>🧪 Simple Render Test</h1>
+  
+  <div id="status"></div>
+  
+  <div>
+    <button onclick="testChoice()">Test Choice</button>
+    <button onclick="testBoolean()">Test Boolean</button>
+    <button onclick="testFill()">Test Fill</button>
+    <button onclick="testInfo()">Test Info</button>
+    <button onclick="testAll()">Test All</button>
+  </div>
+  
+  <div class="test-box" id="testHost"></div>
+  <div class="log" id="log"></div>
+
+  <script>
+    function log(msg) {
+      const el = document.getElementById('log');
+      el.innerHTML += msg + '<br>';
+      el.scrollTop = el.scrollHeight;
+      console.log(msg);
+    }
+    
+    function checkModules() {
+      const statusEl = document.getElementById('status');
+      const modules = [
+        ['SlideRenderers', window.SlideRenderers],
+        ['SlideInfor', window.SlideInfor],
+        ['SlideHtmlPage', window.SlideHtmlPage]
+      ];
+      
+      statusEl.innerHTML = modules.map(([name, mod]) => 
+        `<span class="status ${mod ? 'ok' : 'fail'}">${name}: ${mod ? '✓' : '✗'}</span>`
+      ).join('');
+      
+      modules.forEach(([name, mod]) => log(`${name}: ${mod ? 'LOADED' : 'MISSING'}`));
+      
+      if (window.SlideRenderers) {
+        log('SlideRenderers types: ' + window.SlideRenderers.listTypes().join(', '));
+      }
+    }
+    
+    function testChoice() {
+      const host = document.getElementById('testHost');
+      log('--- Testing CHOICE ---');
+      
+      if (!window.SlideRenderers) {
+        log('ERROR: SlideRenderers not loaded!');
+        host.innerHTML = '<div style="color:red;">SlideRenderers not loaded!</div>';
+        return;
+      }
+      
+      const slide = {
+        type: 'choice',
+        text: 'Thủ đô của Việt Nam là gì?',
+        options: ['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Huế']
+      };
+      
+      try {
+        const result = window.SlideRenderers.render(host, slide, { mode: 'student', slideNumber: 1 });
+        log('Result: ' + (result ? 'SUCCESS' : 'FAILED'));
+        log('Host innerHTML length: ' + host.innerHTML.length);
+      } catch (e) {
+        log('ERROR: ' + e.message);
+        host.innerHTML = '<div style="color:red;">Error: ' + e.message + '</div>';
+      }
+    }
+    
+    function testBoolean() {
+      const host = document.getElementById('testHost');
+      log('--- Testing BOOLEAN ---');
+      
+      if (!window.SlideRenderers) {
+        log('ERROR: SlideRenderers not loaded!');
+        return;
+      }
+      
+      const slide = {
+        type: 'boolean',
+        text: 'Trái đất quay quanh Mặt trời.'
+      };
+      
+      try {
+        const result = window.SlideRenderers.render(host, slide, { mode: 'student', slideNumber: 2 });
+        log('Result: ' + (result ? 'SUCCESS' : 'FAILED'));
+      } catch (e) {
+        log('ERROR: ' + e.message);
+      }
+    }
+    
+    function testFill() {
+      const host = document.getElementById('testHost');
+      log('--- Testing FILL ---');
+      
+      if (!window.SlideRenderers) {
+        log('ERROR: SlideRenderers not loaded!');
+        return;
+      }
+      
+      const slide = {
+        type: 'fill',
+        text: 'Việt Nam nằm ở khu vực ___ của châu Á.'
+      };
+      
+      try {
+        const result = window.SlideRenderers.render(host, slide, { mode: 'student', slideNumber: 3 });
+        log('Result: ' + (result ? 'SUCCESS' : 'FAILED'));
+      } catch (e) {
+        log('ERROR: ' + e.message);
+      }
+    }
+    
+    function testInfo() {
+      const host = document.getElementById('testHost');
+      log('--- Testing INFO ---');
+      
+      if (!window.SlideRenderers) {
+        log('ERROR: SlideRenderers not loaded!');
+        return;
+      }
+      
+      const slide = {
+        type: 'info',
+        text: 'Slide thông tin',
+        content: '<p>Đây là nội dung slide thông tin.</p>'
+      };
+      
+      try {
+        const result = window.SlideRenderers.render(host, slide, { mode: 'student', slideNumber: 4 });
+        log('Result: ' + (result ? 'SUCCESS' : 'FAILED'));
+      } catch (e) {
+        log('ERROR: ' + e.message);
+      }
+    }
+    
+    function testAll() {
+      log('=== TESTING ALL TYPES ===');
+      const types = ['choice', 'multiple', 'boolean', 'fill', 'sort', 'essay', 'info', 'content'];
+      
+      if (!window.SlideRenderers) {
+        log('ERROR: SlideRenderers not loaded!');
+        return;
+      }
+      
+      types.forEach(type => {
+        const hasRenderer = window.SlideRenderers.hasRenderer(type);
+        log(`${type}: ${hasRenderer ? '✓' : '✗'}`);
+      });
+    }
+    
+    // Dummy handlers
+    function selectChoice() {}
+    function submitBoolean() {}
+    function submitFill() {}
+    
+    // Load modules
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(checkModules, 500);
+    });
+  </script>
+  
+  <!-- Load modules -->
+  <script src="/modules/shared-utils.js"></script>
+  <script src="/modules/slide-infor.js"></script>
+  <script src="/modules/slide-html-page.js"></script>
+  <script src="/modules/slide-renderers.js"></script>
+</body>
+</html>

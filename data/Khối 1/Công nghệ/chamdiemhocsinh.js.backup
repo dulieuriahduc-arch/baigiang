@@ -1,0 +1,50 @@
+window.questionsData = [
+  `test cham diem hocsinh`,
+  //TiÃªu Ä‘á» bÃ i há»c
+  {
+    type: "mastermedia",
+    id: "s_1767601056266_bf36659a020f4",
+    url: "/data/Khối 1/Công nghệ/chamdiemhocsinh/asset_1767605388054_ce42caa3d1b32_thÃ n tÃ¢m niá»m 9 chá»­ chÃ¢n ngÃ´n.mp4",
+  },
+  {
+    text: `ad adadd`,
+    type: "choice",
+    id: "s_1767609668839_8519446693341",
+    parentMasterId: "s_1767601056266_bf36659a020f4",
+    options: `a
+h
+s
+a`,
+    answer: 1,
+    timeSec: 60,
+    points: 1,
+  },
+  {
+    text: `adaadada`,
+    type: "ghepnoi",
+    id: "s_1767609786908_28f1245bb3ebc8",
+    parentMasterId: "s_1767601056266_bf36659a020f4",
+    answer: `a_b
+c_d
+e_f`,
+    timeSec: 65,
+  },
+  {
+    text: `adsasd  &amp;lt;a href="http://localhost:3000/visual-editor.html?path=data%2FKh%E1%BB%91i%201%2FC%C3%B4ng%20ngh%E1%BB%87%2Fchamdiemhocsinh.js"&amp;gt;asdad&amp;lt;/a&amp;gt;`,
+    type: "upload",
+    id: "s_1766839523968_97020daab4a088",
+  },
+  {
+    type: "peergrade",
+    id: "s_1766839561255_d318fa74291ea8",
+  },
+  {
+    type: "essay",
+    id: "s_1766839609871_7e906c7515732",
+    placeholder: "Nhập câu trả lời...",
+  },
+  {
+    type: "peergrade",
+    id: "s_1766839640830_3b204d2d511be8",
+  }
+];

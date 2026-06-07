@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>In thẻ QR (1..100) - A/B/C/D</title>
+  <style>
+    @page { size: A4; margin: 10mm; }
+    body{ font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 0; color:#0f172a; }
+    .toolbar{ position: sticky; top: 0; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 10px 12px; display:flex; gap:10px; align-items:center; z-index: 10; }
+    .btn{ border:1px solid #cbd5e1; background:#f8fafc; padding: 8px 10px; border-radius: 10px; font-weight: 800; cursor:pointer; }
+    .btn-primary{ background:#0ea5e9; border-color:#0284c7; color:#fff; }
+    .hint{ font-size: 12px; font-weight: 800; color:#64748b; }
+
+    .page{ padding: 10px 12px 20px 12px; }
+    .grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+    /* One card ≈ 90x55mm-ish depending on printer scaling */
+    .card{ border: 2px solid #0f172a; border-radius: 12px; padding: 10px; position: relative; min-height: 210px; }
+    .title{ display:flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .id{ font-size: 22px; font-weight: 1000; letter-spacing: 0.3px; }
+    .name{ font-size: 12px; font-weight: 900; color:#64748b; }
+
+    .qr{ width: 86px; height: 86px; display:flex; align-items:center; justify-content:center; }
+    .qr svg{ width: 86px; height: 86px; }
+
+    .pos-top{ position:absolute; top: 42px; left: 50%; transform: translateX(-50%); }
+    .pos-right{ position:absolute; top: 50%; right: 10px; transform: translateY(-50%); }
+    .pos-bottom{ position:absolute; bottom: 10px; left: 50%; transform: translateX(-50%); }
+    .pos-left{ position:absolute; top: 50%; left: 10px; transform: translateY(-50%); }
+
+    .label{ position:absolute; font-weight: 1000; font-size: 14px; background:#fff; padding: 2px 6px; border-radius: 8px; border:1px solid #e2e8f0; }
+    .lab-top{ top: 32px; left: 50%; transform: translateX(-50%); }
+    .lab-right{ top: 50%; right: 102px; transform: translateY(-50%); }
+    .lab-bottom{ bottom: 102px; left: 50%; transform: translateX(-50%); }
+    .lab-left{ top: 50%; left: 102px; transform: translateY(-50%); }
+
+    .center{ position:absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align:center; width: 60%; }
+    .center .guide{ font-size: 12px; font-weight: 900; color:#334155; }
+    .center .sub{ font-size: 11px; font-weight: 800; color:#64748b; margin-top: 4px; }
+
+    @media print {
+      .toolbar{ display:none; }
+      .page{ padding: 0; }
+      .grid{ gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="window.print()">🖨️ In</button>
+    <span class="hint">Thẻ QR 1..100. 4 QR tương ứng A/B/C/D theo hướng (trên/phải/dưới/trái). Với Đúng/Sai: A=Đúng, B=Sai.</span>
+  </div>
+  <div class="page">
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <script>
+    const grid = document.getElementById('grid');
+
+    const count = Math.max(1, Math.min(200, Number(new URLSearchParams(location.search).get('count') || 100)));
+
+    function payload(studentId, answer) {
+      return JSON.stringify({ student_id: String(studentId), answer });
+    }
+
+    function makeCard(studentId) {
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.innerHTML = `
+        <div class="title">
+          <div class="id">#${studentId}</div>
+          <div class="name">(Tên: ____________)</div>
+        </div>
+
+        <div class="label lab-top">A</div>
+        <div class="qr pos-top" data-ans="a"></div>
+
+        <div class="label lab-right">B</div>
+        <div class="qr pos-right" data-ans="b"></div>
+
+        <div class="label lab-bottom">C</div>
+        <div class="qr pos-bottom" data-ans="c"></div>
+
+        <div class="label lab-left">D</div>
+        <div class="qr pos-left" data-ans="d"></div>
+
+        <div class="center">
+          <div class="guide">Quay thẻ để chọn đáp án</div>
+          <div class="sub">(A trên, B phải, C dưới, D trái)</div>
+        </div>
+      `;
+
+      el.querySelectorAll('.qr').forEach((host) => {
+        const ans = String(host.getAttribute('data-ans') || '').trim();
+        const text = payload(studentId, ans);
+        const url = '/api/qr/svg?data=' + encodeURIComponent(text);
+        // Fetch SVG from server
+        fetch(url).then(r => r.text()).then(svg => {
+          host.innerHTML = svg;
+        }).catch(() => {
+          host.textContent = 'QR lỗi';
+        });
+      });
+
+      return el;
+    }
+
+    for (let i = 1; i <= count; i++) {
+      grid.appendChild(makeCard(i));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+﻿function showSlide(index) {
+  // #14.5: há»c sinh khÃ´ng Ä‘Æ°á»£c tá»± Ä‘iá»u hÆ°á»›ng khi Ä‘ang Ä‘á»“ng bá»™
+  if (isSyncMode && studentName && !isApplyingRemoteSlide) {
+    console.log('ðŸ”’ Cháº·n Ä‘iá»u hÆ°á»›ng thá»§ cÃ´ng cá»§a há»c sinh:', index);
+    return;
+  }
+
+  // Slide transition meta (student)
+  const __stmFromId = (() => {
+    try { return document.querySelector('.slide.active')?.id || ''; } catch (_) { return ''; }
+  })();
+  const __stmToId = (typeof index === 'number') ? `slide${index}` : String(index);
+  const __stmFromIndex = (() => {
+    const m = String(__stmFromId || '').match(/^slide(\d+)$/);
+    return m ? Number(m[1]) : NaN;
+  })();
+  const __stmToIndex = (() => {
+    const m = String(__stmToId || '').match(/^slide(\d+)$/);
+    return m ? Number(m[1]) : NaN;
+  })();
+
+  // áº©n táº¥t cáº£ slide vÃ  báº­t slide cáº§n hiá»ƒn thá»‹
+  document.querySelectorAll(".slide").forEach(s => s.classList.remove("active"));
+  const __stmToEl = document.getElementById(__stmToId);
+  if (__stmToEl) __stmToEl.classList.add("active");
+  const totalSlides = hasTitleSlide ? questions.length + 1 : questions.length;
+  currentSlide = typeof index === 'number' ? index : totalSlides + 1;
+
+  // Apply enter transition to the new active slide
+  try {
+    if (__stmToEl && window.SlideTransition && typeof window.SlideTransition.animateStudent === 'function') {
+      window.SlideTransition.animateStudent(__stmToEl, { fromIndex: __stmFromIndex, toIndex: __stmToIndex });
+    }
+  } catch (_) {}
+
+  // Náº¿u Ä‘ang á»Ÿ master cÃ¢u há»i, cáº­p nháº­t tráº¡ng thÃ¡i nÃºt/káº¿t quáº£
+  const slideNum = typeof index === 'number' ? index : null;
+  if (slideNum != null) {
+    const btn = document.getElementById(`masterViewResultsBtn${slideNum}`);
+    const wrap = document.getElementById(`masterResultsWrap${slideNum}`);
+    if (btn || wrap) {
+      renderMasterResultsInto(slideNum);
+    }
+  }
+
+  // WebGame (maze-quest): before teacher starts, student should still see the "Sáºµn sÃ ng" form
+  // inside the iframe (choose avatar). Ensure the fullscreen wrap is shown whenever the
+  // maze-quest master slide is active, not only when masterWaiting/masterWebGameStart arrives.
+  try {
+    // Hide any fullscreen webgame wrappers from other slides
+    document.querySelectorAll('[data-fullscreen="1"]').forEach((el) => {
+      try { el.style.display = 'none'; } catch (_) {}
+    });
+
+    if (slideNum != null) {
+      const qIndex = getQuestionIndex(Number(slideNum));
+      const q = (qIndex >= 0 && qIndex < questions.length) ? questions[qIndex] : null;
+      const isMazeQuestMaster = !!(q && typeof q === 'object' && String(q.type || '') === 'master' && String(q.gameType || '') === 'web:maze-quest');
+      if (isMazeQuestMaster) {
+        const w = document.getElementById(`masterWebGameWrap${slideNum}`);
+        if (w && String(w.getAttribute('data-fullscreen') || '') === '1') w.style.display = 'block';
+
+        // Ensure the iframe gets its question pack ASAP (so it can show name/ready state correctly)
+        try { tryPushWebGameQuestionPack(slideNum); } catch (_) {}
+
+        // Reset embedded game UI so the waiting overlay is visible
+        try {
+          const frame = document.getElementById(`masterWebGameFrame${slideNum}`);
+          if (frame && frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'game:reset' }, window.location.origin);
+          }
+        } catch (_) {}
+      }
+    }
+  } catch (_) {}
+
+  // cáº­p nháº­t tráº¡ng thÃ¡i nÃºt Ä‘iá»u hÆ°á»›ng sau khi Ä‘á»•i slide
+  updateNavButtons();
+
+  // #1: Ä‘áº£m báº£o cÃ¡c cÃ¢u kÃ©o-tháº£ Ä‘Æ°á»£c init Sortable khi slide hiá»ƒn thá»‹
+  if (slideNum != null) {
+    tryInitDragDropForSlide(slideNum);
+  }
+
+  // PeerGrade: Ä‘áº£m báº£o slide cháº¥m Ä‘iá»ƒm luÃ´n Ä‘Æ°á»£c mount + refresh khi hiá»ƒn thá»‹
+  if (slideNum != null) {
+    try {
+      ensurePeergradeMountedForStudentSlide(slideNum);
+    } catch (e) {
+      console.warn('peergrade ensure on showSlide failed', e);
+    }
+  }
+
+  // Upload: mount interactive upload UI for the active slide
+  if (slideNum != null) {
+    try {
+      ensureUploadMountedForStudentSlide(slideNum);
+    } catch (e) {
+      console.warn('upload ensure on showSlide failed', e);
+    }
+  }
+
+  // Essay: mount full text-format tools inline for the active slide
+  if (slideNum != null) {
+    try {
+      ensureEssayTextFormatForSlide(slideNum);
+    } catch (e) {
+      console.warn('essay text-format ensure on showSlide failed', e);
+    }
+  }
+
+  // Mindmap: show in floating panel outside the slide
+  try {
+    if (slideNum != null) {
+      const qIndex = getQuestionIndex(Number(slideNum));
+      const q = (qIndex >= 0 && qIndex < questions.length) ? questions[qIndex] : null;
+      const isMm = !!(q && q.type === 'mindmap');
+      setMindmapFloatingVisibleStudent(isMm);
+      if (isMm) {
+        try { updateMindmapFloatingPanelStudentToActiveSlide(); } catch {}
+        applyMindmapRevealToDom(slideNum);
+      }
+
+      // SlideInfor (type: info/masterinfor): apply current page index (multi-page)
+      try {
+        const qt = q ? String(q.type || '') : '';
+        if (q && (qt === 'info' || qt === 'masterinfor')) {
+          const pi = Number(infoPageIndexBySlide[String(slideNum)]);
+          if (Number.isFinite(pi) && pi >= 0) {
+            if (typeof q.design === 'string') {
+              const s = String(q.design).trim();
+              if (s) q.design = JSON.parse(s);
+            }
+            if (q.design && typeof q.design === 'object') {
+              q.design.activePage = pi;
+            }
+          }
+        }
+      } catch (_) {}
+
+      // SlideInfor (type: info): full-screen presentation
+      try {
+        const slideEl = document.getElementById(`slide${slideNum}`);
+        if (window.SlideInforPresent && typeof window.SlideInforPresent.applyStudent === 'function') {
+          window.SlideInforPresent.applyStudent({ slideEl, question: q });
+        }
+      } catch (_) {}
+    } else {
+      setMindmapFloatingVisibleStudent(false);
+      try {
+        if (window.SlideInforPresent && typeof window.SlideInforPresent.applyStudent === 'function') {
+          window.SlideInforPresent.applyStudent({ slideEl: null, question: null });
+        }
+      } catch (_) {}
+    }
+  } catch {}
+}
+
+function ensureEssayTextFormatForSlide(slideNum) {
+  const editor = document.getElementById(`essayInput${slideNum}`);
+  const host = document.getElementById(`essayFormatHost${slideNum}`);
+  if (!editor || !host) return;
+  if (!window.TextFormatModule || typeof window.TextFormatModule.open !== 'function') return;
+
+  window.TextFormatModule.open({
+    targetEl: editor,
+    containerEl: host,
+    inline: true,
+    onChange: () => {
+      try { updateEssayWordCount(slideNum); } catch (_) {}
+    }
+  });
+}
+
+function ensureUploadMountedForStudentSlide(slideNum) {
+  const sn = Number(slideNum);
+  if (!Number.isFinite(sn)) return;
+
+  const qIndex = getQuestionIndex(sn);
+  const q = (qIndex >= 0 && qIndex < questions.length) ? questions[qIndex] : null;
+  if (!q || String(q.type || '') !== 'upload') return;
+
+  const host = document.getElementById(`uploadQuestionHost${sn}`);
+  if (!host) return;
+
+  const studentNameNow = (() => {
+    try {
+      if (typeof studentName !== 'undefined') return String(studentName || '').trim();
+    } catch (_) {}
+    return String(window.studentName || '').trim();
+  })();
+  const classNameNow = (() => {
+    const fromDom = String(document.getElementById('infoClass')?.textContent || '').trim();
+    if (fromDom) return fromDom;
+    try {
+      if (typeof clas !== 'undefined') {
+        const c = String(clas || '').trim();
+        if (c) return c;
+      }
+    } catch (_) {}
+    return String(window.className || '').trim();
+  })();
+
+  if (!studentNameNow || !classNameNow) {
+    host.innerHTML = '<div style="padding:12px; color:#dc2626; font-weight:800;">âŒ Vui lÃ²ng Ä‘Äƒng nháº­p (tÃªn + lá»›p) Ä‘á»ƒ ná»™p bÃ i.</div>';
+    try {
+      delete host.dataset.qtMounted;
+      delete host.dataset.qtKey;
+    } catch (_) {}

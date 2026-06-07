@@ -1,0 +1,249 @@
+{
+  "sessionId": "session_2026-01-18T13-49-37-338Z",
+  "sessionName": "Tiết tối - 5/2 (18/1/2026)",
+  "lessonPath": "data/Khối 5/Tin học/Nộp ảnh thiệp chúc mừng năm mới 2026.js",
+  "lessonTitle": "Tạo thiệp chúc mừng năm mới 2026",
+  "teachMode": "no-device",
+  "className": "5/2",
+  "createdAt": "2026-01-18T13:49:37.338Z",
+  "endedAt": null,
+  "students": [
+    {
+      "rosterId": 0,
+      "name": "A Lăng Thị Cát Mãn",
+      "groupName": "Nhóm 1",
+      "groupIndex": 0,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 1,
+      "name": "Bnướch Quốc Bính",
+      "groupName": "Nhóm 2",
+      "groupIndex": 1,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 2,
+      "name": "Nguyễn Thị Thúy Diễm",
+      "groupName": "Nhóm 3",
+      "groupIndex": 2,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 3,
+      "name": "A Rất Thị Linh Đang",
+      "groupName": "Nhóm 4",
+      "groupIndex": 3,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 4,
+      "name": "Zơ Râm Thị Hồng",
+      "groupName": "Nhóm 5",
+      "groupIndex": 4,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 5,
+      "name": "A Lăng Du Hung",
+      "groupName": "Nhóm 6",
+      "groupIndex": 5,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 6,
+      "name": "Bh Nướch Thị Gia Linh",
+      "groupName": "Nhóm 7",
+      "groupIndex": 6,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 7,
+      "name": "Phạm Anh Ngọc",
+      "groupName": "Nhóm 8",
+      "groupIndex": 7,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 8,
+      "name": "A Lăng Thị Minh Nguyệt",
+      "groupName": "Nhóm 1",
+      "groupIndex": 0,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 9,
+      "name": "Bnướch Thị Sa Ny",
+      "groupName": "Nhóm 2",
+      "groupIndex": 1,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 10,
+      "name": "Tơ Ngôn Phái",
+      "groupName": "Nhóm 3",
+      "groupIndex": 2,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 11,
+      "name": "A Lăng Quyết",
+      "groupName": "Nhóm 4",
+      "groupIndex": 3,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 12,
+      "name": "Hôih Thanh Thiên",
+      "groupName": "Nhóm 5",
+      "groupIndex": 4,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 13,
+      "name": "A Lăng Thuật",
+      "groupName": "Nhóm 6",
+      "groupIndex": 5,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 14,
+      "name": "Coor Thị Nhã Thư",
+      "groupName": "Nhóm 7",
+      "groupIndex": 6,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 15,
+      "name": "Coor Thanh Trọng",
+      "groupName": "Nhóm 8",
+      "groupIndex": 7,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 16,
+      "name": "A Lăng Thị Mỹ Tuệ",
+      "groupName": "Nhóm 1",
+      "groupIndex": 0,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    }
+  ],
+  "groups": [
+    {
+      "name": "Nhóm 1",
+      "members": [
+        "A Lăng Thị Cát Mãn",
+        "A Lăng Thị Minh Nguyệt",
+        "A Lăng Thị Mỹ Tuệ"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 2",
+      "members": [
+        "Bnướch Quốc Bính",
+        "Bnướch Thị Sa Ny"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 3",
+      "members": [
+        "Nguyễn Thị Thúy Diễm",
+        "Tơ Ngôn Phái"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 4",
+      "members": [
+        "A Rất Thị Linh Đang",
+        "A Lăng Quyết"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 5",
+      "members": [
+        "Zơ Râm Thị Hồng",
+        "Hôih Thanh Thiên"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 6",
+      "members": [
+        "A Lăng Du Hung",
+        "A Lăng Thuật"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 7",
+      "members": [
+        "Bh Nướch Thị Gia Linh",
+        "Coor Thị Nhã Thư"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 8",
+      "members": [
+        "Phạm Anh Ngọc",
+        "Coor Thanh Trọng"
+      ],
+      "score": 0
+    }
+  ]
+}

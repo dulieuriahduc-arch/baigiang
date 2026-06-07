@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Quản lý hệ thống</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-900: #111827;
+    }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--gray-100);
+      min-height: 100vh;
+    }
+    
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    
+    .header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .user-info {
+      background: rgba(255,255,255,0.2);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    
+    .btn-logout {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    
+    .btn-logout:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    
+    /* Main layout */
+    .main-container {
+      display: flex;
+      height: calc(100vh - 60px);
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: white;
+      border-right: 1px solid var(--gray-200);
+      padding: 16px 0;
+    }
+    
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      color: var(--gray-700);
+      cursor: pointer;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+    }
+    
+    .nav-item:hover {
+      background: var(--gray-50);
+    }
+    
+    .nav-item.active {
+      background: #eff6ff;
+      color: var(--primary);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+    
+    .nav-item .icon {
+      font-size: 18px;
+    }
+    
+    /* Content */
+    .content {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    
+    .content-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    
+    .content-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    
+    /* Stats cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .stat-card .label {
+      font-size: 13px;
+      color: var(--gray-500);
+      margin-bottom: 8px;
+    }
+    
+    .stat-card .value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    
+    .stat-card.primary { border-left: 4px solid var(--primary); }
+    .stat-card.success { border-left: 4px solid var(--success); }
+    .stat-card.warning { border-left: 4px solid var(--warning); }
+    
+    /* Table */
+    .table-container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    
+    .table-toolbar {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--gray-200);
+      flex-wrap: wrap;
+    }
+    
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      padding: 8px 12px;
+      border: 1px solid var(--gray-300);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    
+    .search-box:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+    
+    .filter-select {
+      padding: 8px 12px;
+      border: 1px solid var(--gray-300);
+      border-radius: 6px;
+      font-size: 14px;
+      background: white;
+    }
+    
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      border: none;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+    
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .btn-outline {
+      background: white;
+      border: 1px solid var(--gray-300);
+      color: var(--gray-700);
+    }
+    
+    .btn-outline:hover {
+      background: var(--gray-50);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    
+    th {
+      background: var(--gray-50);
+      font-weight: 600;
+      color: var(--gray-700);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    tr:hover {
+      background: var(--gray-50);
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    
+    .badge-admin {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    
+    .badge-teacher {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    
+    .action-btns {
+      display: flex;
+      gap: 6px;
+    }
+    
+    .action-btn {
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    
+    .action-btn.edit {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    
+    .action-btn.delete {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+    }
+    
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .modal {
+      background: white;
+      border-radius: 12px;
+      width: 500px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: scale(0.9);
+      transition: transform 0.2s;
+    }
+    
+    .modal-overlay.active .modal {
+      transform: scale(1);
+    }
+    
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--gray-500);
+    }
+    
+    .modal-body {
+      padding: 20px;
+    }
+    
+    .form-group {
+      margin-bottom: 16px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: var(--gray-700);
+      font-size: 14px;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--gray-300);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    
+    .modal-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    
+    /* Folders list */
+    .folders-list {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid var(--gray-300);
+      border-radius: 6px;
+      padding: 8px;
+    }
+    
+    .folder-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 4px;
+    }
+    
+    .folder-item:hover {
+      background: var(--gray-50);
+    }
+    
+    .folder-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+    }
+    
+    /* Tab panel */
+    .tab-panel {
+      display: none;
+    }
+    
+    .tab-panel.active {
+      display: block;
+    }
+    
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 2000;
+    }
+    
+    .toast {
+      background: var(--gray-900);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-top: 8px;
+      animation: slideIn 0.3s ease;
+    }
+    
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+    
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    /* Loading */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      color: var(--gray-500);
+    }
+    
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 10px;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Login overlay */
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #1e3a8a, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+    }
+    
+    .login-box {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      width: 400px;
+      max-width: 95vw;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    .login-box h2 {
+      text-align: center;
+      margin-bottom: 8px;
+      color: var(--gray-900);
+    }
+    
+    .login-box p {
+      text-align: center;
+      color: var(--gray-500);
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+    
+    .login-error {
+      background: #fef2f2;
+      color: var(--danger);
+      padding: 10px;
+      border-radius: 6px;
+      text-align: center;
+      margin-bottom: 16px;
+      font-size: 14px;
+      display: none;
+    }
+    
+    /* Pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      border-top: 1px solid var(--gray-200);
+    }
+    
+    .page-btn {
+      padding: 6px 12px;
+      border: 1px solid var(--gray-300);
+      background: white;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    
+    .page-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    
+    .page-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Overlay -->
+  <div id="loginOverlay">
+    <div class="login-box">
+      <h2>🔐 Đăng nhập Admin</h2>
+      <p>Chỉ admin mới có quyền truy cập trang này</p>
+      <div id="loginError" class="login-error"></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Trường</label>
+          <select id="loginSchool" required>
+            <option value="">Đang tải...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" required placeholder="Nhập email...">
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu</label>
+          <input type="password" id="loginPassword" required placeholder="Nhập mật khẩu...">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">
+          Đăng nhập
+        </button>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Main App -->
+  <div id="mainApp" style="display:none;">
+    <!-- Header -->
+    <header class="header">
+      <h1>🛡️ Admin Panel</h1>
+      <div class="header-actions">
+        <span class="user-info" id="userInfo">Admin</span>
+        <button class="btn-logout" onclick="logout()">🚪 Đăng xuất</button>
+      </div>
+    </header>
+    
+    <div class="main-container">
+      <!-- Sidebar -->
+      <nav class="sidebar">
+        <div class="nav-item active" data-tab="dashboard">
+          <span class="icon">📊</span>
+          <span>Dashboard</span>
+        </div>
+        <div class="nav-item" data-tab="teachers">
+          <span class="icon">👨‍🏫</span>
+          <span>Giáo viên</span>
+        </div>
+        <div class="nav-item" data-tab="students">
+          <span class="icon">👨‍🎓</span>
+          <span>Học sinh</span>
+        </div>
+        <div class="nav-item" data-tab="folders">
+          <span class="icon">📁</span>
+          <span>Thư mục</span>
+        </div>
+        <div class="nav-item" data-tab="settings">
+          <span class="icon">⚙️</span>
+          <span>Cài đặt</span>
+        </div>
+      </nav>
+      
+      <!-- Content -->
+      <main class="content">
+        <!-- Dashboard Tab -->
+        <div id="tab-dashboard" class="tab-panel active">
+          <div class="content-header">
+            <h2 class="content-title">Dashboard</h2>
+            <button class="btn btn-outline" onclick="loadDashboard()">🔄 Làm mới</button>
+          </div>
+          
+          <div class="stats-grid" id="statsGrid">
+            <div class="stat-card primary">
+              <div class="label">Tổng giáo viên</div>
+              <div class="value" id="statTeachers">-</div>
+            </div>
+            <div class="stat-card success">
+              <div class="label">Tổng học sinh</div>
+              <div class="value" id="statStudents">-</div>
+            </div>
+            <div class="stat-card warning">
+              <div class="label">Số trường</div>
+              <div class="value" id="statSchools">-</div>
+            </div>
+            <div class="stat-card primary">
+              <div class="label">Số lớp</div>
+              <div class="value" id="statClasses">-</div>
+            </div>
+          </div>
+          
+          <div class="table-container">
+            <div class="table-toolbar">
+              <strong>📌 Hoạt động gần đây</strong>
+            </div>
+            <div id="recentActivity" style="padding:20px; text-align:center; color:var(--gray-500);">
+              Chưa có hoạt động
+            </div>
+          </div>
+        </div>
+        
+        <!-- Teachers Tab -->
+        <div id="tab-teachers" class="tab-panel">
+          <div class="content-header">
+            <h2 class="content-title">Quản lý Giáo viên</h2>
+            <button class="btn btn-primary" onclick="showAddTeacherModal()">➕ Thêm giáo viên</button>
+          </div>
+          
+          <div class="table-container">
+            <div class="table-toolbar">
+              <input type="text" class="search-box" id="teacherSearch" placeholder="🔍 Tìm kiếm giáo viên...">
+              <select class="filter-select" id="teacherSchoolFilter">
+                <option value="">Tất cả trường</option>
+              </select>
+              <button class="btn btn-outline" onclick="loadTeachers()">🔄 Làm mới</button>
+              <button class="btn btn-success" onclick="exportTeachers()">📥 Xuất Excel</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Họ tên</th>
+                  <th>Email</th>
+                  <th>Trường</th>
+                  <th>Chuyên môn</th>
+                  <th>Phân quyền</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="teachersTableBody">
+                <tr><td colspan="6" class="loading"><div class="spinner"></div> Đang tải...</td></tr>
+              </tbody>
+            </table>
+            <div class="pagination" id="teachersPagination"></div>
+          </div>
+        </div>
+        
+        <!-- Students Tab -->
+        <div id="tab-students" class="tab-panel">
+          <div class="content-header">
+            <h2 class="content-title">Quản lý Học sinh</h2>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-primary" onclick="showAddStudentModal()">➕ Thêm học sinh</button>
+              <button class="btn btn-outline" onclick="showImportStudentsModal()">📤 Import Excel</button>
+            </div>
+          </div>
+          
+          <div class="table-container">
+            <div class="table-toolbar">
+              <input type="text" class="search-box" id="studentSearch" placeholder="🔍 Tìm kiếm học sinh...">
+              <select class="filter-select" id="studentClassFilter">
+                <option value="">Tất cả lớp</option>
+              </select>
+              <button class="btn btn-outline" onclick="loadStudents()">🔄 Làm mới</button>
+              <button class="btn btn-success" onclick="exportStudents()">📥 Xuất Excel</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Lớp</th>
+                  <th>Họ tên</th>
+                  <th>Mật khẩu</th>
+                  <th>Email</th>
+                  <th>Ghi chú</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="studentsTableBody">
+                <tr><td colspan="6" class="loading"><div class="spinner"></div> Đang tải...</td></tr>
+              </tbody>
+            </table>
+            <div class="pagination" id="studentsPagination"></div>
+          </div>
+        </div>
+        
+        <!-- Folders Tab -->
+        <div id="tab-folders" class="tab-panel">
+          <div class="content-header">
+            <h2 class="content-title">Quản lý Thư mục bài giảng</h2>
+          </div>
+          
+          <div class="table-container">
+            <div class="table-toolbar">
+              <strong>📁 Danh sách thư mục bài giảng</strong>
+              <button class="btn btn-outline" onclick="loadFolders()">🔄 Làm mới</button>
+            </div>
+            <div id="foldersList" style="padding:20px;">
+              <div class="loading"><div class="spinner"></div> Đang tải...</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Settings Tab -->
+        <div id="tab-settings" class="tab-panel">
+          <div class="content-header">
+            <h2 class="content-title">Cài đặt hệ thống</h2>
+          </div>
+          
+          <div class="table-container" style="padding:24px;">
+            <form id="settingsForm">
+              <div class="form-group">
+                <label>Mật khẩu mặc định cho tài khoản mới</label>
+                <input type="text" id="defaultPassword" value="123">
+              </div>
+              <div class="form-group">
+                <label>Email Admin (mỗi dòng 1 email)</label>
+                <textarea id="adminEmails" rows="4" placeholder="admin@example.com"></textarea>
+              </div>
+              <div class="form-group">
+                <label>
+                  <input type="checkbox" id="allowPublicRegistration">
+                  Cho phép đăng ký công khai
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">💾 Lưu cài đặt</button>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  
+  <!-- Teacher Modal -->
+  <div class="modal-overlay" id="teacherModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="teacherModalTitle">Thêm giáo viên</h3>
+        <button class="modal-close" onclick="closeModal('teacherModal')">&times;</button>
+      </div>
+      <form id="teacherForm">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Họ và tên *</label>
+              <input type="text" name="hoten" required>
+            </div>
+            <div class="form-group">
+              <label>Email *</label>
+              <input type="email" name="email" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Trường *</label>
+              <input type="text" name="truong" required list="schoolsList">
+              <datalist id="schoolsList"></datalist>
+            </div>
+            <div class="form-group">
+              <label>Mật khẩu</label>
+              <input type="text" name="matkhau" placeholder="Để trống = mật khẩu mặc định">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Địa chỉ</label>
+              <input type="text" name="diachi">
+            </div>
+            <div class="form-group">
+              <label>Chuyên môn</label>
+              <input type="text" name="chuyenmon">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Thư mục quản lý (để trống hoặc * = Admin, có quyền tất cả)</label>
+            <div class="folders-list" id="teacherFoldersList"></div>
+            <input type="hidden" name="thumucquanly" id="selectedFolders">
+          </div>
+          <div class="form-group">
+            <label>Quyền Admin</label>
+            <select name="quyenadmin" id="quyenadminSelect" onchange="onQuyenAdminChange()">
+              <option value="">Không có quyền admin</option>
+              <option value="super">👑 Super Admin (toàn hệ thống)</option>
+              <option value="custom">🏫 Admin trường (chọn trường)</option>
+            </select>
+            <div id="adminSchoolsContainer" style="display:none; margin-top:8px;">
+              <label style="font-size:12px;">Danh sách trường được quản lý (phân cách bởi dấu phẩy):</label>
+              <input type="text" id="adminSchoolsInput" placeholder="VD: TH ABC, THCS XYZ">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Thông tin khác</label>
+            <textarea name="thongtinkhac" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('teacherModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">💾 Lưu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Student Modal -->
+  <div class="modal-overlay" id="studentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="studentModalTitle">Thêm học sinh</h3>
+        <button class="modal-close" onclick="closeModal('studentModal')">&times;</button>
+      </div>
+      <form id="studentForm">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Lớp *</label>
+              <input type="text" name="lop" required list="classesList">
+              <datalist id="classesList"></datalist>
+            </div>
+            <div class="form-group">
+              <label>Họ và tên *</label>
+              <input type="text" name="hoten" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Mật khẩu</label>
+              <input type="text" name="matkhau" placeholder="Để trống = mật khẩu mặc định">
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" name="email">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Số điện thoại</label>
+              <input type="text" name="sdt">
+            </div>
+            <div class="form-group">
+              <label>Ghi chú</label>
+              <input type="text" name="ghichu">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('studentModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">💾 Lưu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+  
+  <script>
+    // State
+    let currentUser = null;
+    let teachersData = [];
+    let studentsData = [];
+    let foldersData = [];
+    let teacherPage = 1;
+    let studentPage = 1;
+    const pageSize = 20;
+    let editingTeacher = null;
+    let editingStudent = null;
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      setupTabs();
+      setupForms();
+      setupSearch();
+    });
+    
+    // Auth check
+    function checkAuth() {
+      const stored = localStorage.getItem('adminAuth');
+      if (stored) {
+        try {
+          const data = JSON.parse(stored);
+          if (data && data.isAdmin) {
+            currentUser = data;
+            showMainApp();
+            return;
+          }
+        } catch {}
+      }
+      showLogin();
+    }
+    
+    async function showLogin() {
+      document.getElementById('loginOverlay').style.display = 'flex';
+      document.getElementById('mainApp').style.display = 'none';
+      
+      // Load schools
+      try {
+        const res = await fetch('/api/teacher-schools');
+        const data = await res.json();
+        const select = document.getElementById('loginSchool');
+        if (data.success && data.schools) {
+          select.innerHTML = '<option value="">-- Chọn trường --</option>' + 
+            data.schools.map(s => `<option value="${s}">${s}</option>`).join('');
+        }
+      } catch (e) {
+        console.error('Error loading schools:', e);
+      }
+    }
+    
+    function showMainApp() {
+      document.getElementById('loginOverlay').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      
+      // Display user info with admin role
+      let roleLabel = '';
+      if (currentUser?.adminRole === 'super') {
+        roleLabel = ' 👑 Super Admin';
+      } else if (currentUser?.adminRole === 'multi') {
+        roleLabel = ` 🏫 Quản lý ${currentUser.adminSchools?.length || 0} trường`;
+      } else if (currentUser?.adminRole === 'single') {
+        roleLabel = ` 🏫 Quản lý: ${currentUser.adminSchools?.[0] || ''}`;
+      }
+      document.getElementById('userInfo').textContent = (currentUser?.hoten || 'Admin') + roleLabel;
+      
+      loadDashboard();
+    }
+    
+    // Login form
+    document.getElementById('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const school = document.getElementById('loginSchool').value;
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      const errorEl = document.getElementById('loginError');
+      
+      errorEl.style.display = 'none';
+      
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ school, email, password })
+        });
+        const data = await res.json();
+        
+        if (data.success && data.isAdmin) {
+          currentUser = data;
+          localStorage.setItem('adminAuth', JSON.stringify(data));
+          showMainApp();
+        } else {
+          errorEl.textContent = data.message || 'Bạn không có quyền admin';
+          errorEl.style.display = 'block';
+        }
+      } catch (err) {
+        errorEl.textContent = 'Lỗi kết nối server';
+        errorEl.style.display = 'block';
+      }
+    };
+    
+    function logout() {
+      localStorage.removeItem('adminAuth');
+      currentUser = null;
+      showLogin();
+    }
+    
+    // Tabs
+    function setupTabs() {
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.onclick = () => {
+          document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          item.classList.add('active');
+          const tab = item.dataset.tab;
+          document.getElementById(`tab-${tab}`).classList.add('active');
+          
+          // Load data for tab
+          if (tab === 'teachers') loadTeachers();
+          else if (tab === 'students') loadStudents();
+          else if (tab === 'folders') loadFolders();
+          else if (tab === 'settings') loadSettings();
+        };
+      });
+    }
+    
+    // Dashboard
+    async function loadDashboard() {
+      try {
+        const res = await fetch('/api/admin/stats', {
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        
+        if (data.success) {
+          document.getElementById('statTeachers').textContent = data.stats.teachers?.total || 0;
+          document.getElementById('statStudents').textContent = data.stats.students?.total || 0;
+          document.getElementById('statSchools').textContent = data.stats.teachers?.schools || 0;
+          document.getElementById('statClasses').textContent = data.stats.students?.classes || 0;
+        }
+      } catch (e) {
+        console.error('Error loading dashboard:', e);
+      }
+    }
+    
+    // Teachers
+    async function loadTeachers() {
+      const tbody = document.getElementById('teachersTableBody');
+      tbody.innerHTML = '<tr><td colspan="6" class="loading"><div class="spinner"></div> Đang tải...</td></tr>';
+      
+      try {
+        const res = await fetch('/api/admin/teachers', {
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        
+        if (data.success) {
+          teachersData = data.teachers || [];
+          
+          // Update school filter
+          const schools = [...new Set(teachersData.map(t => t.truong))].filter(Boolean).sort();
+          document.getElementById('teacherSchoolFilter').innerHTML = 
+            '<option value="">Tất cả trường</option>' + 
+            schools.map(s => `<option value="${s}">${s}</option>`).join('');
+          
+          // Update datalist
+          document.getElementById('schoolsList').innerHTML = 
+            schools.map(s => `<option value="${s}">`).join('');
+          
+          renderTeachers();
+        }
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--danger); text-align:center;">Lỗi tải dữ liệu</td></tr>';
+      }
+    }
+    
+    function renderTeachers() {
+      const search = document.getElementById('teacherSearch').value.toLowerCase();
+      const schoolFilter = document.getElementById('teacherSchoolFilter').value;
+      
+      let filtered = teachersData.filter(t => {
+        if (schoolFilter && t.truong !== schoolFilter) return false;
+        if (search) {
+          return (t.hoten || '').toLowerCase().includes(search) ||
+                 (t.email || '').toLowerCase().includes(search) ||
+                 (t.truong || '').toLowerCase().includes(search);
+        }
+        return true;
+      });
+      
+      const start = (teacherPage - 1) * pageSize;
+      const pageData = filtered.slice(start, start + pageSize);
+      
+      const tbody = document.getElementById('teachersTableBody');
+      if (pageData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--gray-500);">Không có dữ liệu</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = pageData.map(t => `
+        <tr>
+          <td><strong>${escapeHtml(t.hoten)}</strong></td>
+          <td>${escapeHtml(t.email)}</td>
+          <td>${escapeHtml(t.truong)}</td>
+          <td>${escapeHtml(t.chuyenmon || '-')}</td>
+          <td>
+            ${t.adminRole === 'super' ? '<span class="badge badge-admin" title="Quản lý toàn hệ thống">👑 Super Admin</span>' :
+              t.adminRole === 'multi' ? `<span class="badge badge-admin" title="Quản lý: ${escapeHtml(t.adminSchools?.join(', ') || '')}">🏫 Admin (${t.adminSchools?.length || 0} trường)</span>` :
+              t.adminRole === 'single' ? `<span class="badge badge-admin" title="Quản lý: ${escapeHtml(t.adminSchools?.[0] || '')}">🏫 Admin trường</span>` :
+              `<span class="badge badge-teacher" title="${escapeHtml(t.thumucquanly || '')}">${
+                t.thumucquanly ? '📁 ' + (t.thumucquanly.split(',').length) + ' thư mục' : '📁 Giới hạn'
+              }</span>`}
+          </td>
+          <td class="action-btns">
+            <button class="action-btn edit" onclick="editTeacher('${escapeHtml(t.email)}', '${escapeHtml(t.truong)}')">✏️ Sửa</button>
+            <button class="action-btn delete" onclick="deleteTeacher('${escapeHtml(t.email)}', '${escapeHtml(t.truong)}')">🗑️</button>
+          </td>
+        </tr>
+      `).join('');
+      
+      renderPagination('teachersPagination', filtered.length, teacherPage, (p) => {
+        teacherPage = p;
+        renderTeachers();
+      });
+    }
+    
+    // Students
+    async function loadStudents() {
+      const tbody = document.getElementById('studentsTableBody');
+      tbody.innerHTML = '<tr><td colspan="6" class="loading"><div class="spinner"></div> Đang tải...</td></tr>';
+      
+      try {
+        const res = await fetch('/api/admin/students', {
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        
+        if (data.success) {
+          studentsData = data.students || [];
+          
+          // Update class filter
+          const classes = [...new Set(studentsData.map(s => s.lop))].filter(Boolean).sort((a, b) => 
+            a.localeCompare(b, 'vi', { numeric: true })
+          );
+          document.getElementById('studentClassFilter').innerHTML = 
+            '<option value="">Tất cả lớp</option>' + 
+            classes.map(c => `<option value="${c}">${c}</option>`).join('');
+          
+          // Update datalist
+          document.getElementById('classesList').innerHTML = 
+            classes.map(c => `<option value="${c}">`).join('');
+          
+          renderStudents();
+        }
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--danger); text-align:center;">Lỗi tải dữ liệu</td></tr>';
+      }
+    }
+    
+    function renderStudents() {
+      const search = document.getElementById('studentSearch').value.toLowerCase();
+      const classFilter = document.getElementById('studentClassFilter').value;
+      
+      let filtered = studentsData.filter(s => {
+        if (classFilter && s.lop !== classFilter) return false;
+        if (search) {
+          return (s.hoten || '').toLowerCase().includes(search) ||
+                 (s.lop || '').toLowerCase().includes(search);
+        }
+        return true;
+      });
+      
+      const start = (studentPage - 1) * pageSize;
+      const pageData = filtered.slice(start, start + pageSize);
+      
+      const tbody = document.getElementById('studentsTableBody');
+      if (pageData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--gray-500);">Không có dữ liệu</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = pageData.map(s => `
+        <tr>
+          <td><strong>${escapeHtml(s.lop)}</strong></td>
+          <td>${escapeHtml(s.hoten)}</td>
+          <td>${escapeHtml(s.matkhau || '***')}</td>
+          <td>${escapeHtml(s.email || '-')}</td>
+          <td>${escapeHtml(s.ghichu || '-')}</td>
+          <td class="action-btns">
+            <button class="action-btn edit" onclick="editStudent('${escapeHtml(s.lop)}', '${escapeHtml(s.hoten)}')">✏️ Sửa</button>
+            <button class="action-btn delete" onclick="deleteStudent('${escapeHtml(s.lop)}', '${escapeHtml(s.hoten)}')">🗑️</button>
+          </td>
+        </tr>
+      `).join('');
+      
+      renderPagination('studentsPagination', filtered.length, studentPage, (p) => {
+        studentPage = p;
+        renderStudents();
+      });
+    }
+    
+    // Folders
+    async function loadFolders() {
+      const container = document.getElementById('foldersList');
+      container.innerHTML = '<div class="loading"><div class="spinner"></div> Đang tải...</div>';
+      
+      try {
+        const res = await fetch('/api/admin/folders', {
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        
+        if (data.success) {
+          foldersData = data.folders || [];
+          
+          if (foldersData.length === 0) {
+            container.innerHTML = '<p style="color:var(--gray-500);">Chưa có thư mục bài giảng</p>';
+            return;
+          }
+          
+          // Group by grade
+          const byGrade = {};
+          foldersData.forEach(f => {
+            const [grade, subject] = f.split('/');
+            if (!byGrade[grade]) byGrade[grade] = [];
+            byGrade[grade].push(subject);
+          });
+          
+          container.innerHTML = Object.entries(byGrade).map(([grade, subjects]) => `
+            <div style="margin-bottom:16px;">
+              <h4 style="margin-bottom:8px;">📚 ${escapeHtml(grade)}</h4>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; padding-left:20px;">
+                ${subjects.map(s => `<span class="badge badge-teacher">📁 ${escapeHtml(s)}</span>`).join('')}
+              </div>
+            </div>
+          `).join('');
+        }
+      } catch (e) {
+        container.innerHTML = '<p style="color:var(--danger);">Lỗi tải dữ liệu</p>';
+      }
+    }
+    
+    // Settings
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/admin/config', {
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        
+        if (data.success && data.config) {
+          document.getElementById('defaultPassword').value = data.config.defaultPassword || '123';
+          document.getElementById('adminEmails').value = (data.config.adminEmails || []).join('\n');
+          document.getElementById('allowPublicRegistration').checked = data.config.allowPublicRegistration || false;
+        }
+      } catch (e) {
+        console.error('Error loading settings:', e);
+      }
+    }
+    
+    // Forms setup
+    function setupForms() {
+      document.getElementById('teacherForm').onsubmit = saveTeacher;
+      document.getElementById('studentForm').onsubmit = saveStudent;
+      document.getElementById('settingsForm').onsubmit = saveSettings;
+    }
+    
+    // Search setup
+    function setupSearch() {
+      document.getElementById('teacherSearch').oninput = () => { teacherPage = 1; renderTeachers(); };
+      document.getElementById('teacherSchoolFilter').onchange = () => { teacherPage = 1; renderTeachers(); };
+      document.getElementById('studentSearch').oninput = () => { studentPage = 1; renderStudents(); };
+      document.getElementById('studentClassFilter').onchange = () => { studentPage = 1; renderStudents(); };
+    }
+    
+    // Modal helpers
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+    }
+    
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+    
+    // Teacher modal
+    async function showAddTeacherModal() {
+      editingTeacher = null;
+      document.getElementById('teacherModalTitle').textContent = 'Thêm giáo viên';
+      document.getElementById('teacherForm').reset();
+      setQuyenAdminUI(''); // Reset admin role UI
+      await loadFoldersForSelect();
+      openModal('teacherModal');
+    }
+    
+    async function editTeacher(email, school) {
+      const teacher = teachersData.find(t => t.email === email && t.truong === school);
+      if (!teacher) return;
+      
+      editingTeacher = { email, school };
+      document.getElementById('teacherModalTitle').textContent = 'Sửa giáo viên';
+      
+      const form = document.getElementById('teacherForm');
+      form.hoten.value = teacher.hoten || '';
+      form.email.value = teacher.email || '';
+      form.truong.value = teacher.truong || '';
+      form.matkhau.value = teacher.matkhau || '';
+      form.diachi.value = teacher.diachi || '';
+      form.chuyenmon.value = teacher.chuyenmon || '';
+      form.thongtinkhac.value = teacher.thongtinkhac || '';
+      
+      // Set admin role UI
+      setQuyenAdminUI(teacher.quyenadmin || '');
+      
+      await loadFoldersForSelect(teacher.thumucquanly);
+      openModal('teacherModal');
+    }
+    
+    async function loadFoldersForSelect(selected = '') {
+      const container = document.getElementById('teacherFoldersList');
+      
+      if (foldersData.length === 0) {
+        try {
+          const res = await fetch('/api/admin/folders', { headers: getAuthHeaders() });
+          const data = await res.json();
+          if (data.success) foldersData = data.folders || [];
+        } catch {}
+      }
+      
+      const selectedFolders = selected ? selected.split(/[,;]/).map(f => f.trim()) : [];
+      const isAdmin = selected === '*' || !selected;
+      
+      container.innerHTML = `
+        <div class="folder-item">
+          <input type="checkbox" id="folderAdmin" ${isAdmin ? 'checked' : ''} onchange="toggleAdminFolder()">
+          <label for="folderAdmin"><strong>* (Admin - Tất cả thư mục)</strong></label>
+        </div>
+        <hr style="margin:8px 0;">
+        ${foldersData.map((f, i) => `
+          <div class="folder-item">
+            <input type="checkbox" id="folder_${i}" value="${escapeHtml(f)}" 
+              ${selectedFolders.includes(f) ? 'checked' : ''} 
+              ${isAdmin ? 'disabled' : ''}
+              onchange="updateSelectedFolders()">
+            <label for="folder_${i}">${escapeHtml(f)}</label>
+          </div>
+        `).join('')}
+      `;
+      
+      updateSelectedFolders();
+    }
+    
+    function toggleAdminFolder() {
+      const isAdmin = document.getElementById('folderAdmin').checked;
+      document.querySelectorAll('#teacherFoldersList input[type="checkbox"]:not(#folderAdmin)').forEach(cb => {
+        cb.disabled = isAdmin;
+        if (isAdmin) cb.checked = false;
+      });
+      updateSelectedFolders();
+    }
+    
+    function updateSelectedFolders() {
+      const isAdmin = document.getElementById('folderAdmin').checked;
+      if (isAdmin) {
+        document.getElementById('selectedFolders').value = '*';
+        return;
+      }
+      
+      const selected = [];
+      document.querySelectorAll('#teacherFoldersList input[type="checkbox"]:checked:not(#folderAdmin)').forEach(cb => {
+        selected.push(cb.value);
+      });
+      document.getElementById('selectedFolders').value = selected.join(', ');
+    }
+    
+    // Admin role select handler
+    function onQuyenAdminChange() {
+      const select = document.getElementById('quyenadminSelect');
+      const container = document.getElementById('adminSchoolsContainer');
+      
+      if (select.value === 'custom') {
+        container.style.display = 'block';
+      } else {
+        container.style.display = 'none';
+        document.getElementById('adminSchoolsInput').value = '';
+      }
+    }
+    
+    // Get quyenadmin value for form submit
+    function getQuyenAdminValue() {
+      const select = document.getElementById('quyenadminSelect');
+      if (select.value === 'super') {
+        return 'super';
+      } else if (select.value === 'custom') {
+        return document.getElementById('adminSchoolsInput').value.trim();
+      }
+      return '';
+    }
+    
+    // Set quyenadmin UI from value
+    function setQuyenAdminUI(quyenadmin) {
+      const select = document.getElementById('quyenadminSelect');
+      const container = document.getElementById('adminSchoolsContainer');
+      const input = document.getElementById('adminSchoolsInput');
+      
+      if (!quyenadmin || quyenadmin === '') {
+        select.value = '';
+        container.style.display = 'none';
+        input.value = '';
+      } else if (quyenadmin.toLowerCase() === 'super') {
+        select.value = 'super';
+        container.style.display = 'none';
+        input.value = '';
+      } else {
+        select.value = 'custom';
+        container.style.display = 'block';
+        input.value = quyenadmin;
+      }
+    }
+    
+    async function saveTeacher(e) {
+      e.preventDefault();
+      const form = e.target;
+      const data = {
+        hoten: form.hoten.value,
+        email: form.email.value,
+        truong: form.truong.value,
+        matkhau: form.matkhau.value,
+        diachi: form.diachi.value,
+        chuyenmon: form.chuyenmon.value,
+        thongtinkhac: form.thongtinkhac.value,
+        thumucquanly: document.getElementById('selectedFolders').value,
+        quyenadmin: getQuyenAdminValue()
+      };
+      
+      try {
+        let res;
+        if (editingTeacher) {
+          res = await fetch('/api/admin/teachers/update', {
+            method: 'POST',
+            headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              email: editingTeacher.email, 
+              school: editingTeacher.school, 
+              updates: data 
+            })
+          });
+        } else {
+          res = await fetch('/api/admin/teachers/add', {
+            method: 'POST',
+            headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+        }
+        
+        const result = await res.json();
+        if (result.success) {
+          toast(editingTeacher ? 'Đã cập nhật giáo viên' : 'Đã thêm giáo viên', 'success');
+          closeModal('teacherModal');
+          loadTeachers();
+        } else {
+          toast(result.error || 'Lỗi lưu dữ liệu', 'error');
+        }
+      } catch (err) {
+        toast('Lỗi kết nối server', 'error');
+      }
+    }
+    
+    async function deleteTeacher(email, school) {
+      if (!confirm(`Xóa giáo viên ${email}?`)) return;
+      
+      try {
+        const res = await fetch('/api/admin/teachers/delete', {
+          method: 'POST',
+          headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, school })
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+          toast('Đã xóa giáo viên', 'success');
+          loadTeachers();
+        } else {
+          toast(result.error || 'Lỗi xóa', 'error');
+        }
+      } catch {
+        toast('Lỗi kết nối server', 'error');
+      }
+    }
+    
+    // Student modal
+    function showAddStudentModal() {
+      editingStudent = null;
+      document.getElementById('studentModalTitle').textContent = 'Thêm học sinh';
+      document.getElementById('studentForm').reset();
+      openModal('studentModal');
+    }
+    
+    function editStudent(lop, hoten) {
+      const student = studentsData.find(s => s.lop === lop && s.hoten === hoten);
+      if (!student) return;
+      
+      editingStudent = { lop, hoten };
+      document.getElementById('studentModalTitle').textContent = 'Sửa học sinh';
+      
+      const form = document.getElementById('studentForm');
+      form.lop.value = student.lop || '';
+      form.hoten.value = student.hoten || '';
+      form.matkhau.value = student.matkhau || '';
+      form.email.value = student.email || '';
+      form.sdt.value = student.sdt || '';
+      form.ghichu.value = student.ghichu || '';
+      
+      openModal('studentModal');
+    }
+    
+    async function saveStudent(e) {
+      e.preventDefault();
+      const form = e.target;
+      const data = {
+        lop: form.lop.value,
+        hoten: form.hoten.value,
+        matkhau: form.matkhau.value,
+        email: form.email.value,
+        sdt: form.sdt.value,
+        ghichu: form.ghichu.value
+      };
+      
+      try {
+        let res;
+        if (editingStudent) {
+          res = await fetch('/api/admin/students/update', {
+            method: 'POST',
+            headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              className: editingStudent.lop, 
+              name: editingStudent.hoten, 
+              updates: data 
+            })
+          });
+        } else {
+          res = await fetch('/api/admin/students/add', {
+            method: 'POST',
+            headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+        }
+        
+        const result = await res.json();
+        if (result.success) {
+          toast(editingStudent ? 'Đã cập nhật học sinh' : 'Đã thêm học sinh', 'success');
+          closeModal('studentModal');
+          loadStudents();
+        } else {
+          toast(result.error || 'Lỗi lưu dữ liệu', 'error');
+        }
+      } catch (err) {
+        toast('Lỗi kết nối server', 'error');
+      }
+    }
+    
+    async function deleteStudent(lop, hoten) {
+      if (!confirm(`Xóa học sinh ${hoten} lớp ${lop}?`)) return;
+      
+      try {
+        const res = await fetch('/api/admin/students/delete', {
+          method: 'POST',
+          headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ className: lop, name: hoten })
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+          toast('Đã xóa học sinh', 'success');
+          loadStudents();
+        } else {
+          toast(result.error || 'Lỗi xóa', 'error');
+        }
+      } catch {
+        toast('Lỗi kết nối server', 'error');
+      }
+    }
+    
+    // Settings
+    async function saveSettings(e) {
+      e.preventDefault();
+      const data = {
+        defaultPassword: document.getElementById('defaultPassword').value,
+        adminEmails: document.getElementById('adminEmails').value.split('\n').map(e => e.trim()).filter(e => e),
+        allowPublicRegistration: document.getElementById('allowPublicRegistration').checked
+      };
+      
+      try {
+        const res = await fetch('/api/admin/config', {
+          method: 'POST',
+          headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+          toast('Đã lưu cài đặt', 'success');
+        } else {
+          toast('Lỗi lưu cài đặt', 'error');
+        }
+      } catch {
+        toast('Lỗi kết nối server', 'error');
+      }
+    }
+    
+    // Export functions
+    function exportTeachers() {
+      window.open('/api/admin/teachers/export', '_blank');
+    }
+    
+    function exportStudents() {
+      window.open('/api/admin/students/export', '_blank');
+    }
+    
+    // Helpers
+    function getAuthHeaders() {
+      const auth = localStorage.getItem('adminAuth');
+      if (auth) {
+        try {
+          const data = JSON.parse(auth);
+          return { 'X-Admin-Token': data.token || '' };
+        } catch {}
+      }
+      return {};
+    }
+    
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    
+    function toast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+    
+    function renderPagination(containerId, total, current, onChange) {
+      const container = document.getElementById(containerId);
+      const totalPages = Math.ceil(total / pageSize);
+      
+      if (totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+      }
+      
+      let html = `
+        <button class="page-btn" ${current === 1 ? 'disabled' : ''} onclick="(${onChange})(${current - 1})">‹</button>
+      `;
+      
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= current - 2 && i <= current + 2)) {
+          html += `<button class="page-btn ${i === current ? 'active' : ''}" onclick="(${onChange})(${i})">${i}</button>`;
+        } else if (i === current - 3 || i === current + 3) {
+          html += '...';
+        }
+      }
+      
+      html += `
+        <button class="page-btn" ${current === totalPages ? 'disabled' : ''} onclick="(${onChange})(${current + 1})">›</button>
+      `;
+      
+      container.innerHTML = html;
+    }
+  </script>
+</body>
+</html>

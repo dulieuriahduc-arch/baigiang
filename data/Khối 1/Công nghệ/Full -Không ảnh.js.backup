@@ -1,0 +1,203 @@
+window.questionsData = [
+  `BÀI GIẢNG KHÔNG ẢNH`,
+  //TiÃªu Ä‘á» bÃ i há»c
+  {
+    text: `<b>1+1=?</b>`,
+    type: "choice",
+    id: "s_1766809307444_8915d5374a4628",
+    options: `1
+2
+3
+4`,
+    answer: 1,
+  },
+  {
+    type: "htmlpage",
+    id: "s_1767868551386_7a7c62ffd370a8",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_919569a3ddb62_19b9d2d60e1","name":"","elements":[{"id":"note_4e7947cbd717f_19b9d342def","type":"note","x":230.60066652611886,"y":114.15285882610598,"w":200,"h":52,"rotate":0,"z":0,"locked":false,"style":{"stroke":"#334155","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#ffffff"},"label":"Chú thích","note":"xin chào","animations":[{"type":"fade-in","group":"enter","params":{"trigger":"auto","delayMs":0,"durationMs":450}}]},{"id":"image_ecfe8520340ef8_19b9e0321e4","type":"image","x":875.6074272947114,"y":60.87682570368523,"w":420,"h":220,"rotate":0,"z":1,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#f1f5f9"},"url":"/data/Khối 1/Công nghệ/Full -Không ảnh/asset_1767882564057_306e0d41961e6_71.png","objectFit":"contain","animations":[]}]}],"activePage":0},
+  },
+  {
+    type: "info",
+    id: "s_1767869152659_a6221af39cb6f8",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_11edf5f36db998_19b9d367d93","name":"","elements":[{"id":"note_2bd875382f83b_19b9d36842d","type":"note","x":557.8685095640129,"y":247.62913783313442,"w":200,"h":52,"rotate":0,"z":0,"style":{"stroke":"#334155","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#ffffff"},"label":"Chú thích","note":"hjjhlkjlk ;ljj l;j","animations":[{"type":"fade-in","group":"enter","params":{"trigger":"auto","delayMs":0,"durationMs":450}}]},{"id":"image_6171b8b6884ad8_19b9d372d7d","type":"image","x":367.72165828835466,"y":410.25430399718925,"w":902.8721630964233,"h":490.20823465158037,"rotate":0,"z":1,"style":{"stroke":"#cbd5e1","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#f1f5f9"},"url":"/data/Khối 1/Công nghệ/Full -Không ảnh/asset_1767869197677_45d24e44c2c3c_71.png","objectFit":"contain"}]}],"activePage":0},
+  },
+  {
+    text: `Chọn số chẵn?`,
+    type: "multiple",
+    id: "s_1766809478026_b83a959da7707",
+    options: `1
+2
+3
+4`,
+    answer: [1,3],
+  },
+  {
+    text: `1+1=2?`,
+    type: "boolean",
+    id: "s_1766809757798_9f0a155c4a9a98",
+    answer: true,
+  },
+  {
+    text: `Một + _ = _`,
+    type: "fill",
+    id: "s_1766809868253_bad7fb3bced088",
+    answer: `một, 2`,
+  },
+  {
+    text: `Hoa _ màu đỏ, hoa hướng dương _`,
+    type: "fillkeotha",
+    id: "s_1766810001924_b92c8f39e2e738",
+    options: `hồng
+màu vàng
+đỏ
+sen`,
+    answer: ["hồng","màu vàng"],
+  },
+  {
+    text: `Sắp xếp đúng thứ tự các bước để lưu văn bản`,
+    type: "sort",
+    id: "s_1766810313111_cef68b9a1bfc9",
+    answer: `File
+Save
+Browse
+Chọn thư mục
+Đặt tên file
+Save kết thúc`,
+  },
+  {
+    text: `Sắp xếp thứ tự đúng các từ sau thành một câu có nghĩa?`,
+    type: "sapxepcau",
+    id: "s_1766810633459_31437c8d3287e",
+    answer: `Con/ cò/
+lặn lội/
+bờ ao`,
+  },
+  {
+    text: `Nối hai cột sau cho phù hợp nhất?`,
+    type: "ghepnoi",
+    id: "s_1766810808697_bdd72a84c54488",
+    answer: `Số chẵn_2
+Số lẻ_1
+Số thực_1.1
+Biểu thức_1+2=3`,
+  },
+  {
+    text: `Ghép nối sau cho phù hợp`,
+    type: "ghephinh",
+    id: "s_1766811346354_59520fab8c3f88",
+    answer: `Hoa lan_/data/Khối 1/Công nghệ/Full -Không ảnh/hoa-lan-ho-diep.jpg
+Hoa hồng_/data/Khối 1/Công nghệ/Full -Không ảnh/hoa_hong_a7120c48af.jpg
+Hoa huệ_/data/Khối 1/Công nghệ/Full -Không ảnh/hue-kep.jpg`,
+  },
+  {
+    text: `Em cho biết điều em đang quan tâm nhất hiện nay?`,
+    type: "quantam",
+    id: "s_1766811590576_141175e128453",
+    placeholder: "Ví dụ: Em đang quan tâm đến...",
+  },
+  {
+    text: `Em yêu thích môn tin học không?`,
+    type: "binhchonsao",
+    id: "s_1766811976954_0b50f48c2750c",
+  },
+  {
+    text: `Quan điểm của em về xã hội hiện nay?`,
+    type: "essay",
+    id: "s_1766812025498_afdfa9613c4f58",
+    content: `Viết ngắn gọn`,
+    placeholder: "Nhập câu trả lời...",
+  },
+  {
+    text: `Nộp bài làm của em bằng tệp đính kèm`,
+    type: "upload",
+    id: "s_1766812100993_394b553b88b57",
+    content: `Chọn file bài làm của em để gửi`,
+  },
+  {
+    type: "mindmap",
+    id: "s_1766812249352_17a72702672038",
+    mindmap: {"center":"Máy tính","branches":[{"side":"right","text":"Phần mềm máy tính","children":[{"text":"Phần mềm hệ điều hành","children":[{"text":"window","children":[]},{"text":"IOS","children":[]},{"text":"linus","children":[]}]},{"text":"Phần mềm ứng dụng","children":[]}]},{"side":"left","text":"Phần cứng máy tính","children":[{"text":"Thân máy","children":[]},{"text":"Màn hình","children":[]},{"text":"Chuột máy tính","children":[]},{"text":"Bàn phím máy tính","children":[]}]}],"rawList":"Máy tính\nPhần mềm máy tính\n\tPhần mềm hệ điều hành\n\t\twindow \n\t\tIOS\n\t\tlinus\n\tPhần mềm ứng dụng\nPhần cứng máy tính\n\tThân máy\n\tMàn hình\n\tChuột máy tính\n\tBàn phím máy tính","layout":"balanced"},
+  },
+  {
+    text: `Hoa ưu đàm đối với tinh thần người dân`,
+    type: "content",
+    id: "s_1766812461197_ee53d9817f799",
+    content: `Hoa ưu đàm là gì vì sao lại có giá trị tinh thần rất sâu sắc?`,
+    layout: "mediaOnly",
+    layoutData: {"blocks":{"text1":{"html":"Hoa ưu đàm là gì vì sao lại có giá trị tinh thần rất sâu sắc?"},"media1":{"url":"/data/Khối 1/Công nghệ/Full -Không ảnh/hoa-uu-dam-doc-dao-nhu-the-nao-va-co-that-la-hoa-uu-dam-3000-nam-moi-no-1-lan-202201191504506106_1767862026935.jpg"}}},
+    url: "/data/Khối 1/Công nghệ/Full -Không ảnh/hoa-uu-dam-doc-dao-nhu-the-nao-va-co-that-la-hoa-uu-dam-3000-nam-moi-no-1-lan-202201191504506106_1767862026868.jpg",
+  },
+  {
+    text: `Ai nhanh hơn về đích trước`,
+    type: "master",
+    id: "s_1766812730721_72fcc516108ea8",
+    gameType: "race",
+  },
+  {
+    text: `Ai nhanh hơn về đích trước`,
+    type: "master",
+    id: "s_1767861935513_dfdc549e245e68",
+    gameType: "web:maze-quest",
+  },
+  {
+    text: `1`,
+    type: "choice",
+    id: "s_1767861949500_ee9f3de410a4c8",
+    parentMasterId: "s_1767861935513_dfdc549e245e68",
+    options: `1
+2
+3
+4`,
+    answer: 0,
+  },
+  {
+    text: `1+1=2`,
+    type: "boolean",
+    id: "s_1767861974011_14778a9158146",
+    parentMasterId: "s_1767861935513_dfdc549e245e68",
+    answer: true,
+  },
+  {
+    text: `Hoa _ có nhiều màu`,
+    type: "fillkeotha",
+    id: "s_1767861990600_0b344e84caa2b8",
+    parentMasterId: "s_1767861935513_dfdc549e245e68",
+    options: `hồng
+minh
+nồng`,
+    answer: ["hồng"],
+  },
+  {
+    text: `Đâu là gia cầm`,
+    type: "choice",
+    id: "s_1766812779464_e30cc6ff47284",
+    parentMasterId: "s_1766812730721_72fcc516108ea8",
+    options: `Trâu
+Bò
+Dê
+Gà`,
+    answer: 3,
+  },
+  {
+    text: `Chọn động vật to nhất dưới nước và trên cạn hiện nay?`,
+    type: "multiple",
+    id: "s_1766812826624_e70d0aedfa8388",
+    parentMasterId: "s_1766812730721_72fcc516108ea8",
+    options: `Cá voi lưng gù
+Cá voi xanh
+Con tê giác
+con voi`,
+    answer: [1,3],
+  },
+  {
+    text: `Mùa xuân cây cối đâm _, nảy _.`,
+    type: "fillkeotha",
+    id: "s_1766812921406_3f97b0772cfcb8",
+    parentMasterId: "s_1766812730721_72fcc516108ea8",
+    options: `chồi
+lộc
+gốc
+lửa`,
+    answer: ["chồi","lộc"],
+  }
+];

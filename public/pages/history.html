@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lịch sử giảng</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: #f6f7fb; margin: 0; }
+    .wrap { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+    .card { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .row-between { justify-content: space-between; }
+    .mt12 { margin-top: 12px; }
+    .mt14 { margin-top: 14px; }
+    .hidden { display: none; }
+    .title { font-size: 18px; font-weight: 800; color: #111827; }
+    .muted { color: #6b7280; font-size: 13px; }
+    .btn { border: none; border-radius: 10px; padding: 10px 12px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: #667eea; color: white; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    select { padding: 10px 12px; border: 2px solid #e5e7eb; border-radius: 10px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eef2f7; font-size: 13px; }
+    th { color: #374151; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .stat { background: #f8fafc; border: 1px solid #eef2f7; border-radius: 12px; padding: 12px; }
+    .stat .k { color: #6b7280; font-size: 12px; }
+    .stat .v { font-size: 20px; font-weight: 900; color: #111827; margin-top: 4px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stu-row { cursor: pointer; transition: background .15s; }
+    .stu-row:hover { background: #f0f4ff; }
+    .stu-row.active { background: #eef2ff; }
+    .detail-panel { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-top: 14px; }
+    .detail-panel .dp-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .detail-panel .dp-name { font-size: 16px; font-weight: 800; color: #1e293b; }
+    .detail-panel .dp-close { background: none; border: none; font-size: 20px; cursor: pointer; color: #94a3b8; }
+    .q-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+    .q-card { background: white; border-radius: 10px; padding: 12px; border-left: 4px solid #e2e8f0; }
+    .q-card.correct { border-left-color: #10b981; }
+    .q-card.wrong { border-left-color: #ef4444; }
+    .q-card.graded { border-left-color: #3b82f6; }
+    .q-card.no-answer { border-left-color: #d1d5db; opacity: .7; }
+    .q-num { font-weight: 800; font-size: 13px; color: #6b7280; }
+    .q-type { font-size: 11px; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+    .q-text { font-size: 13px; color: #334155; margin-top: 4px; line-height: 1.5; }
+    .q-ans { font-size: 12px; margin-top: 6px; padding: 6px 10px; border-radius: 8px; background: #f1f5f9; color: #1e293b; word-break: break-word; }
+    .q-result { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 6px; margin-top: 6px; }
+    .q-result.ok { background: #dcfce7; color: #166534; }
+    .q-result.fail { background: #fee2e2; color: #991b1b; }
+    .q-result.scored { background: #dbeafe; color: #1e40af; }
+    .tabs { display: flex; gap: 4px; margin-top: 14px; }
+    .tab { padding: 8px 16px; border-radius: 10px 10px 0 0; cursor: pointer; font-weight: 700; font-size: 13px; background: #e5e7eb; color: #6b7280; border: none; }
+    .tab.active { background: white; color: #111827; box-shadow: 0 -2px 6px rgba(0,0,0,.04); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row row-between">
+        <div>
+          <div class="title">🕘 Lịch sử giảng</div>
+          <div class="muted" id="lessonInfo">Đang tải…</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-secondary" onclick="goBack()">← Quay lại</button>
+          <button class="btn btn-primary" onclick="reloadAll()">Tải lại</button>
+        </div>
+      </div>
+      <div class="row mt12">
+        <label class="muted" for="runSelect">Chọn lần giảng:</label>
+        <select id="runSelect" aria-label="Chọn lần giảng" onchange="loadSelectedRun()"></select>
+        <span class="muted" id="runTime"></span>
+      </div>
+      <div class="grid hidden" id="statsGrid">
+        <div class="stat"><div class="k">Số học sinh</div><div class="v" id="stCount">0</div></div>
+        <div class="stat"><div class="k">Giỏi (≥80%)</div><div class="v" id="stGioi">0%</div></div>
+        <div class="stat"><div class="k">Khá (65–79%)</div><div class="v" id="stKha">0%</div></div>
+        <div class="stat"><div class="k">TB/Yếu</div><div class="v" id="stOther">0%</div></div>
+      </div>
+      <div id="empty" class="muted mt14">Chưa có lịch sử giảng.</div>
+      <div class="tabs hidden" id="tabBar">
+        <button class="tab active" data-tab="scores" onclick="switchTab('scores')">📊 Bảng điểm</button>
+        <button class="tab" data-tab="audit" onclick="switchTab('audit')">📋 Bài nộp</button>
+      </div>
+      <div class="tab-content active" id="tabScores">
+        <div class="muted mt12">💡 Bấm vào tên học sinh để xem chi tiết từng câu hỏi</div>
+        <table id="tbl" class="hidden">
+          <thead><tr><th>Lớp</th><th>Tên học sinh</th><th>Điểm/Tổng</th><th>Đúng/Sai</th><th>%</th><th>Mức độ</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="detail-panel hidden" id="detailPanel">
+          <div class="dp-header">
+            <div class="dp-name" id="dpName"></div>
+            <button class="dp-close" onclick="closeDetail()">✕</button>
+          </div>
+          <div class="q-grid" id="dpGrid"></div>
+        </div>
+      </div>
+      <div class="tab-content" id="tabAudit">
+        <table id="subTbl">
+          <thead><tr><th>Thời gian</th><th>Slide</th><th>Học sinh</th><th>Loại</th><th>Nội dung</th></tr></thead>
+          <tbody id="subTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+<script>
+  var currentPayload = null;
+  function getLessonPath() {
+    var url = new URL(window.location.href);
+    return url.searchParams.get('lessonPath') || localStorage.getItem('currentLesson') || 'questions.js';
+  }
+  function goBack() { window.open('/teacher', '_self'); }
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(function(t) { t.classList.toggle('active', t.dataset.tab === name); });
+    document.getElementById('tabScores').classList.toggle('active', name === 'scores');
+    document.getElementById('tabAudit').classList.toggle('active', name === 'audit');
+  }
+  function classify(pct) {
+    if (pct >= 80) return { cls: 'gioi', label: 'Giỏi', color: '#166534', bg: '#dcfce7' };
+    if (pct >= 65) return { cls: 'kha', label: 'Khá', color: '#92400e', bg: '#fef3c7' };
+    if (pct >= 50) return { cls: 'tb', label: 'TB', color: '#1e40af', bg: '#dbeafe' };
+    return { cls: 'yeu', label: 'Yếu', color: '#991b1b', bg: '#fee2e2' };
+  }
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function shorten(s, n) { return s.length > n ? s.substring(0, n) + '…' : s; }
+  function fmtTime(iso) {
+    if (!iso) return '';
+    try { var d = new Date(iso); return d.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }); }
+    catch(e) { return iso; }
+  }
+  async function reloadAll() {
+    var lessonPath = getLessonPath();
+    document.getElementById('lessonInfo').textContent = 'Bài giảng: ' + lessonPath;
+    var res = await fetch('/api/lesson/history/list?lessonPath=' + encodeURIComponent(lessonPath));
+    var data = await res.json();
+    var sel = document.getElementById('runSelect');
+    sel.innerHTML = '';
+    var items = (data && data.success && Array.isArray(data.items)) ? data.items : [];
+    if (items.length === 0) {
+      document.getElementById('empty').classList.remove('hidden');
+      document.getElementById('tbl').classList.add('hidden');
+      document.getElementById('statsGrid').classList.add('hidden');
+      document.getElementById('tabBar').classList.add('hidden');
+      return;
+    }
+    items.forEach(function(it, idx) {
+      var opt = document.createElement('option');
+      opt.value = it.filename;
+      opt.textContent = it.runNumber ? 'Lần ' + it.runNumber : 'Lần ' + (idx + 1);
+      sel.appendChild(opt);
+    });
+    document.getElementById('empty').classList.add('hidden');
+    document.getElementById('tabBar').classList.remove('hidden');
+    await loadSelectedRun();
+  }
+  async function loadSelectedRun() {
+    var lessonPath = getLessonPath();
+    var filename = document.getElementById('runSelect').value;
+    if (!filename) return;
+    var res = await fetch('/api/lesson/history/read?lessonPath=' + encodeURIComponent(lessonPath) + '&filename=' + encodeURIComponent(filename));
+    var data = await res.json();
+    if (!data || !data.success) return;
+    var payload = data.data;
+    currentPayload = payload;
+    var rows = Array.isArray(payload.rows) ? payload.rows : [];
+    var runTime = document.getElementById('runTime');
+    if (payload.startedAt) {
+      runTime.textContent = fmtTime(payload.startedAt) + (payload.endedAt ? ' → ' + fmtTime(payload.endedAt) : '');
+    } else { runTime.textContent = ''; }
+    var total = rows.length;
+    var gioi = 0, kha = 0, other = 0;
+    rows.forEach(function(r) {
+      var c = classify(Number(r.percent || 0)).cls;
+      if (c === 'gioi') gioi++;
+      else if (c === 'kha') kha++;
+      else other++;
+    });
+    var pct = function(n) { return total ? Math.round((n / total) * 100) + '%' : '0%'; };
+    document.getElementById('stCount').textContent = String(total);
+    document.getElementById('stGioi').textContent = pct(gioi);
+    document.getElementById('stKha').textContent = pct(kha);
+    document.getElementById('stOther').textContent = pct(other);
+    document.getElementById('statsGrid').classList.remove('hidden');
+    var tbody = document.getElementById('tbody');
+    tbody.innerHTML = '';
+    closeDetail();
+    rows.slice().sort(function(a, b) {
+      return (String(a.class || '')).localeCompare(String(b.class || ''), 'vi', { numeric: true }) || (String(a.name || '')).localeCompare(String(b.name || ''), 'vi');
+    }).forEach(function(r) {
+      var lv = classify(Number(r.percent || 0));
+      var tr = document.createElement('tr');
+      tr.className = 'stu-row';
+      tr.dataset.name = r.name || '';
+      tr.innerHTML =
+        '<td>' + escapeHtml(r.class || '') + '</td>' +
+        '<td><strong>' + escapeHtml(r.name || '') + '</strong></td>' +
+        '<td><b>' + (Number(r.score || 0)) + '</b>/' + (Number(r.total || 0)) + '</td>' +
+        '<td>✓' + (Number(r.correct || 0)) + ' ✗' + (Number(r.wrong || 0)) + '</td>' +
+        '<td>' + (Number(r.percent || 0)) + '%</td>' +
+        '<td><span style="display:inline-block;padding:3px 10px;border-radius:6px;font-weight:800;font-size:12px;background:' + lv.bg + ';color:' + lv.color + ';">' + lv.label + '</span></td>';
+      tr.addEventListener('click', function() { showDetail(r.name); });
+      tbody.appendChild(tr);
+    });
+    document.getElementById('tbl').classList.remove('hidden');
+    var subs = Array.isArray(data.submissions) ? data.submissions : [];
+    var subTbody = document.getElementById('subTbody');
+    subTbody.innerHTML = '';
+    if (subs.length > 0) {
+      subs.slice().sort(function(a, b) {
+        return String(b.submittedAt || b.receivedAt || '').localeCompare(String(a.submittedAt || a.receivedAt || ''));
+      }).forEach(function(s) {
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + escapeHtml(s.submittedAt || s.receivedAt || '') + '</td>' +
+          '<td>' + escapeHtml(String(s.slideNumber == null ? '' : s.slideNumber)) + '</td>' +
+          '<td>' + escapeHtml(s.studentName || '') + '</td>' +
+          '<td>' + escapeHtml(s.kind || s.type || '') + '</td>' +
+          '<td>' + escapeHtml(shorten(String(s.filename || s.answer || s.essayText || ''), 120)) + '</td>';
+        subTbody.appendChild(tr);
+      });
+    }
+  }
+  function showDetail(studentName) {
+    if (!currentPayload) return;
+    var questions = Array.isArray(currentPayload.questions) ? currentPayload.questions : [];
+    var answers = (currentPayload.answers && typeof currentPayload.answers === 'object') ? currentPayload.answers : {};
+    var studentAns = answers[studentName] || {};
+    document.querySelectorAll('.stu-row').forEach(function(r) { r.classList.toggle('active', r.dataset.name === studentName); });
+    var panel = document.getElementById('detailPanel');
+    var grid = document.getElementById('dpGrid');
+    document.getElementById('dpName').textContent = '📋 Chi tiết: ' + studentName;
+    if (questions.length === 0 && Object.keys(studentAns).length > 0) {
+      var slideNums = Object.keys(studentAns).map(Number).filter(function(n) { return Number.isFinite(n); }).sort(function(a, b) { return a - b; });
+      questions = slideNums.map(function(n) { return { n: n, type: (studentAns[String(n)] && studentAns[String(n)].t) || '?', text: '' }; });
+    }
+    if (questions.length === 0 && Object.keys(studentAns).length === 0) {
+      grid.innerHTML = '<div class="muted">Không có dữ liệu chi tiết cho lần giảng này.</div>';
+      panel.classList.remove('hidden');
+      return;
+    }
+    var skipTypes = { title: 1, info: 1, masterinfor: 1, content: 1, htmlpage: 1, quantam: 1, binhchonsao: 1, peergrade: 1, rubric: 1 };
+    var html = '';
+    questions.forEach(function(q) {
+      if (!q) return;
+      var type = String(q.type || '').toLowerCase();
+      if (skipTypes[type]) return;
+      var sn = String(q.n);
+      var entry = studentAns[sn];
+      var cardClass = 'q-card';
+      var resultHtml = '';
+      var ansHtml = '';
+      if (!entry) {
+        cardClass += ' no-answer';
+        resultHtml = '<span class="q-result fail">— Chưa trả lời</span>';
+      } else if (entry.g) {
+        cardClass += ' graded';
+        var sc = entry.s !== undefined ? entry.s : '?';
+        resultHtml = '<span class="q-result scored">📝 ' + sc + ' điểm</span>';
+        if (entry.cm) resultHtml += ' <span style="font-size:12px;color:#6b7280;">' + escapeHtml(entry.cm) + '</span>';
+        if (entry.a) ansHtml = '<div class="q-ans">' + escapeHtml(shorten(String(entry.a), 200)) + '</div>';
+      } else if (entry.c) {
+        cardClass += ' correct';
+        resultHtml = '<span class="q-result ok">✓ Đúng</span>';
+        if (entry.a) ansHtml = '<div class="q-ans">' + escapeHtml(shorten(String(entry.a), 200)) + '</div>';
+      } else {
+        cardClass += ' wrong';
+        resultHtml = '<span class="q-result fail">✗ Sai</span>';
+        if (entry.a) ansHtml = '<div class="q-ans">' + escapeHtml(shorten(String(entry.a), 200)) + '</div>';
+      }
+      var typeBadge = type ? '<span class="q-type">' + escapeHtml(type) + '</span>' : '';
+      var qText = q.text ? '<div class="q-text">' + escapeHtml(shorten(String(q.text), 100)) + '</div>' : '';
+      html += '<div class="' + cardClass + '">' +
+        '<div class="row" style="justify-content:space-between;gap:4px;">' +
+          '<span class="q-num">Câu ' + sn + '</span>' + typeBadge +
+        '</div>' +
+        qText + ansHtml + resultHtml +
+      '</div>';
+    });
+    if (!html) html = '<div class="muted">Không có câu hỏi nào cần trả lời trong bài này.</div>';
+    grid.innerHTML = html;
+    panel.classList.remove('hidden');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function closeDetail() {
+    document.getElementById('detailPanel').classList.add('hidden');
+    document.querySelectorAll('.stu-row').forEach(function(r) { r.classList.remove('active'); });
+  }
+  reloadAll();
+</script>
+</body>
+</html>

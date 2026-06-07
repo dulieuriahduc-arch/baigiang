@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Học sinh - Bài giảng</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; }
+    
+    /* Login */
+    .login-container { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .login-card { background: #fff; padding: 32px; border-radius: 20px; width: 100%; max-width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+    .login-card h2 { text-align: center; margin-bottom: 24px; color: #1e293b; }
+    .login-card input, .login-card select { width: 100%; padding: 12px 14px; border: 2px solid #e2e8f0; border-radius: 10px; margin-bottom: 12px; font-size: 15px; }
+    .login-card input:focus, .login-card select:focus { border-color: #3b82f6; outline: none; }
+    .login-card button { width: 100%; padding: 14px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .login-card button:hover { opacity: 0.9; }
+    .login-card .error { color: #ef4444; font-size: 13px; text-align: center; margin-top: 10px; }
+    .hidden { display: none !important; }
+    
+    /* Main App */
+    .app-container { height: 100%; display: flex; flex-direction: column; }
+    
+    /* Info bar */
+    .info-bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #ac6eee; border-bottom: 1px solid #e2e8f0; }
+    .info-bar .student-name { font-weight: 700; color: #1e293b; }
+    .info-bar .lesson-code { background: #3b82f6; color: #ac6eee; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+    .info-bar .status { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 13px; color: #64748b; }
+    .info-bar .status .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .info-bar .status .dot.offline { background: #ef4444; }
+    
+    /* Slide viewport - FULL SCREEN, NO BORDER */
+    .slide-viewport { flex: 1; display: flex; align-items: center; justify-content: center; background: #0f172a; padding: 0; }
+    .slide-frame { width: 100%; height: 100%; background: #fff; }
+    .slide-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+    
+    /* Waiting screen */
+    .waiting-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #fff; text-align: center; padding: 20px; }
+    .waiting-screen .icon { font-size: 64px; margin-bottom: 20px; animation: pulse 2s infinite; }
+    .waiting-screen h2 { font-size: 24px; margin-bottom: 10px; }
+    .waiting-screen p { color: #94a3b8; font-size: 14px; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    
+    /* Mobile responsive */
+    @media (max-width: 480px) {
+      .login-card { padding: 24px; }
+      .info-bar { padding: 8px 12px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Container -->
+  <div id="loginContainer" class="login-container">
+    <div class="login-card">
+      <h2>📚 Tham gia lớp học</h2>
+      <input type="text" id="inputCode" placeholder="Nhập mã bài học" maxlength="10" autofocus>
+      <input type="text" id="inputName" placeholder="Họ và tên">
+      <button onclick="doJoin()">Tham gia</button>
+      <div id="loginError" class="error"></div>
+    </div>
+  </div>
+  
+  <!-- Main App -->
+  <div id="mainApp" class="app-container hidden">
+    <!-- Info bar -->
+    <div class="info-bar">
+      <span class="student-name" id="studentName">Học sinh</span>
+      <span class="lesson-code" id="displayCode">------</span>
+      <div class="status">
+        <div class="dot" id="statusDot"></div>
+        <span id="statusText">Đang kết nối...</span>
+      </div>
+    </div>
+    
+    <!-- Slide viewport -->
+    <div class="slide-viewport" id="slideViewport">
+      <!-- Waiting screen -->
+      <div class="waiting-screen" id="waitingScreen">
+        <div class="icon">⏳</div>
+        <h2>Chờ giáo viên bắt đầu</h2>
+        <p>Bạn đã tham gia thành công. Giáo viên sẽ bắt đầu bài học ngay.</p>
+      </div>
+      
+      <!-- Slide frame - ẨN KHI CHƯA CÓ SLIDE -->
+      <div class="slide-frame hidden" id="slideFrame">
+        <iframe id="slideIframe" src="modules/slide-frame/slide-frame.html"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== CONFIG ==========
+    let socket = null;
+    let roomCode = '';
+    let studentName = '';
+    let studentId = '';
+    let currentSlide = null;
+    let connected = false;
+    
+    // ========== SOCKET ==========
+    function initSocket() {
+      socket = io(window.location.origin, { transports: ['websocket', 'polling'] });
+      
+      socket.on('connect', () => {
+        console.log('[Socket] Connected:', socket.id);
+        studentId = socket.id;
+        connected = true;
+        updateStatus(true);
+        
+        // Join room
+        socket.emit('studentJoin', { room: roomCode, name: studentName, id: studentId });
+      });
+      
+      socket.on('disconnect', () => {
+        console.log('[Socket] Disconnected');
+        connected = false;
+        updateStatus(false);
+      });
+      
+      socket.on('slideChange', (data) => {
+        console.log('[Socket] Slide change:', data);
+        showSlide(data.slide);
+      });
+      
+      socket.on('showAnswer', (data) => {
+        console.log('[Socket] Show answer:', data);
+        // Gửi lệnh hiện đáp án đến iframe
+        const iframe = document.getElementById('slideIframe');
+        if (iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: 'show-answer', data: data.slide }, '*');
+        }
+      });
+      
+      socket.on('kicked', () => {
+        alert('Bạn đã bị kick khỏi phòng');
+        location.reload();
+      });
+    }
+    
+    function updateStatus(isConnected) {
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      if (isConnected) {
+        dot.classList.remove('offline');
+        text.textContent = 'Đã kết nối';
+      } else {
+        dot.classList.add('offline');
+        text.textContent = 'Mất kết nối';
+      }
+    }
+    
+    // ========== JOIN ==========
+    function doJoin() {
+      const code = document.getElementById('inputCode').value.trim().toUpperCase();
+      const name = document.getElementById('inputName').value.trim();
+      
+      if (!code) {
+        document.getElementById('loginError').textContent = 'Vui lòng nhập mã bài học';
+        return;
+      }
+      if (!name) {
+        document.getElementById('loginError').textContent = 'Vui lòng nhập họ tên';
+        return;
+      }
+      
+      roomCode = code;
+      studentName = name;
+      
+      // Lưu để tự động join lại
+      localStorage.setItem('studentRoom', code);
+      localStorage.setItem('studentName', name);
+      
+      // Hiện main app
+      document.getElementById('loginContainer').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('studentName').textContent = name;
+      document.getElementById('displayCode').textContent = code;
+      
+      // Kết nối socket
+      initSocket();
+    }
+    
+    // ========== SLIDE ==========
+    function showSlide(slideData) {
+      currentSlide = slideData;
+      
+      // Ẩn waiting, hiện slide
+      document.getElementById('waitingScreen').classList.add('hidden');
+      document.getElementById('slideFrame').classList.remove('hidden');
+      
+      // Gửi đến iframe
+      const iframe = document.getElementById('slideIframe');
+      if (iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: 'render-slide', data: slideData }, '*');
+      }
+    }
+    
+    // ========== SUBMIT ANSWER ==========
+    function submitAnswer(answer) {
+      if (!socket || !connected || !currentSlide) return;
+      
+      socket.emit('studentAnswer', {
+        room: roomCode,
+        studentId,
+        studentName,
+        slideId: currentSlide.id,
+        qtype: currentSlide.qtype,
+        answer
+      });
+    }
+    
+    // ========== MESSAGE FROM IFRAME ==========
+    window.addEventListener('message', (e) => {
+      const { type, data } = e.data || {};
+      
+      if (type === 'slide-frame-ready') {
+        console.log('[Student] Slide frame ready');
+        if (currentSlide) {
+          showSlide(currentSlide);
+        }
+      }
+      
+      if (type === 'student-answer') {
+        submitAnswer(data);
+      }
+    });
+    
+    // ========== KEYBOARD ==========
+    document.addEventListener('keydown', (e) => {
+      // Enter để submit nếu có
+      if (e.key === 'Enter') {
+        const iframe = document.getElementById('slideIframe');
+        if (iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: 'submit-answer' }, '*');
+        }
+      }
+    });
+    
+    // ========== INIT ==========
+    document.addEventListener('DOMContentLoaded', () => {
+      // Tự động điền nếu đã lưu
+      const savedCode = localStorage.getItem('studentRoom');
+      const savedName = localStorage.getItem('studentName');
+      if (savedCode) document.getElementById('inputCode').value = savedCode;
+      if (savedName) document.getElementById('inputName').value = savedName;
+      
+      // Focus vào input
+      document.getElementById('inputCode').focus();
+    });
+    
+    // Enter để join
+    document.getElementById('inputCode').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('inputName').focus();
+    });
+    document.getElementById('inputName').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doJoin();
+    });
+  </script>
+</body>
+</html>

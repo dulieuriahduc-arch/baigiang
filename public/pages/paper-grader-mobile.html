@@ -1,0 +1,481 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cham bai kiem tra</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e5e7eb; min-height: 100dvh; display: flex; flex-direction: column; }
+    .header { padding: 12px 16px; background: rgba(15,23,42,0.95); border-bottom: 1px solid rgba(148,163,184,0.2); display: flex; align-items: center; justify-content: space-between; }
+    .header h3 { font-size: 15px; font-weight: 900; }
+    .header .info { font-size: 11px; color: #94a3b8; }
+    .body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; overflow: auto; }
+    .footer { padding: 12px 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; flex-shrink: 0; }
+    .btn { border: 0; border-radius: 10px; padding: 12px 24px; font-weight: 800; font-size: 14px; cursor: pointer; transition: all 0.12s; }
+    .btn-primary { background: #3b82f6; color: #fff; }
+    .btn-success { background: #22c55e; color: #fff; }
+    .btn-secondary { background: rgba(148,163,184,0.15); color: #e5e7eb; }
+    .btn-warning { background: #f59e0b; color: #0f172a; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .card { background: rgba(30,41,59,0.95); border: 1px solid rgba(148,163,184,0.2); border-radius: 16px; padding: 24px; text-align: center; width: 100%; max-width: 400px; }
+    .score { font-size: 48px; font-weight: 900; margin: 12px 0; }
+    .score.pass { color: #22c55e; }
+    .score.fail { color: #ef4444; }
+    .detail { font-size: 14px; color: #94a3b8; margin: 4px 0; }
+    video { width: 100%; max-height: 60vh; border-radius: 12px; background: #000; }
+    input[type="text"], input[type="number"] { padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.3); background: rgba(255,255,255,0.95); color: #0f172a; font-size: 14px; width: 100%; }
+    .form-row { display: flex; gap: 8px; align-items: center; margin: 8px 0; text-align: left; }
+    .form-row label { font-size: 12px; font-weight: 700; color: #94a3b8; min-width: 70px; }
+    .result-list { width: 100%; max-width: 400px; margin-top: 12px; }
+    .result-item { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid rgba(148,163,184,0.1); font-size: 13px; }
+    .result-item .name { font-weight: 700; }
+    .mark { position: absolute; border: 2px solid; border-radius: 4px; pointer-events: none; }
+    .mark-ok { border-color: #22c55e; background: rgba(34,197,94,0.25); }
+    .mark-ng { border-color: #ef4444; background: rgba(239,68,68,0.25); }
+    .mark-idx { position: absolute; top: -2px; left: -2px; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; font-weight: 900; color: #fff; display: flex; align-items: center; justify-content: center; }
+    .compare-wrap { display: flex; gap: 8px; width: 100%; overflow: auto; }
+    .compare-img { position: relative; flex: 1; min-width: 140px; border-radius: 10px; overflow: hidden; background: #000; }
+    .compare-img img { width: 100%; display: block; }
+    .compare-label { position: absolute; top: 4px; left: 4px; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; z-index: 1; }
+    .loading { text-align: center; padding: 40px; color: #94a3b8; }
+    .canvas-wrap { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; }
+    .canvas-wrap canvas { max-width: 100%; max-height: 65vh; border-radius: 12px; cursor: crosshair; }
+    .mark-draw { position: absolute; border: 2px solid #22c55e; background: rgba(34,197,94,0.2); border-radius: 4px; pointer-events: none; }
+    .mark-draw .midx { position: absolute; top: -2px; left: -2px; background: #22c55e; color: #fff; font-size: 10px; font-weight: 900; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h3 id="pageTitle">📱 Chấm bài</h3>
+    <div class="info" id="pageInfo"></div>
+  </div>
+  <div class="body" id="mainBody"></div>
+  <div class="footer" id="mainFooter"></div>
+
+  <script>
+  (function() {
+    'use strict';
+    var params = new URLSearchParams(location.search);
+    var sessionId = params.get('s');
+    var scanToken = params.get('t');
+    if (!sessionId || !scanToken) {
+      document.getElementById('mainBody').innerHTML = '<div class="card"><h3>❌ Liên kết không hợp lệ</h3><p class="detail">Vui lòng quét lại QR từ máy tính</p></div>';
+      return;
+    }
+
+    var session = null, masterImg = null, step = 'loading', stream = null;
+    var studentResults = [], lastScore = 0, lastCorrect = 0, gradedList = [];
+    var studentImageFile = null, masterMarks = [], masterCaptured = null;
+
+    var bodyEl = document.getElementById('mainBody');
+    var footerEl = document.getElementById('mainFooter');
+
+    // ============ AUTO-CROP ============
+    function autoCropPaper(src) {
+      var w = src.width, h = src.height;
+      var ctx = src.getContext('2d');
+      var d = ctx.getImageData(0, 0, w, h).data;
+      var lum = new Uint8Array(w * h);
+      for (var i = 0; i < w * h; i++) lum[i] = Math.round(0.299 * d[i*4] + 0.587 * d[i*4+1] + 0.114 * d[i*4+2]);
+      var hist = new Int32Array(256);
+      for (var i = 0; i < lum.length; i++) hist[lum[i]]++;
+      var total = lum.length, sum = 0;
+      for (var i = 0; i < 256; i++) sum += i * hist[i];
+      var sumB = 0, wB = 0, maxVar = 0, thresh = 128;
+      for (var t = 0; t < 256; t++) {
+        wB += hist[t]; if (wB === 0) continue;
+        var wF = total - wB; if (wF === 0) break;
+        sumB += t * hist[t];
+        var mDiff = sumB / wB - (sum - sumB) / wF;
+        var v = wB * wF * mDiff * mDiff;
+        if (v > maxVar) { maxVar = v; thresh = t; }
+      }
+      var minPct = 0.25, top = 0, bottom = h - 1, left = 0, right = w - 1;
+      for (var y = 0; y < h; y++) { var c = 0; for (var x = 0; x < w; x++) if (lum[y*w+x] > thresh) c++; if (c > w * minPct) { top = y; break; } }
+      for (var y = h - 1; y >= top; y--) { var c = 0; for (var x = 0; x < w; x++) if (lum[y*w+x] > thresh) c++; if (c > w * minPct) { bottom = y; break; } }
+      for (var x = 0; x < w; x++) { var c = 0; for (var y = top; y <= bottom; y++) if (lum[y*w+x] > thresh) c++; if (c > (bottom-top)*minPct) { left = x; break; } }
+      for (var x = w - 1; x >= left; x--) { var c = 0; for (var y = top; y <= bottom; y++) if (lum[y*w+x] > thresh) c++; if (c > (bottom-top)*minPct) { right = x; break; } }
+      var cw = right - left + 1, ch = bottom - top + 1;
+      if (cw < w * 0.3 || ch < h * 0.3) return src.toDataURL('image/jpeg', 0.92);
+      var cr = document.createElement('canvas'); cr.width = cw; cr.height = ch;
+      cr.getContext('2d').drawImage(src, left, top, cw, ch, 0, 0, cw, ch);
+      return cr.toDataURL('image/jpeg', 0.92);
+    }
+    function captureAndCrop(v) {
+      var c = document.createElement('canvas'); c.width = v.videoWidth || 640; c.height = v.videoHeight || 480;
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      return autoCropPaper(c);
+    }
+    function cropFromFile(file, cb) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var img = new Image();
+        img.onload = function() {
+          var c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+          c.getContext('2d').drawImage(img, 0, 0);
+          cb(autoCropPaper(c));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ============ UPLOAD ============
+    function uploadStudentImage(dataUrl, cb) {
+      fetch(dataUrl).then(function(r) { return r.blob(); }).then(function(blob) {
+        var form = new FormData();
+        form.append('token', scanToken);
+        form.append('image', blob, 'student.jpg');
+        return fetch('/api/paper-grader/session/' + sessionId + '/upload-image', { method: 'POST', body: form });
+      }).then(function(r) { return r.json(); }).then(function(data) {
+        cb(data.success ? data.filename : null);
+      }).catch(function() { cb(null); });
+    }
+
+    // ============ INIT ============
+    function init() {
+      bodyEl.innerHTML = '<div class="loading">⏳ Đang tải bài kiểm tra...</div>';
+      fetch('/api/paper-grader/session/' + sessionId + '?token=' + encodeURIComponent(scanToken))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (!data.success) { bodyEl.innerHTML = '<div class="card"><h3>❌ ' + esc(data.message || 'Lỗi') + '</h3></div>'; return; }
+          session = data.session;
+          document.getElementById('pageTitle').textContent = '📱 ' + (session.testName || 'Chấm bài');
+          document.getElementById('pageInfo').textContent = session.className ? ('Lớp ' + session.className) : '';
+          if (!session.ready || !session.masterMarks || !session.masterMarks.length) {
+            step = 'waiting'; render(); return;
+          }
+          if (session.masterImageUrl) {
+            masterImg = new Image(); masterImg.crossOrigin = 'anonymous';
+            masterImg.onload = function() { step = 'ready'; render(); };
+            masterImg.onerror = function() { step = 'ready'; render(); };
+            masterImg.src = session.masterImageUrl;
+          } else { step = 'ready'; render(); }
+        })
+        .catch(function(e) { bodyEl.innerHTML = '<div class="card"><h3>❌ Lỗi kết nối</h3><p class="detail">' + esc(e.message) + '</p></div>'; });
+    }
+
+    function render() {
+      bodyEl.innerHTML = ''; footerEl.innerHTML = '';
+      switch (step) {
+        case 'waiting': renderWaiting(); break;
+        case 'master-capture': renderMasterCapture(); break;
+        case 'master-mark': renderMasterMark(); break;
+        case 'ready': renderReady(); break;
+        case 'capture': renderCapture(); break;
+        case 'result': renderResult(); break;
+        case 'history': renderHistory(); break;
+      }
+    }
+
+    // ============ WAITING ============
+    function renderWaiting() {
+      var card = mk('div', 'card');
+      card.innerHTML = '<div style="font-size:48px;margin-bottom:12px;">⏳</div><h3 style="margin-bottom:8px;">' + esc(session.testName) + '</h3><p class="detail">Đáp án chưa được thiết lập</p><p class="detail" style="margin-top:8px;font-size:12px;">Chờ giáo viên thiết lập, hoặc chụp đáp án trên điện thoại:</p>';
+      bodyEl.appendChild(card);
+      var markBtn = mk('button', 'btn btn-primary', '📸 Chụp đáp án trên điện thoại');
+      markBtn.onclick = function() { step = 'master-capture'; render(); };
+      footerEl.appendChild(markBtn);
+      setTimeout(function() {
+        if (step !== 'waiting') return;
+        fetch('/api/paper-grader/session/' + sessionId + '?token=' + encodeURIComponent(scanToken))
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (data.success && data.session.ready && data.session.masterMarks && data.session.masterMarks.length) {
+              session = data.session;
+              if (session.masterImageUrl) {
+                masterImg = new Image(); masterImg.crossOrigin = 'anonymous';
+                masterImg.onload = function() { step = 'ready'; render(); };
+                masterImg.onerror = function() { step = 'ready'; render(); };
+                masterImg.src = session.masterImageUrl;
+              } else { step = 'ready'; render(); }
+            } else { render(); }
+          }).catch(function() { render(); });
+      }, 5000);
+    }
+
+    // ============ MASTER CAPTURE ============
+    function renderMasterCapture() {
+      var video = document.createElement('video');
+      video.setAttribute('playsinline', ''); video.setAttribute('autoplay', ''); video.setAttribute('muted', ''); video.muted = true;
+      bodyEl.appendChild(video);
+      var info = mk('div', 'detail', '📷 Chụp bài mẫu (đáp án) - tự bo vùng giấy');
+      info.style.marginTop = '8px'; bodyEl.appendChild(info);
+
+      var captureBtn = mk('button', 'btn btn-success', '📸 Chụp');
+      captureBtn.onclick = function() { masterCaptured = captureAndCrop(video); stopCam(); masterMarks = []; step = 'master-mark'; render(); };
+      var fileBtn = mk('button', 'btn btn-secondary', '📁 Chọn ảnh');
+      var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.capture = 'environment'; fi.style.display = 'none';
+      fi.onchange = function(e) { var f = e.target.files[0]; if (!f) return; cropFromFile(f, function(cr) { masterCaptured = cr; stopCam(); masterMarks = []; step = 'master-mark'; render(); }); };
+      fileBtn.onclick = function() { fi.click(); };
+      var backBtn = mk('button', 'btn btn-secondary', '← Quay lại');
+      backBtn.onclick = function() { stopCam(); step = 'waiting'; render(); };
+      footerEl.append(captureBtn, fileBtn, fi, backBtn);
+      startCam(video);
+    }
+
+    // ============ MASTER MARK ============
+    function renderMasterMark() {
+      var wrap = mk('div', 'canvas-wrap');
+      var canvas = document.createElement('canvas');
+      wrap.appendChild(canvas); bodyEl.appendChild(wrap);
+      var mLayer = document.createElement('div');
+      mLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
+      wrap.appendChild(mLayer);
+      var info = mk('div', 'detail');
+      info.innerHTML = '🖱️ Kéo để khoanh đáp án. Đã đánh dấu: <strong id="mmc">' + masterMarks.length + '</strong>';
+      info.style.marginTop = '8px'; bodyEl.appendChild(info);
+      var sets = document.createElement('div');
+      sets.style.cssText = 'display:flex;gap:8px;align-items:center;margin:8px 0;';
+      sets.innerHTML = '<label style="font-size:12px;font-weight:700;color:#94a3b8;">Thang điểm:</label><input type="number" id="mtp" value="' + (session.totalPoints || 10) + '" min="1" max="100" style="width:60px;padding:4px 8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(255,255,255,0.9);color:#0f172a;font-size:13px;text-align:center;">';
+      bodyEl.appendChild(sets);
+
+      var img = new Image();
+      img.onload = function() {
+        var maxW = Math.min(window.innerWidth - 32, 600), maxH = window.innerHeight * 0.6;
+        var w = img.width, h = img.height, ratio = Math.min(maxW / w, maxH / h, 1);
+        w = Math.round(w * ratio); h = Math.round(h * ratio);
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        drawMks(mLayer, w, h);
+        var drawing = false, sx = 0, sy = 0;
+        var sel = document.createElement('div');
+        sel.style.cssText = 'position:absolute;border:2px dashed #3b82f6;background:rgba(59,130,246,0.15);display:none;pointer-events:none;';
+        wrap.appendChild(sel);
+        var gp = function(e) { var r = canvas.getBoundingClientRect(), tc = e.touches ? e.touches[0] : e; return { x: tc.clientX - r.left, y: tc.clientY - r.top }; };
+        var oS = function(e) { e.preventDefault(); var p = gp(e); sx = p.x; sy = p.y; drawing = true; sel.style.display = 'block'; sel.style.left = sx+'px'; sel.style.top = sy+'px'; sel.style.width = '0'; sel.style.height = '0'; };
+        var oM = function(e) { if (!drawing) return; e.preventDefault(); var p = gp(e); sel.style.left = Math.min(sx,p.x)+'px'; sel.style.top = Math.min(sy,p.y)+'px'; sel.style.width = Math.abs(p.x-sx)+'px'; sel.style.height = Math.abs(p.y-sy)+'px'; };
+        var oE = function(e) {
+          if (!drawing) return; drawing = false; sel.style.display = 'none';
+          var p = e.changedTouches ? { x: parseFloat(sel.style.left)+parseFloat(sel.style.width), y: parseFloat(sel.style.top)+parseFloat(sel.style.height) } : gp(e);
+          var x1 = Math.min(sx,p.x), y1 = Math.min(sy,p.y), bw = Math.abs(p.x-sx), bh = Math.abs(p.y-sy);
+          if (bw < 8 || bh < 8) return;
+          masterMarks.push({ x: x1/w, y: y1/h, w: bw/w, h: bh/h });
+          drawMks(mLayer, w, h);
+          var mc = document.getElementById('mmc'); if (mc) mc.textContent = masterMarks.length;
+        };
+        canvas.style.pointerEvents = 'auto';
+        canvas.addEventListener('mousedown', oS); canvas.addEventListener('mousemove', oM); canvas.addEventListener('mouseup', oE);
+        canvas.addEventListener('touchstart', oS, { passive: false }); canvas.addEventListener('touchmove', oM, { passive: false }); canvas.addEventListener('touchend', oE);
+      };
+      img.src = masterCaptured;
+
+      var undoBtn = mk('button', 'btn btn-warning', '↩️ Xóa dấu cuối');
+      undoBtn.onclick = function() { masterMarks.pop(); drawMks(mLayer, canvas.width, canvas.height); var mc = document.getElementById('mmc'); if (mc) mc.textContent = masterMarks.length; };
+      var doneBtn = mk('button', 'btn btn-success', '✅ Xong → Lưu đáp án');
+      doneBtn.onclick = function() {
+        if (!masterMarks.length) { alert('Cần đánh dấu ít nhất 1 vị trí đáp án!'); return; }
+        doneBtn.disabled = true; doneBtn.textContent = '⏳ Đang lưu...';
+        var tp = parseInt((document.getElementById('mtp') || {}).value) || 10;
+        fetch('/api/paper-grader/session/' + sessionId, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ masterMarks: masterMarks, masterImage: masterCaptured, totalPoints: tp, token: scanToken })
+        }).then(function(r) { return r.json(); }).then(function(data) {
+          if (data.success) {
+            session.masterMarks = masterMarks; session.totalPoints = tp; session.ready = true;
+            masterImg = new Image(); masterImg.crossOrigin = 'anonymous';
+            masterImg.onload = function() { step = 'ready'; render(); };
+            masterImg.onerror = function() { step = 'ready'; render(); };
+            masterImg.src = masterCaptured;
+          } else { alert('Lỗi: ' + (data.message || '')); doneBtn.disabled = false; doneBtn.textContent = '✅ Xong → Lưu đáp án'; }
+        }).catch(function(e) { alert('Lỗi: ' + e.message); doneBtn.disabled = false; doneBtn.textContent = '✅ Xong → Lưu đáp án'; });
+      };
+      var backBtn = mk('button', 'btn btn-secondary', '← Chụp lại');
+      backBtn.onclick = function() { step = 'master-capture'; render(); };
+      footerEl.append(undoBtn, doneBtn, backBtn);
+    }
+
+    function drawMks(layer, cw, ch) {
+      layer.innerHTML = '';
+      masterMarks.forEach(function(m, i) {
+        var box = mk('div', 'mark-draw');
+        box.style.cssText = 'left:'+(m.x*cw)+'px;top:'+(m.y*ch)+'px;width:'+(m.w*cw)+'px;height:'+(m.h*ch)+'px;';
+        box.innerHTML = '<span class="midx">'+(i+1)+'</span>';
+        layer.appendChild(box);
+      });
+    }
+
+    // ============ READY ============
+    function renderReady() {
+      var card = mk('div', 'card');
+      card.innerHTML = '<div style="font-size:48px;margin-bottom:12px;">📸</div><h3 style="margin-bottom:8px;">' + esc(session.testName) + '</h3>'
+        + '<p class="detail">' + (session.className ? 'Lớp ' + esc(session.className) : '') + '</p>'
+        + '<p class="detail">Thang điểm: <strong>' + session.totalPoints + '</strong> | Số câu: <strong>' + session.masterMarks.length + '</strong></p>'
+        + '<p class="detail" style="margin-top:8px;">Đã chấm: <strong>' + ((session.resultsCount || 0) + gradedList.length) + '</strong> bài</p>';
+      bodyEl.appendChild(card);
+      var btn = mk('button', 'btn btn-primary', '📸 Chụp bài học sinh');
+      btn.onclick = function() { step = 'capture'; render(); };
+      footerEl.appendChild(btn);
+      if (gradedList.length) {
+        var hBtn = mk('button', 'btn btn-secondary', '📋 Lịch sử (' + gradedList.length + ')');
+        hBtn.onclick = function() { step = 'history'; render(); };
+        footerEl.appendChild(hBtn);
+      }
+    }
+
+    // ============ CAPTURE ============
+    function renderCapture() {
+      var video = document.createElement('video');
+      video.setAttribute('playsinline', ''); video.setAttribute('autoplay', ''); video.setAttribute('muted', ''); video.muted = true;
+      bodyEl.appendChild(video);
+      var info = mk('div', 'detail', '📷 Chụp bài học sinh - tự bo vùng giấy');
+      info.style.marginTop = '8px'; bodyEl.appendChild(info);
+
+      var captureBtn = mk('button', 'btn btn-success', '📸 Chụp');
+      captureBtn.onclick = function() {
+        var imgData = captureAndCrop(video); stopCam();
+        captureBtn.disabled = true; captureBtn.textContent = '⏳ Đang xử lý...';
+        uploadStudentImage(imgData, function(fname) { studentImageFile = fname; gradeFromImage(imgData); });
+      };
+      var fileBtn = mk('button', 'btn btn-secondary', '📁 Chọn ảnh');
+      var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.capture = 'environment'; fi.style.display = 'none';
+      fi.onchange = function(e) {
+        var f = e.target.files[0]; if (!f) return;
+        cropFromFile(f, function(cr) { stopCam(); uploadStudentImage(cr, function(fname) { studentImageFile = fname; gradeFromImage(cr); }); });
+      };
+      fileBtn.onclick = function() { fi.click(); };
+      var backBtn = mk('button', 'btn btn-secondary', '← Quay lại');
+      backBtn.onclick = function() { stopCam(); step = 'ready'; render(); };
+      footerEl.append(captureBtn, fileBtn, fi, backBtn);
+      startCam(video);
+    }
+
+    // ============ GRADING ============
+    function gradeFromImage(studentImgSrc) {
+      step = 'grading'; bodyEl.innerHTML = '<div class="loading">⏳ Đang chấm điểm...</div>'; footerEl.innerHTML = '';
+      var marks = session.masterMarks || masterMarks;
+      if (!masterImg || !marks.length) { bodyEl.innerHTML = '<div class="card"><h3>❌ Không tải được ảnh đáp án</h3></div>'; step = 'ready'; return; }
+      var sImg = new Image();
+      sImg.onload = function() {
+        var w = 800, h = Math.round(800 * masterImg.naturalHeight / masterImg.naturalWidth);
+        var mc = document.createElement('canvas'); mc.width = w; mc.height = h;
+        var sc = document.createElement('canvas'); sc.width = w; sc.height = h;
+        mc.getContext('2d').drawImage(masterImg, 0, 0, w, h);
+        sc.getContext('2d').drawImage(sImg, 0, 0, w, h);
+        studentResults = []; var correct = 0;
+        marks.forEach(function(mark, i) {
+          var rx = Math.round(mark.x*w), ry = Math.round(mark.y*h);
+          var rw = Math.max(4, Math.round(mark.w*w)), rh = Math.max(4, Math.round(mark.h*h));
+          var mD = mc.getContext('2d').getImageData(rx, ry, rw, rh).data;
+          var sD = sc.getContext('2d').getImageData(rx, ry, rw, rh).data;
+          var mInk = cntInk(mD), sInk = cntInk(sD);
+          var mR = mInk / (rw*rh), sR = sInk / (rw*rh);
+          var ok = mR > 0.03 && sR >= mR * 0.35;
+          if (ok) correct++;
+          studentResults.push({ mark: mark, index: i, correct: ok });
+        });
+        lastScore = Math.round((correct / marks.length) * session.totalPoints * 10) / 10;
+        lastCorrect = correct;
+        window._pgStudentSrc = studentImgSrc;
+        step = 'result'; render();
+      };
+      sImg.src = studentImgSrc;
+    }
+
+    // ============ RESULT ============
+    function renderResult() {
+      var marks = session.masterMarks || masterMarks;
+      var cw = mk('div', 'compare-wrap');
+      if (masterImg) {
+        var mW = mk('div', 'compare-img');
+        var mL = mk('div', 'compare-label'); mL.style.cssText = 'background:#3b82f6;color:#fff;'; mL.textContent = 'Đáp án';
+        var mI = document.createElement('img'); mI.src = masterImg.src;
+        mW.append(mL, mI); cw.appendChild(mW);
+      }
+      if (window._pgStudentSrc) {
+        var sW = mk('div', 'compare-img');
+        var sL = mk('div', 'compare-label'); sL.style.cssText = 'background:#f59e0b;color:#0f172a;'; sL.textContent = 'Bài HS';
+        var sI = document.createElement('img'); sI.src = window._pgStudentSrc;
+        sW.append(sL, sI);
+        sI.onload = function() {
+          var iw = sI.clientWidth, ih = sI.clientHeight;
+          studentResults.forEach(function(r) {
+            var box = mk('div', 'mark ' + (r.correct ? 'mark-ok' : 'mark-ng'));
+            box.style.cssText = 'position:absolute;left:'+(r.mark.x*iw)+'px;top:'+(r.mark.y*ih)+'px;width:'+(r.mark.w*iw)+'px;height:'+(r.mark.h*ih)+'px;';
+            var idx = mk('span', 'mark-idx'); idx.style.background = r.correct ? '#22c55e' : '#ef4444'; idx.textContent = r.correct ? '✓' : '✗';
+            box.appendChild(idx); sW.appendChild(box);
+          });
+        };
+        cw.appendChild(sW);
+      }
+      bodyEl.appendChild(cw);
+
+      var card = mk('div', 'card'); card.style.marginTop = '12px';
+      var cls = lastScore >= session.totalPoints * 0.5 ? 'pass' : 'fail';
+      card.innerHTML = '<div class="score ' + cls + '">' + lastScore + ' / ' + session.totalPoints + '</div>'
+        + '<div class="detail">Đúng ' + lastCorrect + ' / ' + marks.length + ' câu (' + Math.round(lastCorrect/marks.length*100) + '%)</div>';
+      var fw = document.createElement('div'); fw.style.cssText = 'margin-top:12px;';
+      fw.innerHTML = '<div class="form-row"><label>Tên HS:</label><input type="text" id="pgMN" placeholder="Nhập tên học sinh"></div>';
+      card.appendChild(fw);
+      var saveBtn = mk('button', 'btn btn-success', '💾 Lưu điểm');
+      saveBtn.style.cssText = 'margin-top:10px;width:100%;';
+      saveBtn.onclick = function() {
+        var name = (document.getElementById('pgMN') || {}).value; name = name ? name.trim() : '';
+        if (!name) { alert('Nhập tên học sinh'); return; }
+        saveBtn.disabled = true; saveBtn.textContent = '⏳ Đang lưu...';
+        fetch('/api/paper-grader/session/' + sessionId + '/result', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: scanToken, studentName: name, score: lastScore, correctCount: lastCorrect, totalMarks: marks.length,
+            details: studentResults.map(function(r) { return { index: r.index, correct: r.correct }; }), imageFile: studentImageFile || null })
+        }).then(function(r) { return r.json(); }).then(function(data) {
+          if (data.success) { saveBtn.textContent = '✅ Đã lưu'; saveBtn.style.background = '#16a34a'; gradedList.push({ name: name, score: lastScore }); }
+          else { alert('Lỗi: ' + (data.message || '')); saveBtn.disabled = false; saveBtn.textContent = '💾 Lưu điểm'; }
+        }).catch(function(e) { alert('Lỗi: ' + e.message); saveBtn.disabled = false; saveBtn.textContent = '💾 Lưu điểm'; });
+      };
+      card.appendChild(saveBtn); bodyEl.appendChild(card);
+
+      var nextBtn = mk('button', 'btn btn-primary', '📸 Chấm bài tiếp');
+      nextBtn.onclick = function() { studentImageFile = null; step = 'capture'; render(); };
+      var readyBtn = mk('button', 'btn btn-secondary', '← Trang chính');
+      readyBtn.onclick = function() { step = 'ready'; render(); };
+      footerEl.append(nextBtn, readyBtn);
+    }
+
+    // ============ HISTORY ============
+    function renderHistory() {
+      var card = mk('div', 'card');
+      card.innerHTML = '<h3 style="margin-bottom:12px;">📋 Đã chấm trong phiên này</h3>';
+      if (!gradedList.length) { card.innerHTML += '<p class="detail">Chưa chấm bài nào</p>'; }
+      else {
+        var list = mk('div', 'result-list');
+        gradedList.forEach(function(g, i) {
+          var item = mk('div', 'result-item');
+          var color = g.score >= session.totalPoints * 0.5 ? '#22c55e' : '#ef4444';
+          item.innerHTML = '<span class="name">' + (i+1) + '. ' + esc(g.name) + '</span><span style="font-weight:900;color:' + color + ';">' + g.score + '/' + session.totalPoints + '</span>';
+          list.appendChild(item);
+        });
+        card.appendChild(list);
+      }
+      bodyEl.appendChild(card);
+      var backBtn = mk('button', 'btn btn-secondary', '← Quay lại');
+      backBtn.onclick = function() { step = 'ready'; render(); };
+      footerEl.appendChild(backBtn);
+    }
+
+    // ============ CAMERA ============
+    function startCam(v) {
+      stopCam();
+      v.muted = true;
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } } })
+        .then(function(s) { stream = s; v.srcObject = s; return v.play(); })
+        .catch(function() {
+          stopCam();
+          navigator.mediaDevices.getUserMedia({ video: true })
+            .then(function(s) { stream = s; v.srcObject = s; return v.play(); })
+            .catch(function() { alert('Không thể mở camera. Kiểm tra quyền camera hoặc dùng HTTPS.'); });
+        });
+    }
+    function stopCam() { if (stream) { stream.getTracks().forEach(function(t) { t.stop(); }); stream = null; } }
+
+    // ============ UTILS ============
+    function cntInk(d) { var c = 0; for (var i = 0; i < d.length; i += 4) { if (0.299*d[i]+0.587*d[i+1]+0.114*d[i+2] < 128) c++; } return c; }
+    function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    init();
+  })();
+  </script>
+</body>
+</html>

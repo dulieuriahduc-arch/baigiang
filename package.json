@@ -1,0 +1,46 @@
+{
+  "name": "quiz-presentation-server",
+  "version": "1.0.0",
+  "description": "Hệ thống trình chiếu tương tác với đồng bộ hóa real-time cho giáo viên và học sinh",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "quiz",
+    "presentation",
+    "interactive",
+    "socket.io",
+    "real-time"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
+    "axios": "^1.13.2",
+    "compression": "^1.8.1",
+    "docx": "^9.7.1",
+    "express": "^4.18.2",
+    "gif.js.optimized": "^1.0.1",
+    "html2canvas": "^1.4.1",
+    "katex": "^0.16.22",
+    "meyda": "^5.6.3",
+    "multer": "^1.4.5-lts.1",
+    "pdf-lib": "^1.17.1",
+    "pdf-parse": "^2.4.5",
+    "pptxgenjs": "^3.12.0",
+    "qrcode": "^1.5.4",
+    "selfsigned": "^5.5.0",
+    "socket.io": "^4.5.4",
+    "soundtouchjs": "^0.3.0",
+    "standardized-audio-context": "^25.3.77",
+    "tone": "^15.1.22",
+    "wavesurfer.js": "^7.12.7",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

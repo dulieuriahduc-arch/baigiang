@@ -1,0 +1,407 @@
+{
+  "sessionId": "session_2026-01-18T14-27-53-654Z",
+  "sessionName": "Tiết tối - 8/1 (18/1/2026)",
+  "lessonPath": "data/Khối 8/Tin học/Bài 11. Tạo bài trình chiếu.js",
+  "lessonTitle": "Bài 11. Tạo bài trình chiếu",
+  "teachMode": "no-device",
+  "className": "8/1",
+  "createdAt": "2026-01-18T14:27:53.654Z",
+  "endedAt": null,
+  "students": [
+    {
+      "rosterId": 0,
+      "name": "A Lăng Thị Nam Anh",
+      "groupName": "Nhóm 1",
+      "groupIndex": 0,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 1,
+      "name": "Pơ Loong Hoàng Anh",
+      "groupName": "Nhóm 2",
+      "groupIndex": 1,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 2,
+      "name": "Za Hát Thị Kim Anh",
+      "groupName": "Nhóm 3",
+      "groupIndex": 2,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 3,
+      "name": "Bhling Ngọc Ánh",
+      "groupName": "Nhóm 4",
+      "groupIndex": 3,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 4,
+      "name": "Coor Gia Bảo",
+      "groupName": "Nhóm 5",
+      "groupIndex": 4,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 5,
+      "name": "Pơ Loong Thị A Cay",
+      "groupName": "Nhóm 1",
+      "groupIndex": 0,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 6,
+      "name": "Coor Thị Mỹ Chi",
+      "groupName": "Nhóm 2",
+      "groupIndex": 1,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 7,
+      "name": "Coor A Dinh",
+      "groupName": "Nhóm 3",
+      "groupIndex": 2,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 8,
+      "name": "Blúp Thị Linh Đang",
+      "groupName": "Nhóm 4",
+      "groupIndex": 3,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 9,
+      "name": "A Lăng Thị Giúp",
+      "groupName": "Nhóm 5",
+      "groupIndex": 4,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 10,
+      "name": "A Rất Thị Huệ",
+      "groupName": "Nhóm 1",
+      "groupIndex": 0,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 11,
+      "name": "Blúp A Kỳ",
+      "groupName": "Nhóm 2",
+      "groupIndex": 1,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 12,
+      "name": "A Lăng Thị Mỹ Lệ",
+      "groupName": "Nhóm 3",
+      "groupIndex": 2,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 13,
+      "name": "Bh Nướch Duy Mông",
+      "groupName": "Nhóm 4",
+      "groupIndex": 3,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 14,
+      "name": "Hôih Nam",
+      "groupName": "Nhóm 5",
+      "groupIndex": 4,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 15,
+      "name": "A Lăng Thị Hà Nhi",
+      "groupName": "Nhóm 1",
+      "groupIndex": 0,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 16,
+      "name": "Ngô Thị Phương Nhi",
+      "groupName": "Nhóm 2",
+      "groupIndex": 1,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 17,
+      "name": "B Nướch Thị Phê",
+      "groupName": "Nhóm 3",
+      "groupIndex": 2,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 18,
+      "name": "Bhơ Nướch Lâm Phong",
+      "groupName": "Nhóm 4",
+      "groupIndex": 3,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 19,
+      "name": "Hôih Phước",
+      "groupName": "Nhóm 5",
+      "groupIndex": 4,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 20,
+      "name": "B Lúp Quang Sáng",
+      "groupName": "Nhóm 1",
+      "groupIndex": 0,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 21,
+      "name": "Hôih A Say",
+      "groupName": "Nhóm 2",
+      "groupIndex": 1,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 22,
+      "name": "A Lăng Thị Thanh Thủy",
+      "groupName": "Nhóm 3",
+      "groupIndex": 2,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 23,
+      "name": "A Lăng Diễm Thư",
+      "groupName": "Nhóm 4",
+      "groupIndex": 3,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 24,
+      "name": "Zơ Râm Toàn",
+      "groupName": "Nhóm 5",
+      "groupIndex": 4,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 25,
+      "name": "Nguyễn Thị Huyền Trang",
+      "groupName": "Nhóm 1",
+      "groupIndex": 0,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 26,
+      "name": "A Lăng Thị Bảo Trâm",
+      "groupName": "Nhóm 2",
+      "groupIndex": 1,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 27,
+      "name": "B Lúp Anh Trí",
+      "groupName": "Nhóm 3",
+      "groupIndex": 2,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 28,
+      "name": "Griêng Minh Trí",
+      "groupName": "Nhóm 4",
+      "groupIndex": 3,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 29,
+      "name": "A Lăng Triệu",
+      "groupName": "Nhóm 5",
+      "groupIndex": 4,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 30,
+      "name": "Bh Nướch Tuấn",
+      "groupName": "Nhóm 1",
+      "groupIndex": 0,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 31,
+      "name": "A Lăng Chí Vĩ",
+      "groupName": "Nhóm 2",
+      "groupIndex": 1,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 32,
+      "name": "Nguyễn Xuân Trường Sơn",
+      "groupName": "Nhóm 3",
+      "groupIndex": 2,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    }
+  ],
+  "groups": [
+    {
+      "name": "Nhóm 1",
+      "members": [
+        "A Lăng Thị Nam Anh",
+        "Pơ Loong Thị A Cay",
+        "A Rất Thị Huệ",
+        "A Lăng Thị Hà Nhi",
+        "B Lúp Quang Sáng",
+        "Nguyễn Thị Huyền Trang",
+        "Bh Nướch Tuấn"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 2",
+      "members": [
+        "Pơ Loong Hoàng Anh",
+        "Coor Thị Mỹ Chi",
+        "Blúp A Kỳ",
+        "Ngô Thị Phương Nhi",
+        "Hôih A Say",
+        "A Lăng Thị Bảo Trâm",
+        "A Lăng Chí Vĩ"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 3",
+      "members": [
+        "Za Hát Thị Kim Anh",
+        "Coor A Dinh",
+        "A Lăng Thị Mỹ Lệ",
+        "B Nướch Thị Phê",
+        "A Lăng Thị Thanh Thủy",
+        "B Lúp Anh Trí",
+        "Nguyễn Xuân Trường Sơn"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 4",
+      "members": [
+        "Bhling Ngọc Ánh",
+        "Blúp Thị Linh Đang",
+        "Bh Nướch Duy Mông",
+        "Bhơ Nướch Lâm Phong",
+        "A Lăng Diễm Thư",
+        "Griêng Minh Trí"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 5",
+      "members": [
+        "Coor Gia Bảo",
+        "A Lăng Thị Giúp",
+        "Hôih Nam",
+        "Hôih Phước",
+        "Zơ Râm Toàn",
+        "A Lăng Triệu"
+      ],
+      "score": 0
+    }
+  ]
+}

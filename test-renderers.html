@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Slide Renderers</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    h1 { text-align: center; margin-bottom: 20px; color: #60a5fa; }
+    
+    .controls {
+      text-align: center;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .controls button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: #3b82f6; color: white; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-success { background: #10b981; color: white; }
+    .btn-success:hover { background: #059669; }
+    .btn-secondary { background: #475569; color: white; }
+    .btn-secondary:hover { background: #64748b; }
+    
+    .mode-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .mode-btn {
+      padding: 8px 16px;
+      border: 2px solid #475569;
+      background: transparent;
+      color: #94a3b8;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-btn.active {
+      border-color: #3b82f6;
+      background: #3b82f6;
+      color: white;
+    }
+    
+    .status-bar {
+      text-align: center;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .module-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      margin: 3px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .module-badge.ok { background: #166534; color: #bbf7d0; }
+    .module-badge.fail { background: #7f1d1d; color: #fecaca; }
+    
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 16px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    
+    .test-card {
+      background: #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    .test-card.success { border-color: #10b981; }
+    .test-card.failed { border-color: #ef4444; }
+    
+    .test-header {
+      padding: 10px 14px;
+      background: #334155;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .test-type { color: #60a5fa; text-transform: uppercase; }
+    .test-badge {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .test-badge.ok { background: #166534; color: #bbf7d0; }
+    .test-badge.fail { background: #7f1d1d; color: #fecaca; }
+    
+    .test-host {
+      min-height: 280px;
+      max-height: 400px;
+      overflow: auto;
+      position: relative;
+      background: #0b1220;
+      padding: 12px;
+    }
+    
+    /* Basic slide styles for testing */
+    .slide-content { color: #e2e8f0; }
+    .question-text { font-size: 18px; font-weight: 600; margin-bottom: 16px; line-height: 1.5; }
+    .question-hint { color: #94a3b8; margin-bottom: 12px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 8px; }
+    
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.05);
+      border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .option-item:hover { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.3); }
+    .option-item.selected { background: rgba(59,130,246,0.2); border-color: #3b82f6; }
+    .option-letter {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #3b82f6;
+      color: white;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .option-text { flex: 1; font-size: 15px; }
+    
+    .boolean-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .bool-btn {
+      padding: 16px 40px;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .true-btn { background: #10b981; color: white; }
+    .true-btn:hover { background: #059669; }
+    .false-btn { background: #ef4444; color: white; }
+    .false-btn:hover { background: #dc2626; }
+    
+    .fill-text { font-size: 18px; line-height: 2.5; }
+    .fill-input {
+      padding: 8px 14px;
+      margin: 0 6px;
+      border: 2px solid #3b82f6;
+      border-radius: 6px;
+      width: 140px;
+      text-align: center;
+      font-size: 16px;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .fill-blank { 
+      display: inline-block;
+      padding: 4px 20px;
+      margin: 0 6px;
+      background: rgba(59,130,246,0.2);
+      border: 2px dashed #3b82f6;
+      border-radius: 6px;
+      color: #60a5fa;
+    }
+    
+    .fill-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .fill-option {
+      padding: 10px 18px;
+      background: #3b82f6;
+      color: white;
+      border-radius: 8px;
+      cursor: grab;
+      font-weight: 600;
+    }
+    .fill-slot {
+      display: inline-block;
+      min-width: 100px;
+      padding: 8px 16px;
+      margin: 0 6px;
+      background: rgba(255,255,255,0.05);
+      border: 2px dashed #64748b;
+      border-radius: 6px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    
+    .sort-list, .sentence-words {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sentence-words { flex-direction: row; flex-wrap: wrap; }
+    .sort-item, .sentence-word {
+      padding: 12px 18px;
+      background: rgba(139,92,246,0.2);
+      border: 2px solid #8b5cf6;
+      border-radius: 8px;
+      cursor: grab;
+      font-weight: 600;
+    }
+    .sort-item.dragging { opacity: 0.5; }
+    
+    .match-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .match-left-item, .match-right-item {
+      padding: 14px;
+      margin-bottom: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 2px solid #475569;
+      border-radius: 8px;
+    }
+    .match-right-item { cursor: grab; border-color: #10b981; }
+    
+    .puzzle-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .puzzle-piece {
+      padding: 30px;
+      background: rgba(236,72,153,0.2);
+      border: 2px solid #ec4899;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      cursor: grab;
+    }
+    
+    .essay-input, .quantam-input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #475569;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    .essay-input { min-height: 120px; resize: vertical; }
+    
+    .upload-zone {
+      border: 3px dashed #475569;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .upload-zone:hover { border-color: #3b82f6; background: rgba(59,130,246,0.05); }
+    .upload-label { display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; }
+    
+    .star-rating {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      font-size: 48px;
+      margin: 20px 0;
+    }
+    .star { cursor: pointer; color: #475569; transition: color 0.2s; }
+    .star:hover, .star.active { color: #fbbf24; }
+    
+    .submit-btn {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      margin: 16px auto;
+      padding: 14px;
+      background: #10b981;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit-btn:hover { background: #059669; }
+    
+    .feedback { margin-top: 12px; padding: 12px; border-radius: 8px; text-align: center; display: none; }
+    
+    .info-content, .content-body { font-size: 16px; line-height: 1.7; }
+    
+    /* SlideInfor styles */
+    .sli-stage { box-shadow: 0 4px 20px rgba(0,0,0,0.3); border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>🧪 Test Slide Renderers</h1>
+  
+  <div class="status-bar" id="moduleStatus">Loading modules...</div>
+  
+  <div class="mode-toggle">
+    <button class="mode-btn active" data-mode="student" onclick="setMode('student')">👨‍🎓 Student</button>
+    <button class="mode-btn" data-mode="teacher" onclick="setMode('teacher')">👨‍🏫 Teacher</button>
+  </div>
+  
+  <div class="controls">
+    <button class="btn-primary" onclick="runAllTests()">▶ Test All</button>
+    <button class="btn-success" onclick="runQuestionTests()">📝 Questions</button>
+    <button class="btn-success" onclick="runInfoTests()">📊 Info/HTML</button>
+    <button class="btn-secondary" onclick="clearTests()">🗑 Clear</button>
+    <button class="btn-secondary" onclick="location.reload()">🔄 Reload</button>
+  </div>
+  
+  <div class="test-grid" id="testGrid"></div>
+
+  <!-- Dependencies -->
+  <script src="/modules/shared-utils.js"></script>
+  <script src="/modules/slide-infor.js"></script>
+  <script src="/modules/slide-html-page.js?v=20260121_1"></script>
+  <script src="/modules/slide-infor-present.js"></script>
+  <script src="/modules/question-types/load-all.js"></script>
+  <script src="/modules/question-type-modules.js?v=20260120_3"></script>
+  <script src="/modules/slide-renderers.js?v=20260120_1"></script>
+  
+  <script>
+    let currentMode = 'student';
+    
+    // Test data
+    const QUESTION_SLIDES = {
+      choice: {
+        type: 'choice',
+        text: 'Thủ đô của Việt Nam là gì?',
+        options: ['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Huế'],
+        answer: 0
+      },
+      multiple: {
+        type: 'multiple',
+        text: 'Chọn các số nguyên tố:',
+        options: ['2', '3', '4', '5', '6', '7'],
+        answers: [0, 1, 3, 5]
+      },
+      boolean: {
+        type: 'boolean',
+        text: 'Trái đất quay quanh Mặt trời.',
+        answer: true
+      },
+      fill: {
+        type: 'fill',
+        text: 'Việt Nam nằm ở khu vực ___ của châu Á.',
+        answer: 'Đông Nam'
+      },
+      fillkeotha: {
+        type: 'fillkeotha',
+        text: 'Hà Nội là ___ của Việt Nam.',
+        options: ['thủ đô', 'thành phố', 'quốc gia']
+      },
+      sort: {
+        type: 'sort',
+        text: 'Sắp xếp các số theo thứ tự tăng dần:',
+        options: ['5', '2', '8', '1', '3']
+      },
+      sapxepcau: {
+        type: 'sapxepcau',
+        text: 'Sắp xếp thành câu hoàn chỉnh:',
+        options: ['I', 'am', 'a', 'student']
+      },
+      ghepnoi: {
+        type: 'ghepnoi',
+        text: 'Ghép nối các thủ đô với quốc gia:',
+        left: ['Hà Nội', 'Tokyo', 'Paris'],
+        right: ['Việt Nam', 'Nhật Bản', 'Pháp']
+      },
+      ghephinh: {
+        type: 'ghephinh',
+        text: 'Ghép hình đúng vị trí:',
+        options: ['A', 'B', 'C', 'D']
+      },
+      essay: {
+        type: 'essay',
+        text: 'Viết một đoạn văn ngắn về quê hương em.',
+        content: 'Tối thiểu 100 từ.'
+      },
+      upload: {
+        type: 'upload',
+        text: 'Nộp bài tập về nhà',
+        content: 'Chấp nhận file PDF, Word, hình ảnh.'
+      },
+      quantam: {
+        type: 'quantam',
+        text: 'Bạn quan tâm đến chủ đề nào nhất?'
+      },
+      binhchonsao: {
+        type: 'binhchonsao',
+        text: 'Đánh giá bài học hôm nay',
+        maxStars: 5
+      }
+    };
+
+    const INFO_SLIDES = {
+      info: {
+        type: 'info',
+        text: 'Slide Thông tin',
+        content: '<p>Đây là nội dung slide thông tin với HTML.</p>',
+        design: {
+          version: 1,
+          stage: { width: 1920, height: 1080 },
+          background: { color: '#1e3a5f' },
+          pages: [{
+            id: 'p1',
+            elements: [{
+              id: 'el1', type: 'text',
+              x: 100, y: 100, w: 1720, h: 150,
+              html: '<h1 style="color:#fff; font-size:56px; text-align:center;">Slide Info Test</h1>'
+            }, {
+              id: 'el2', type: 'text',
+              x: 200, y: 350, w: 1520, h: 400,
+              html: '<p style="color:#e2e8f0; font-size:32px; line-height:1.6;">Đây là nội dung được render bởi SlideInfor.</p>'
+            }]
+          }]
+        }
+      },
+      masterinfor: {
+        type: 'masterinfor',
+        text: 'Master Infor',
+        design: {
+          version: 1,
+          stage: { width: 1920, height: 1080 },
+          background: { color: '#0b1220' },
+          pages: [{
+            id: 'p1',
+            elements: [{
+              id: 'el1', type: 'text',
+              x: 100, y: 200, w: 1720, h: 200,
+              html: '<h1 style="color:#8b5cf6; font-size:64px; text-align:center;">Master Infor</h1>'
+            }]
+          }]
+        }
+      },
+      content: {
+        type: 'content',
+        text: 'Nội dung thuần',
+        content: 'Đây là slide nội dung không có câu hỏi, chỉ hiển thị thông tin.'
+      },
+      htmlpage: {
+        type: 'htmlpage',
+        text: 'HTML Page',
+        design: {
+          version: 1,
+          stage: { width: 1920, height: 1500 },
+          background: { color: '#ffffff' },
+          pages: [{
+            id: 'p1',
+            elements: [{
+              id: 'el1', type: 'text',
+              x: 60, y: 60, w: 1800, h: 150,
+              html: '<h1 style="color:#1e3a8a; font-size:48px;">Trang HTML Cuộn</h1>'
+            }, {
+              id: 'el2', type: 'text',
+              x: 60, y: 250, w: 1800, h: 1000,
+              html: '<div style="color:#334155; font-size:24px; line-height:1.8;"><p>Đây là nội dung trang HTML có thể cuộn dài.</p><p>Lorem ipsum dolor sit amet.</p></div>'
+            }]
+          }]
+        }
+      },
+      master: {
+        type: 'master',
+        text: 'Master câu hỏi (Trò chơi)'
+      },
+      mastermedia: {
+        type: 'mastermedia',
+        text: 'Video với điểm dừng câu hỏi',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        content: 'Xem video và trả lời câu hỏi.'
+      },
+      mindmap: {
+        type: 'mindmap',
+        text: 'Bản đồ tư duy'
+      },
+      peergrade: {
+        type: 'peergrade',
+        text: 'Chấm điểm bài làm'
+      },
+      rubric: {
+        type: 'rubric',
+        text: 'Phiếu chấm điểm'
+      }
+    };
+
+    // Check modules
+    function checkModules() {
+      const modules = {
+        'SlideRenderers': !!window.SlideRenderers,
+        'SlideInfor': !!window.SlideInfor,
+        'SlideHtmlPage': !!window.SlideHtmlPage,
+        'SlideInforPresent': !!window.SlideInforPresent,
+        'QuestionTypeModules': !!window.QuestionTypeModules
+      };
+      
+      const html = Object.entries(modules).map(([name, ok]) => 
+        `<span class="module-badge ${ok ? 'ok' : 'fail'}">${name}: ${ok ? '✓' : '✗'}</span>`
+      ).join('');
+      
+      document.getElementById('moduleStatus').innerHTML = html;
+      
+      if (window.SlideRenderers) {
+        const types = window.SlideRenderers.listTypes();
+        console.log('[Test] SlideRenderers types:', types);
+      }
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+    }
+
+    function createTestCard(type, slide) {
+      const card = document.createElement('div');
+      card.className = 'test-card';
+      card.id = `card-${type}`;
+      
+      card.innerHTML = `
+        <div class="test-header">
+          <span class="test-type">${type}</span>
+          <span class="test-badge" id="badge-${type}">pending</span>
+        </div>
+        <div class="test-host" id="host-${type}"></div>
+      `;
+      return card;
+    }
+
+    function runTest(type, slide, idx) {
+      const host = document.getElementById(`host-${type}`);
+      const badge = document.getElementById(`badge-${type}`);
+      const card = document.getElementById(`card-${type}`);
+      
+      if (!host || !window.SlideRenderers) {
+        if (badge) { badge.textContent = 'NO MODULE'; badge.className = 'test-badge fail'; }
+        return;
+      }
+
+      try {
+        const result = window.SlideRenderers.render(host, slide, { 
+          mode: currentMode, 
+          slideNumber: idx + 1 
+        });
+        
+        if (result) {
+          badge.textContent = '✓ OK';
+          badge.className = 'test-badge ok';
+          card.classList.add('success');
+        } else {
+          badge.textContent = '✗ FAIL';
+          badge.className = 'test-badge fail';
+          card.classList.add('failed');
+        }
+      } catch (e) {
+        console.error(`[Test] ${type} error:`, e);
+        badge.textContent = '✗ ERROR';
+        badge.className = 'test-badge fail';
+        card.classList.add('failed');
+        host.innerHTML = `<div style="color:#f87171; padding:10px;">Error: ${e.message}</div>`;
+      }
+    }
+
+    function runAllTests() {
+      const grid = document.getElementById('testGrid');
+      grid.innerHTML = '';
+      
+      const allSlides = { ...QUESTION_SLIDES, ...INFO_SLIDES };
+      let idx = 0;
+      
+      for (const [type, slide] of Object.entries(allSlides)) {
+        const card = createTestCard(type, slide);
+        grid.appendChild(card);
+        setTimeout(() => runTest(type, slide, idx), idx * 100);
+        idx++;
+      }
+    }
+
+    function runQuestionTests() {
+      const grid = document.getElementById('testGrid');
+      grid.innerHTML = '';
+      
+      let idx = 0;
+      for (const [type, slide] of Object.entries(QUESTION_SLIDES)) {
+        const card = createTestCard(type, slide);
+        grid.appendChild(card);
+        setTimeout(() => runTest(type, slide, idx), idx * 100);
+        idx++;
+      }
+    }
+
+    function runInfoTests() {
+      const grid = document.getElementById('testGrid');
+      grid.innerHTML = '';
+      
+      let idx = 0;
+      for (const [type, slide] of Object.entries(INFO_SLIDES)) {
+        const card = createTestCard(type, slide);
+        grid.appendChild(card);
+        setTimeout(() => runTest(type, slide, idx), idx * 100);
+        idx++;
+      }
+    }
+
+    function clearTests() {
+      document.getElementById('testGrid').innerHTML = '';
+    }
+
+    // Dummy handlers for testing
+    function selectChoice(el, sn, idx) { 
+      el.closest('.options-list').querySelectorAll('.option-item').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected'); 
+    }
+    function toggleMultiple(el) { el.classList.toggle('selected'); }
+    function submitBoolean() {}
+    function submitFill() {}
+    function submitMultiple() {}
+    function submitSort() {}
+    function submitSapXepCau() {}
+    function submitGhepNoi() {}
+    function submitGhepHinh() {}
+    function submitEssay() {}
+    function submitUpload() {}
+    function submitQuantam() {}
+    function submitStarVote() {}
+    function selectStar(sn, star) {
+      const rating = document.getElementById(`starRating${sn}`);
+      if (rating) {
+        rating.querySelectorAll('.star').forEach((s, i) => {
+          s.textContent = i < star ? '★' : '☆';
+          s.classList.toggle('active', i < star);
+        });
+      }
+    }
+    function dragFillOption() {}
+    function dropFill() {}
+    function handleUpload() {}
+    function teacherSelectOption() {}
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(checkModules, 300);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+window.questionsData = [
+  `Tạo thiệp chúc mừng năm mới 2026`,
+  //TiÃªu Ä‘á» bÃ i há»c
+  {
+    text: `Gửi thiệp chúc mừng năm mới 2026`,
+    type: "upload",
+    id: "s_1767843488615_74ad32121806e8",
+    content: `Hoàn thành mẫu thiệp chức mừng năm mới gửi dạng ảnh`,
+    url: "/data/Khối 5/Tin học/Nộp ảnh thiệp chúc mừng năm mới 2026/asset_1767843697984_67db861563fdd_image.png",
+  },
+  {
+    type: "peergrade",
+    id: "s_1767843544719_2b05015193f48",
+    peerTargetSlideNumber: 1,
+    maxScore: 10,
+    inputMode: "stars",
+  },
+  {
+    text: `Mô tả sơ đồ sau cho chính xác`,
+    type: "essay",
+    id: "s_1767845607219_f23c3f8a4064d8",
+    content: `Cho biết loại biểu đồ`,
+    placeholder: "Nhập câu trả lời...",
+    url: "/data/Khối 5/Tin học/Nộp ảnh thiệp chúc mừng năm mới 2026/asset_1767845625176_ba8bec72dcb94_doan.png",
+  }
+];

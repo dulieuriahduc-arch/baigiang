@@ -1,0 +1,427 @@
+window.questionsData = [
+  `test full`,
+  //Tiêu đề bài học
+  {
+    type: "choice",
+    id: "s_1770770784147_ef55095e7a8d8",
+    options: `Bài hát Thiên sử huy hoàng
+Công thức toán học x2x^2x2
+Biểu đồ đánh giá Excel
+Nội dung câu hỏi❤️`,
+    answer: 0,
+    questionDesign: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_4c708483aefbe8_19cb3e44442","name":"","elements":[{"id":"text_3860e65a4db0b8_19cb40cbfbc","type":"text","x":96,"y":54,"w":1728,"h":180,"rotate":0,"z":1,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":100,"color":"#0f172a","fontWeight":"bold","placeholder":true,"border":"1px dashed #c0c0c0","borderRadius":"4px","placeholderMode":true},"html":"Click to add title","animations":[]},{"id":"text_3d01d6fab4a01_19cb40cbfc7","type":"text","x":130.88316211373512,"y":173.5811314369035,"w":1728,"h":180,"rotate":0,"z":2,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":70,"color":"#0f172a","placeholder":true,"border":"1px dashed #c0c0c0","borderRadius":"4px","placeholderMode":true},"html":"• Click to add text","animations":[]},{"id":"shape_234a5ebed528e_19cb40cd0ac","type":"shape","x":177.6883559837866,"y":485.9494005429079,"w":420,"h":220,"rotate":0,"z":2,"locked":false,"style":{"stroke":"#334155","strokeWidth":2,"fontSize":30,"color":"#0f172a","fill":"#e2e8f0"},"shape":"rect","animations":[]},{"id":"image_7f93d32e97b298_19cb40cfb8c","type":"image","x":1094.1968692161465,"y":259.49799864983044,"w":420,"h":220,"rotate":0,"z":3,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#f1f5f9"},"url":"/data/Khối 1/Công nghệ/test/asset_1772547300812_4dd8397a2f4a7_crop_1772547300490.png","objectFit":"contain","animations":[]},{"id":"table_f04f40d81440e_19cb40d9bcc","type":"table","x":703.6217409180224,"y":649.1965437486093,"w":420,"h":220,"rotate":0,"z":4,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#ffffff"},"rows":3,"cols":3,"cells":[["","",""],["","",""],["","",""]],"colWidths":[0.33333333333333337,0.33333333333333337,0.33333333333333337],"rowHeightsPx":[44,44,44],"animations":[]},{"id":"branch_cc5112c9174588_19cb40dbbdb","type":"branch","x":742.0793632281134,"y":292.3675670944363,"w":546,"h":405.99999999999994,"rotate":0,"z":5,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":30,"color":"#0f172a"},"p0":{"x":765.0793632281134,"y":415.3675670944363,"attachElId":"","attachEnd":""},"p1":{"x":1265.0793632281134,"y":555.3675670944363,"attachElId":"","attachEnd":""},"c0":{"x":965.0793632281134,"y":315.3675670944363},"c1":{"x":1065.0793632281134,"y":675.3675670944363},"w0":26,"w1":10,"color":"#334155","text":"","textDx":0,"textDy":0,"animations":[]},{"id":"text_5bd03b019ef1d_19cb40e443b","type":"text","x":80,"y":80,"w":420,"h":180,"rotate":0,"z":6,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":30,"color":"#0f172a"},"html":"","animations":[]},{"id":"note_b4624cd9144a8_19cb40e6413","type":"note","x":80,"y":80,"w":200,"h":52,"rotate":0,"z":8,"locked":false,"style":{"stroke":"#334155","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#ffffff"},"label":"Chú thích","note":"","animations":[]},{"id":"qcanvas_prompt","type":"text","x":120,"y":80,"w":1680,"h":120,"rotate":0,"z":5,"locked":false,"style":{"fontSize":48,"color":"#1e293b","align":"left","bold":true},"html":"<span>Nội dung câu hỏi</span>","animations":[]},{"id":"qcanvas_opt_0","type":"text","x":143.90228635104688,"y":250,"w":1640,"h":60,"rotate":0,"z":20,"locked":false,"style":{"fontSize":38,"color":"#0f172a","align":"left","bold":false},"html":"<span class=\"qcanvas-opt-choice\" data-option-index=\"0\">Bài hát Thiên sử huy hoàng</span>","animations":[]},{"id":"qcanvas_opt_1","type":"text","x":140,"y":328,"w":1640,"h":60,"rotate":0,"z":21,"locked":false,"style":{"fontSize":38,"color":"#0f172a","align":"left","bold":false},"html":"<span class=\"qcanvas-opt-choice\" data-option-index=\"1\">Công thức toán học x2x^2x2</span>","animations":[]},{"id":"qcanvas_opt_2","type":"text","x":140,"y":406,"w":1640,"h":60,"rotate":0,"z":22,"locked":false,"style":{"fontSize":38,"color":"#0f172a","align":"left","bold":false},"html":"<span class=\"qcanvas-opt-choice\" data-option-index=\"2\">Biểu đồ đánh giá Excel</span>","animations":[]},{"id":"qcanvas_opt_3","type":"text","x":140,"y":484,"w":1640,"h":60,"rotate":0,"z":23,"locked":false,"style":{"fontSize":38,"color":"#0f172a","align":"left","bold":false},"html":"<span class=\"qcanvas-opt-choice\" data-option-index=\"3\">Nội dung câu hỏi❤️</span>","animations":[]},{"id":"qcanvas_answer_key","type":"text","x":140,"y":816.1460237085287,"w":1640,"h":58,"rotate":0,"z":60,"locked":false,"style":{"fontSize":30,"color":"#475569","align":"left","bold":false},"html":"<span>Đáp án đúng: A</span>","animations":[]}]}],"activePage":0,"elements":[{"id":"text_3860e65a4db0b8_19cb40cbfbc","type":"text","x":96,"y":54,"w":1728,"h":180,"rotate":0,"z":1,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":100,"color":"#0f172a","fontWeight":"bold","placeholder":true,"border":"1px dashed #c0c0c0","borderRadius":"4px","placeholderMode":true},"html":"Click to add title","animations":[]},{"id":"text_3d01d6fab4a01_19cb40cbfc7","type":"text","x":130.88316211373512,"y":173.5811314369035,"w":1728,"h":180,"rotate":0,"z":2,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":70,"color":"#0f172a","placeholder":true,"border":"1px dashed #c0c0c0","borderRadius":"4px","placeholderMode":true},"html":"• Click to add text","animations":[]},{"id":"shape_234a5ebed528e_19cb40cd0ac","type":"shape","x":177.6883559837866,"y":485.9494005429079,"w":420,"h":220,"rotate":0,"z":2,"locked":false,"style":{"stroke":"#334155","strokeWidth":2,"fontSize":30,"color":"#0f172a","fill":"#e2e8f0"},"shape":"rect","animations":[]},{"id":"image_7f93d32e97b298_19cb40cfb8c","type":"image","x":1094.1968692161465,"y":259.49799864983044,"w":420,"h":220,"rotate":0,"z":3,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#f1f5f9"},"url":"/data/Khối 1/Công nghệ/test/asset_1772547300812_4dd8397a2f4a7_crop_1772547300490.png","objectFit":"contain","animations":[]},{"id":"table_f04f40d81440e_19cb40d9bcc","type":"table","x":703.6217409180224,"y":649.1965437486093,"w":420,"h":220,"rotate":0,"z":4,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#ffffff"},"rows":3,"cols":3,"cells":[["","",""],["","",""],["","",""]],"colWidths":[0.33333333333333337,0.33333333333333337,0.33333333333333337],"rowHeightsPx":[44,44,44],"animations":[]},{"id":"branch_cc5112c9174588_19cb40dbbdb","type":"branch","x":742.0793632281134,"y":292.3675670944363,"w":546,"h":405.99999999999994,"rotate":0,"z":5,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":30,"color":"#0f172a"},"p0":{"x":765.0793632281134,"y":415.3675670944363,"attachElId":"","attachEnd":""},"p1":{"x":1265.0793632281134,"y":555.3675670944363,"attachElId":"","attachEnd":""},"c0":{"x":965.0793632281134,"y":315.3675670944363},"c1":{"x":1065.0793632281134,"y":675.3675670944363},"w0":26,"w1":10,"color":"#334155","text":"","textDx":0,"textDy":0,"animations":[]},{"id":"text_5bd03b019ef1d_19cb40e443b","type":"text","x":80,"y":80,"w":420,"h":180,"rotate":0,"z":6,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":30,"color":"#0f172a"},"html":"","animations":[]},{"id":"note_b4624cd9144a8_19cb40e6413","type":"note","x":80,"y":80,"w":200,"h":52,"rotate":0,"z":8,"locked":false,"style":{"stroke":"#334155","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#ffffff"},"label":"Chú thích","note":"","animations":[]},{"id":"qcanvas_prompt","type":"text","x":120,"y":80,"w":1680,"h":120,"rotate":0,"z":5,"locked":false,"style":{"fontSize":48,"color":"#1e293b","align":"left","bold":true},"html":"<span>Nội dung câu hỏi</span>","animations":[]},{"id":"qcanvas_opt_0","type":"text","x":143.90228635104688,"y":250,"w":1640,"h":60,"rotate":0,"z":20,"locked":false,"style":{"fontSize":38,"color":"#0f172a","align":"left","bold":false},"html":"<span class=\"qcanvas-opt-choice\" data-option-index=\"0\">Bài hát Thiên sử huy hoàng</span>","animations":[]},{"id":"qcanvas_opt_1","type":"text","x":140,"y":328,"w":1640,"h":60,"rotate":0,"z":21,"locked":false,"style":{"fontSize":38,"color":"#0f172a","align":"left","bold":false},"html":"<span class=\"qcanvas-opt-choice\" data-option-index=\"1\">Công thức toán học x2x^2x2</span>","animations":[]},{"id":"qcanvas_opt_2","type":"text","x":140,"y":406,"w":1640,"h":60,"rotate":0,"z":22,"locked":false,"style":{"fontSize":38,"color":"#0f172a","align":"left","bold":false},"html":"<span class=\"qcanvas-opt-choice\" data-option-index=\"2\">Biểu đồ đánh giá Excel</span>","animations":[]},{"id":"qcanvas_opt_3","type":"text","x":140,"y":484,"w":1640,"h":60,"rotate":0,"z":23,"locked":false,"style":{"fontSize":38,"color":"#0f172a","align":"left","bold":false},"html":"<span class=\"qcanvas-opt-choice\" data-option-index=\"3\">Nội dung câu hỏi❤️</span>","animations":[]},{"id":"qcanvas_answer_key","type":"text","x":140,"y":816.1460237085287,"w":1640,"h":58,"rotate":0,"z":60,"locked":false,"style":{"fontSize":30,"color":"#475569","align":"left","bold":false},"html":"<span>Đáp án đúng: A</span>","animations":[]}]},
+  },
+  {
+    type: "choice",
+    id: "s_1772589441578_0e14e74721b53",
+    answer: 0,
+    questionDesign: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":0,"bottom":0},"background":{"color":"#ffffff"},"pages":[{"id":"page_bc8e0e722cc3f8_19cb6906be1","name":"","elements":[{"id":"qcanvas_prompt","type":"text","x":275.47627654222003,"y":87.09530402821625,"w":1440,"h":120,"rotate":0,"z":5,"locked":false,"style":{"fontSize":48,"color":"#1e293b","align":"left","bold":true},"html":"<span>Nội dung câu hỏi</span>","animations":[]},{"id":"qcanvas_opt_0","type":"text","x":201.95092489303784,"y":594.1238287610854,"w":1360,"h":60,"rotate":0,"z":20,"locked":false,"style":{"fontSize":38,"color":"#0f172a","align":"left","bold":false},"html":"<span class=\"qcanvas-opt-choice\" data-option-index=\"0\">Đáp án A</span>","animations":[]},{"id":"qcanvas_opt_1","type":"text","x":201.95092489303784,"y":672.1238287610854,"w":1360,"h":60,"rotate":0,"z":21,"locked":false,"style":{"fontSize":38,"color":"#0f172a","align":"left","bold":false},"html":"<span class=\"qcanvas-opt-choice\" data-option-index=\"1\">Đáp án B</span>","animations":[]},{"id":"qcanvas_answer_key","type":"text","x":201.95092489303784,"y":770.1238287610854,"w":1360,"h":58,"rotate":0,"z":60,"locked":false,"style":{"fontSize":30,"color":"#475569","align":"left","bold":false},"html":"<span>Đáp án đúng: A</span>","animations":[]}]}],"activePage":0,"elements":[{"id":"qcanvas_prompt","type":"text","x":275.47627654222003,"y":87.09530402821625,"w":1440,"h":120,"rotate":0,"z":5,"locked":false,"style":{"fontSize":48,"color":"#1e293b","align":"left","bold":true},"html":"<span>Nội dung câu hỏi</span>","animations":[]},{"id":"qcanvas_opt_0","type":"text","x":201.95092489303784,"y":594.1238287610854,"w":1360,"h":60,"rotate":0,"z":20,"locked":false,"style":{"fontSize":38,"color":"#0f172a","align":"left","bold":false},"html":"<span class=\"qcanvas-opt-choice\" data-option-index=\"0\">Đáp án A</span>","animations":[]},{"id":"qcanvas_opt_1","type":"text","x":201.95092489303784,"y":672.1238287610854,"w":1360,"h":60,"rotate":0,"z":21,"locked":false,"style":{"fontSize":38,"color":"#0f172a","align":"left","bold":false},"html":"<span class=\"qcanvas-opt-choice\" data-option-index=\"1\">Đáp án B</span>","animations":[]},{"id":"qcanvas_answer_key","type":"text","x":201.95092489303784,"y":770.1238287610854,"w":1360,"h":58,"rotate":0,"z":60,"locked":false,"style":{"fontSize":30,"color":"#475569","align":"left","bold":false},"html":"<span>Đáp án đúng: A</span>","animations":[]}]},
+  },
+  {
+    type: "choice",
+    id: "s_1772543648043_20f872ddcc875",
+    questionDesign: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_3ecd1c2f88efe_19cb67025e5","name":"","elements":[{"id":"media_placeholder","type":"image","x":192,"y":10,"w":1536,"h":324,"rotate":0,"z":1,"locked":false,"style":{},"url":"","objectFit":"contain","animations":[]},{"id":"txt_main","type":"text","x":40,"y":351,"w":1840,"h":162,"rotate":0,"z":2,"locked":false,"style":{"fontSize":32,"color":"#1e293b","align":"center","fontWeight":"bold"},"html":"Nhập nội dung câu hỏi...","animations":[]}]}],"activePage":0,"elements":[{"id":"media_placeholder","type":"image","x":192,"y":10,"w":1536,"h":324,"rotate":0,"z":1,"locked":false,"style":{},"url":"","objectFit":"contain","animations":[]},{"id":"txt_main","type":"text","x":40,"y":351,"w":1840,"h":162,"rotate":0,"z":2,"locked":false,"style":{"fontSize":32,"color":"#1e293b","align":"center","fontWeight":"bold"},"html":"Nhập nội dung câu hỏi...","animations":[]}]},
+  },
+  {
+    type: "multiple",
+    id: "s_1768910064587_9415e41c39f4b",
+    options: `1
+2
+3
+4`,
+    answer: [1,3],
+    questionDesign: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_694c3fc90bf02_19cb6702bb3","name":"","elements":[{"id":"txt_main","type":"text","x":75.80377194223263,"y":118.4616020813377,"w":1056,"h":240,"rotate":0,"z":1,"locked":false,"style":{"fontSize":22,"color":"#1e293b","align":"left"},"html":"số chẵn","animations":[]}]}],"activePage":0,"elements":[{"id":"txt_main","type":"text","x":75.80377194223263,"y":118.4616020813377,"w":1056,"h":240,"rotate":0,"z":1,"locked":false,"style":{"fontSize":22,"color":"#1e293b","align":"left"},"html":"số chẵn","animations":[]}]},
+  },
+  {
+    type: "boolean",
+    id: "s_1768910187862_1e5b4ae1d4e3f",
+    answer: true,
+    questionDesign: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"transparent"},"pages":[{"id":"page_332736306fce18_19cb6704eb2","name":"","elements":[{"id":"txt_main","type":"text","x":40,"y":20,"w":1840,"h":80,"rotate":0,"z":1,"locked":false,"style":{"fontSize":24,"color":"#1e293b","align":"left"},"html":"1+1=2?","animations":[]},{"id":"img_legacy","type":"image","x":40,"y":120,"w":400,"h":140,"rotate":0,"z":2,"locked":false,"style":{},"url":"/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png","objectFit":"contain","animations":[]}]}],"activePage":0,"elements":[{"id":"txt_main","type":"text","x":40,"y":20,"w":1840,"h":80,"rotate":0,"z":1,"locked":false,"style":{"fontSize":24,"color":"#1e293b","align":"left"},"html":"1+1=2?","animations":[]},{"id":"img_legacy","type":"image","x":40,"y":120,"w":400,"h":140,"rotate":0,"z":2,"locked":false,"style":{},"url":"/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png","objectFit":"contain","animations":[]}]},
+  },
+  {
+    type: "fill",
+    id: "s_1768910218573_5544c281aca668",
+    answer: `trồng, xuân`,
+    questionDesign: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"transparent"},"pages":[{"id":"page_16266c572d6128_19cb670618c","name":"","elements":[{"id":"txt_main","type":"text","x":40,"y":20,"w":1840,"h":80,"rotate":0,"z":1,"locked":false,"style":{"fontSize":24,"color":"#1e293b","align":"left"},"html":"a _ c _","animations":[]}]}],"activePage":0,"elements":[{"id":"txt_main","type":"text","x":40,"y":20,"w":1840,"h":80,"rotate":0,"z":1,"locked":false,"style":{"fontSize":24,"color":"#1e293b","align":"left"},"html":"a _ c _","animations":[]}]},
+  },
+  {
+    type: "info",
+    id: "s_1772289364106_74479e14dae028",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_cf1cdcf1c2711_19ca4ad908a","name":"","elements":[{"id":"text_08cb63599c01e8_19cb2c9de2d","type":"text","x":197.37350442735038,"y":264.7950934311878,"w":1613,"h":180,"rotate":0,"z":1,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":126,"color":"#0f172a","fontWeight":"bold","align":"center","placeholder":true,"border":"1px dashed #c0c0c0","borderRadius":"4px","placeholderMode":true,"fontFamily":"Times New Roman"},"html":"Click to add title","animations":[{"type":"bounce-in","group":"enter","params":{"durationMs":450,"delayMs":0,"trigger":"auto"}}]},{"id":"text_86f9eb26e553a8_19cb2c9de37","type":"text","x":320.96388983787233,"y":499.54211391498603,"w":1344,"h":180,"rotate":0,"z":2,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":70,"color":"#64748b","align":"center","placeholder":true,"border":"1px dashed #c0c0c0","borderRadius":"4px","placeholderMode":true},"html":"Click to add subtitle","animations":[{"type":"fly-in-right","group":"enter","params":{"durationMs":450,"delayMs":0,"trigger":"click"}}]}]}],"activePage":0},
+  },
+  {
+    type: "fillkeotha",
+    id: "s_1768910270949_875e20df1b036",
+    options: `Chào
+năm
+adsad`,
+    answer: ["Chào","năm"],
+    questionDesign: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_881f5e8ec08c98_19cb670e4e2","name":"","elements":[{"id":"txt_main","type":"text","x":40,"y":20,"w":1840,"h":80,"rotate":0,"z":1,"locked":false,"style":{"fontSize":24,"color":"#1e293b","align":"left"},"html":"_ mừng  _ mới","animations":[]}]}],"activePage":0,"elements":[{"id":"txt_main","type":"text","x":40,"y":20,"w":1840,"h":80,"rotate":0,"z":1,"locked":false,"style":{"fontSize":24,"color":"#1e293b","align":"left"},"html":"_ mừng  _ mới","animations":[]}]},
+  },
+  {
+    type: "sort",
+    id: "s_1768910391796_6c748b92c9bbf",
+    answer: `a
+b
+c
+d
+e`,
+    questionDesign: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"transparent"},"pages":[{"id":"page_2bd2fc895f5938_19cb67129dd","name":"","elements":[{"id":"txt_legacy_1","type":"text","x":48,"y":20,"w":1824,"h":410,"rotate":0,"z":1,"locked":false,"style":{"fontSize":32,"color":"#1e293b","align":"left","bold":false},"html":"Sắp xếp thứ tự đúng chữ cái","animations":[]}]}],"activePage":0,"elements":[{"id":"txt_legacy_1","type":"text","x":48,"y":20,"w":1824,"h":410,"rotate":0,"z":1,"locked":false,"style":{"fontSize":32,"color":"#1e293b","align":"left","bold":false},"html":"Sắp xếp thứ tự đúng chữ cái","animations":[]}]},
+  },
+  {
+    text: `Sắp xếp đúng câu sau`,
+    type: "sapxepcau",
+    id: "s_1768910439859_add5b3221236",
+    answer: `Hello / I am / Mr Cao`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `Nối đúng`,
+    type: "ghepnoi",
+    id: "s_1768910496251_96a838d5683078",
+    answer: `Chẵn_2
+Lẻ_1
+Gà_gáy
+Vịt_bơi`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    type: "quantam",
+    id: "s_1768910661273_0acbde9035ea1",
+    placeholder: "Ví dụ: Em đang quan tâm đến...",
+    questionDesign: {"stage":{"width":960,"height":280},"background":{"color":"transparent"},"layout":"text-only","elements":[{"id":"txt_main","type":"text","x":20,"y":20,"w":920,"h":80,"z":1,"html":"Nhập nội dung câu hỏi...","style":{"fontSize":24,"color":"#1e293b","align":"left"}},{"id":"img_legacy","type":"image","x":20,"y":120,"w":200,"h":140,"z":2,"url":"/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png"}]},
+  },
+  {
+    type: "binhchonsao",
+    id: "s_1768910667209_de18ceee688078",
+    questionDesign: {"stage":{"width":960,"height":280},"background":{"color":"transparent"},"layout":"text-only","elements":[{"id":"txt_main","type":"text","x":20,"y":20,"w":920,"h":80,"z":1,"html":"Đánh giá biểu đồ được mấy sao?","style":{"fontSize":24,"color":"#1e293b","align":"left"}},{"id":"img_legacy","type":"image","x":20,"y":120,"w":200,"h":140,"z":2,"url":"/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png"}]},
+  },
+  {
+    type: "essay",
+    id: "s_1768910670152_98d5a5cd0a267",
+    content: `Hoàn thiện biểu đồ hình tròn như hình`,
+    placeholder: "Nhập câu trả lời...",
+    questionDesign: {"stage":{"width":960,"height":280},"background":{"color":"transparent"},"layout":"text-only","elements":[{"id":"txt_main","type":"text","x":20,"y":20,"w":920,"h":80,"z":1,"html":"Nhập nội dung nộp","style":{"fontSize":24,"color":"#1e293b","align":"left"}},{"id":"img_legacy","type":"image","x":20,"y":120,"w":200,"h":140,"z":2,"url":"/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png"}]},
+  },
+  {
+    text: `Nhập nội dung nộp`,
+    type: "essay",
+    id: "s_1768917638420_b0acb54671fab8",
+    parentMasterId: "s_1768911603224_e5f050656b8bf8",
+    content: `Hoàn thiện biểu đồ hình tròn như hình`,
+    placeholder: "Nhập câu trả lời...",
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    type: "upload",
+    id: "s_1768910673304_5766ef225495f",
+    content: `Nộp thử các file`,
+    questionDesign: {"stage":{"width":960,"height":280},"background":{"color":"transparent"},"layout":"text-only","elements":[{"id":"txt_main","type":"text","x":20,"y":20,"w":920,"h":80,"z":1,"html":"Nộp file","style":{"fontSize":24,"color":"#1e293b","align":"left"}},{"id":"img_legacy","type":"image","x":20,"y":120,"w":200,"h":140,"z":2,"url":"/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png"}]},
+  },
+  {
+    text: `Nộp file`,
+    type: "upload",
+    id: "s_1768917629717_b2b32cc5a5d64",
+    parentMasterId: "s_1768911603224_e5f050656b8bf8",
+    content: `Nộp thử các file`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    type: "masterinfor",
+    id: "s_1768911603224_e5f050656b8bf8",
+    gameType: "race",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_d95c03bc13a408_19bdbb3f055","name":"","elements":[{"id":"el_f3e088386ce108_19bdbb3f055","type":"shape","x":214.96788326005048,"y":214.0489397255917,"w":1474.6499860106592,"h":668.1806601266452,"rotate":0,"z":9999,"locked":false,"style":{"bg":"transparent","borderW":3,"borderColor":"rgba(37, 99, 235, 0.35)"},"shape":"rect","animations":[],"editorOnly":true,"sliMasterFrame":true},{"id":"text_7d95f72253c428_19bdde30fd4","type":"text","x":80,"y":80,"w":420,"h":180,"rotate":0,"z":1,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":30,"color":"#0f172a"},"html":"masterinfor","animations":[]}]}],"activePage":0,"sliMaster":{"version":1,"children":["s_1768917638420_b0acb54671fab8","s_1768917629717_b2b32cc5a5d64","s_1768911603224_7f7feb2d281ff8","s_1768911603224_0297132df1967","s_1768911603224_86c968097c0d7","s_1768911603224_cdad7f6cd6ab7","s_1768911603224_c08460d3c0ec28","s_1768911603224_2fc7b08220b2c8","s_1768911603224_22568f99e70e3","s_1768911603224_063e25a77af4","s_1768911603224_1e5a7f8524aaa8"],"activeChildId":"s_1768911603224_7f7feb2d281ff8","frameElId":"el_f3e088386ce108_19bdbb3f055","frame":{"x":214.96788326005048,"y":214.0489397255917,"w":1474.6499860106592,"h":668.1806601266452}}},
+  },
+  {
+    text: `Số lẻ`,
+    type: "choice",
+    id: "s_1768911603224_7f7feb2d281ff8",
+    parentMasterId: "s_1768911603224_e5f050656b8bf8",
+    options: `1
+2
+4
+6
+8`,
+    answer: 0,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `số chẵn`,
+    type: "multiple",
+    id: "s_1768911603224_0297132df1967",
+    parentMasterId: "s_1768911603224_e5f050656b8bf8",
+    options: `1
+2
+3
+4`,
+    answer: [1,3],
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `1+1=2?`,
+    type: "boolean",
+    id: "s_1768911603224_86c968097c0d7",
+    parentMasterId: "s_1768911603224_e5f050656b8bf8",
+    answer: true,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `Lương thiện là _ tốt đẹp`,
+    type: "fill",
+    id: "s_1768911603224_cdad7f6cd6ab7",
+    parentMasterId: "s_1768911603224_e5f050656b8bf8",
+    answer: `đạo đức`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    type: "fillkeotha",
+    id: "s_1768911603224_c08460d3c0ec28",
+    parentMasterId: "s_1768911603224_e5f050656b8bf8",
+    answer: [],
+  },
+  {
+    text: `Sắp xếp thứ tự đúng chữ cái`,
+    type: "sort",
+    id: "s_1768911603224_2fc7b08220b2c8",
+    parentMasterId: "s_1768911603224_e5f050656b8bf8",
+    answer: `a
+b
+c
+d
+e`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `Sắp xếp đúng câu sau`,
+    type: "sapxepcau",
+    id: "s_1768911603224_22568f99e70e3",
+    parentMasterId: "s_1768911603224_e5f050656b8bf8",
+    answer: `Hello / I am / Mr Cao`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `Nối đúng`,
+    type: "ghepnoi",
+    id: "s_1768911603224_063e25a77af4",
+    parentMasterId: "s_1768911603224_e5f050656b8bf8",
+    answer: `Chẵn_2
+Lẻ_1
+Gà_gáy
+Vịt_bơi`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `Ghép nối hình và chữ`,
+    type: "ghephinh",
+    id: "s_1768911603224_1e5a7f8524aaa8",
+    parentMasterId: "s_1768911603224_e5f050656b8bf8",
+    answer: `Biểu đồ cột_/data/Khối 1/Công nghệ/test/asset_1768910593443_75c5d274e4495_asset_1768540424645_521e5db32bd72_text3d_1768540424637.gif
+Biểu đồ tròn_/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png
+Chỉ dẫn_/data/Khối 1/Công nghệ/test/asset_1768910637375_c816a3c1df2d2_asset_1768910336474_8ce1e42374228_text3d_1768910336425.png`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    type: "master",
+    id: "s_1768917545554_5a0403bef1ebf",
+    gameType: "race",
+  },
+  {
+    text: `Số lẻ`,
+    type: "choice",
+    id: "s_1768917545554_76e0dc32295f38",
+    parentMasterId: "s_1768917545554_5a0403bef1ebf",
+    options: `1
+2
+4
+6
+8`,
+    answer: 0,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `số chẵn`,
+    type: "multiple",
+    id: "s_1768917545554_f0561d9d94c71",
+    parentMasterId: "s_1768917545554_5a0403bef1ebf",
+    options: `1
+2
+3
+4`,
+    answer: [1,3],
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `1+1=2?`,
+    type: "boolean",
+    id: "s_1768917545554_e16256afdcd4d",
+    parentMasterId: "s_1768917545554_5a0403bef1ebf",
+    answer: true,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `Lương thiện là _ tốt đẹp`,
+    type: "fill",
+    id: "s_1768917545554_c9cc79497f8fa8",
+    parentMasterId: "s_1768917545554_5a0403bef1ebf",
+    answer: `đạo đức`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    type: "fillkeotha",
+    id: "s_1768917545554_0a0bb9bd3af0d",
+    parentMasterId: "s_1768917545554_5a0403bef1ebf",
+    answer: [],
+  },
+  {
+    text: `Sắp xếp thứ tự đúng chữ cái`,
+    type: "sort",
+    id: "s_1768917545554_6b286fd1eb2328",
+    parentMasterId: "s_1768917545554_5a0403bef1ebf",
+    answer: `a
+b
+c
+d
+e`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `Sắp xếp đúng câu sau`,
+    type: "sapxepcau",
+    id: "s_1768917545554_3d4ff9ba75d9d",
+    parentMasterId: "s_1768917545554_5a0403bef1ebf",
+    answer: `Hello / I am / Mr Cao`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `Nối đúng`,
+    type: "ghepnoi",
+    id: "s_1768917545554_8e56fd876134a8",
+    parentMasterId: "s_1768917545554_5a0403bef1ebf",
+    answer: `Chẵn_2
+Lẻ_1
+Gà_gáy
+Vịt_bơi`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `Ghép nối hình và chữ`,
+    type: "ghephinh",
+    id: "s_1768917545554_c9acc2d03c2ec8",
+    parentMasterId: "s_1768917545554_5a0403bef1ebf",
+    answer: `Biểu đồ cột_/data/Khối 1/Công nghệ/test/asset_1768910593443_75c5d274e4495_asset_1768540424645_521e5db32bd72_text3d_1768540424637.gif
+Biểu đồ tròn_/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png
+Chỉ dẫn_/data/Khối 1/Công nghệ/test/asset_1768910637375_c816a3c1df2d2_asset_1768910336474_8ce1e42374228_text3d_1768910336425.png`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    type: "master",
+    id: "s_1768917040874_63fa9350b38468",
+    gameType: "web:maze-quest",
+  },
+  {
+    text: `Số lẻ`,
+    type: "choice",
+    id: "s_1768917040874_f4f49bac6f1d8",
+    parentMasterId: "s_1768917040874_63fa9350b38468",
+    options: `1
+2
+4
+6
+8`,
+    answer: 0,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `số chẵn`,
+    type: "multiple",
+    id: "s_1768917040874_cb02bd7431565",
+    parentMasterId: "s_1768917040874_63fa9350b38468",
+    options: `1
+2
+3
+4`,
+    answer: [1,3],
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `1+1=2?`,
+    type: "boolean",
+    id: "s_1768917040874_94b0697eb5b59",
+    parentMasterId: "s_1768917040874_63fa9350b38468",
+    answer: true,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `Lương thiện là _ tốt đẹp`,
+    type: "fill",
+    id: "s_1768917040874_c92ad3feca09b8",
+    parentMasterId: "s_1768917040874_63fa9350b38468",
+    answer: `đạo đức`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    type: "fillkeotha",
+    id: "s_1768917040874_890a886adf67e8",
+    parentMasterId: "s_1768917040874_63fa9350b38468",
+    answer: [],
+  },
+  {
+    text: `Sắp xếp thứ tự đúng chữ cái`,
+    type: "sort",
+    id: "s_1768917040874_9edcda3dfa6bb",
+    parentMasterId: "s_1768917040874_63fa9350b38468",
+    answer: `a
+b
+c
+d
+e`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `Sắp xếp đúng câu sau`,
+    type: "sapxepcau",
+    id: "s_1768917040874_416c3125442108",
+    parentMasterId: "s_1768917040874_63fa9350b38468",
+    answer: `Hello / I am / Mr Cao`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `Nối đúng`,
+    type: "ghepnoi",
+    id: "s_1768917040874_1447f612d0dd4",
+    parentMasterId: "s_1768917040874_63fa9350b38468",
+    answer: `Chẵn_2
+Lẻ_1
+Gà_gáy
+Vịt_bơi`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    text: `Ghép nối hình và chữ`,
+    type: "ghephinh",
+    id: "s_1768917040874_ad10724a754e6",
+    parentMasterId: "s_1768917040874_63fa9350b38468",
+    answer: `Biểu đồ cột_/data/Khối 1/Công nghệ/test/asset_1768910593443_75c5d274e4495_asset_1768540424645_521e5db32bd72_text3d_1768540424637.gif
+Biểu đồ tròn_/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png
+Chỉ dẫn_/data/Khối 1/Công nghệ/test/asset_1768910637375_c816a3c1df2d2_asset_1768910336474_8ce1e42374228_text3d_1768910336425.png`,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+  },
+  {
+    type: "mastermedia",
+    id: "s_1768910676480_eecf821f87cdf",
+    url: "/data/Khối 1/Công nghệ/test/asset_1768911206207_e18deae94fe18_video.mp4",
+  },
+  {
+    text: `Bài hát gì?`,
+    type: "choice",
+    id: "s_1768911244186_3ef19c9270da28",
+    parentMasterId: "s_1768910676480_eecf821f87cdf",
+    options: `Pháp Luân Đại Pháp Hảo
+Chân Thiện Nhẫn Hảo
+Cả hai`,
+    answer: 2,
+    url: "/data/Khối 1/Công nghệ/test/asset_1768910172198_c356350054ff2_asset_1768910137327_5e0d8efe7d616_71.png",
+    timeSec: 5,
+    points: 1,
+  }
+];

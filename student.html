@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Học sinh - Bài giảng điện tử</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+  
+  <!-- Preconnect -->
+  <link rel="preconnect" href="https://cdn.socket.io">
+  <link rel="preconnect" href="https://code.jquery.com">
+  <script>
+    if (new URLSearchParams(window.location.search).get('entry') === 'home') {
+      document.documentElement.classList.add('entry-home-student');
+    }
+  </script>
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="/modules/student/student.css?v=20260525_5">
+  <link rel="stylesheet" href="/modules/student/question-types.css">
+  <link rel="stylesheet" href="/node_modules/katex/dist/katex.min.css">
+  <style>
+    html.entry-home-student #login-container { 
+      display: none !important; 
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    html.entry-home-student #quiz-container { display: block !important; }
+  </style>
+  
+  <!-- Socket.IO -->
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  
+  <!-- QR Scanner -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  
+  <!-- KaTeX -->
+  <script defer src="/node_modules/katex/dist/katex.min.js"></script>
+  
+  <!-- jQuery (cho Sortable) -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  
+  <!-- Sortable -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js" defer></script>
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- ===== LOGIN CONTAINER ===== -->
+    <div id="login-container" class="login-container">
+      
+      <!-- GIAO DIỆN 1: Form đăng nhập -->
+      <div id="login-step1" class="login-card">
+        <h2>📚 Đăng nhập</h2>
+        
+        <!-- Toggle Cá nhân / Nhóm -->
+        <div class="join-type-toggle">
+          <label id="individualLabel" class="active">
+            <input type="radio" name="joinType" value="individual" checked>
+            <span>👤</span> Cá nhân
+          </label>
+          <label id="groupLabel">
+            <input type="radio" name="joinType" value="group">
+            <span>👥</span> Nhóm
+          </label>
+        </div>
+        
+        <!-- Phần đăng nhập cá nhân -->
+        <div id="individualSection" class="individual-form-row">
+          <label for="lop" class="sr-only">Chọn lớp</label>
+          <select id="lop" title="Chọn lớp">
+            <option value="">Lớp</option>
+          </select>
+          <label for="nameSelect" class="sr-only">Chọn học sinh</label>
+          <select id="nameSelect" title="Chọn học sinh">
+            <option>Họ tên</option>
+          </select>
+          <label for="passwordInput" class="sr-only">Mật khẩu</label>
+          <input type="password" id="passwordInput" placeholder="🔑 MK" title="Mật khẩu">
+        </div>
+        
+        <!-- Phần đăng nhập nhóm -->
+        <div id="groupSection">
+          <div class="form-group">
+            <label>Chọn nhóm</label>
+            <select id="groupNameSelect2" class="group-select" title="Chọn nhóm">
+              <option value="">-- Chọn tên nhóm --</option>
+            </select>
+          </div>
+          
+          <div class="group-add-member">
+            <label for="groupLopSelect" class="sr-only">Chọn lớp</label>
+            <select id="groupLopSelect" title="Chọn lớp">
+              <option value="">Lớp</option>
+            </select>
+            <label for="groupNameSelect" class="sr-only">Chọn học sinh</label>
+            <select id="groupNameSelect" title="Chọn học sinh">
+              <option>Học sinh</option>
+            </select>
+            <label for="groupPasswordInput" class="sr-only">Mật khẩu</label>
+            <input type="password" id="groupPasswordInput" placeholder="🔑 Mật khẩu" title="Mật khẩu">
+            <button type="button" id="addMemberBtn" class="btn-add-member">➕ Thêm</button>
+          </div>
+          
+          <div class="group-members-box">
+            <div class="group-members-header">
+              <span>👥 Danh sách thành viên</span>
+              <span class="member-count" id="memberCount">0</span>
+            </div>
+            <div id="membersContainer" class="members-list">
+              <div class="empty-members">Chưa có thành viên nào</div>
+            </div>
+          </div>
+        </div>
+        
+        <button type="button" id="startBtn" class="btn-primary">Bắt đầu</button>
+      </div>
+      
+    </div>
+    
+    <!-- ===== QUIZ CONTAINER ===== -->
+    <div id="quiz-container" class="hidden">
+      
+      <!-- Info Bar -->
+      <header class="info-bar">
+        <!-- Phần trái: thông tin học sinh -->
+        <div class="info-bar-left">
+          <button data-action="toggle-sidebar" class="sidebar-toggle-btn">☰</button>
+          <span class="student-avatar-chip" id="infoAvatarBadge" aria-hidden="true">
+            <img id="info-avatar-img" class="student-avatar-image hidden" alt="">
+            <span id="info-avatar-fallback" class="student-avatar-fallback">HS</span>
+          </span>
+          <span class="student-name" id="info-name">Học sinh</span>
+          <span class="divider">|</span>
+          <span class="student-class" id="info-class">1/1</span>
+          <span class="divider">|</span>
+          <span class="score-badge">🏆 Điểm: <span id="info-score">0</span></span>
+          <span class="divider">|</span>
+          <span class="time-display" id="info-time">00:00:00</span>
+        </div>
+        
+        <!-- Phần phải: nhập mã bài giảng -->
+        <div class="info-bar-right">
+          <!-- Chế độ chưa tham gia -->
+          <div id="joinModeNotJoined" class="join-mode">
+            <input type="text" id="lessonCodeInput" placeholder="Mã số..." class="lesson-code-input" maxlength="10">
+            <button id="scanQrIconBtn" class="icon-btn" title="Quét mã QR">📷</button>
+            <button id="joinLessonBtn" class="join-btn">Tham Gia</button>
+          </div>
+          <!-- Chế độ đã tham gia -->
+          <div id="joinModeJoined" class="join-mode hidden">
+            <span class="joined-badge">✅ Đã vào lớp</span>
+            <button id="switchLessonBtn" class="switch-lesson-btn" title="Thoát bài giảng hiện tại để vào bài khác">Đổi bài</button>
+          </div>
+          
+        </div>
+      </header>
+
+      <section id="studentProfilePanel" class="student-profile-panel hidden">
+        <div class="student-profile-card">
+
+          <!-- Header: thông tin học sinh + avatar hiện tại -->
+          <div class="student-profile-main">
+            <div class="profile-avatar-chip" aria-hidden="true">
+              <img id="profile-avatar-img" class="profile-avatar-image hidden" alt="">
+              <span id="profile-avatar-fallback" class="profile-avatar-fallback">HS</span>
+            </div>
+            <div class="student-profile-copy">
+              <div class="student-profile-eyebrow">Nhân vật đại diện</div>
+              <div id="profileStudentLabel" class="student-profile-name">Học sinh</div>
+              <div id="profileStudentSubLabel" class="student-profile-sub">Chạm vào ảnh khác để đổi ngay</div>
+            </div>
+            <button type="button" id="randomAvatarBtn" class="profile-random-btn">🎲 Ngẫu nhiên</button>
+          </div>
+
+          <!-- Join row: nhập mã bài giảng (ở giữa, trên 2 cột) -->
+          <div class="spp-join-row">
+            <div id="sppJoinInner" class="spp-join-inner">
+              <span class="spp-join-label">📚 Mã bài giảng</span>
+              <input type="text" id="sppCodeInput" class="spp-code-input" placeholder="Nhập mã..." maxlength="10" autocomplete="off" spellcheck="false">
+              <button id="sppScanQrBtn" class="spp-icon-btn" title="Quét mã QR">📷</button>
+              <button id="sppJoinBtn" class="spp-join-btn">Tham Gia</button>
+            </div>
+            <div id="sppJoinedRow" class="spp-joined-row hidden">
+              <span class="spp-joined-badge">✅ Đã vào lớp</span>
+              <span id="sppJoinedCode" class="spp-joined-code"></span>
+              <button id="sppSwitchBtn" class="spp-switch-btn">Đổi bài</button>
+            </div>
+          </div>
+
+          <!-- Hai cột: trái = chọn avatar, phải = thông tin bài giảng/nhóm -->
+          <div class="spp-two-col">
+            <div class="spp-col-avatar">
+              <div id="avatarPickerStatus" class="avatar-picker-status">Đang tải bộ ảnh đại diện...</div>
+              <div id="avatarPickerGrid" class="avatar-picker-grid"></div>
+            </div>
+            <div class="spp-col-info">
+              <div id="sppInfoPanel" class="spp-info-panel">
+                <div class="spp-info-empty">Chưa tham gia bài giảng nào.<br>Nhập mã bài giảng bên trên để bắt đầu.</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+      
+      <!-- Main Content -->
+      <main class="main-content">
+        <div id="slides-container" class="slides-container">
+          <!-- Slides sẽ được render bởi JavaScript -->
+        </div>
+      </main>
+      
+    </div>
+    
+    <!-- ===== SIDEBAR ===== -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <h3>📚 Menu</h3>
+      </div>
+      <ul class="sidebar-menu">
+        <li><a href="#" data-action="toggle-sidebar">🏠 Trang chủ</a></li>
+        <li><a href="#" data-action="show-history">📊 Lịch sử</a></li>
+        <li><a href="#" data-action="show-leaderboard">🏆 Bảng xếp hạng</a></li>
+        <li><button data-action="logout">🚪 Đăng xuất</button></li>
+      </ul>
+    </aside>
+    
+  </div>
+  
+  <!-- ===== MODULES ===== -->
+  <!-- Core Utils -->
+  <script src="/modules/shared-utils.js"></script>
+  <script src="/modules/media-utils.js"></script>
+  <script src="/modules/math-formula.js"></script>
+  <script src="/modules/text-format.js"></script>
+  
+  <!-- Slide Modules -->
+  <script src="/modules/slide-layout.js"></script>
+  <script src="/modules/auto-slide-layout.js"></script>
+  <script src="/modules/slide-transition.js"></script>
+  <script src="/modules/slide-text-style.js"></script>
+  <script src="/modules/slide-infor.js?v=20260511_2"></script>
+    <script src="/modules/slide-infor-present.js?v=20260525_4"></script>
+  <!-- [REMOVED] Collapsible sections - feature disabled -->
+  <!-- <script src="/modules/slide-layout-sections.js"></script> -->
+  <!-- Content Moderation -->
+  <script src="/modules/content-moderation.js"></script>
+  <script src="/modules/slide-renderers/styles.js?v=20260511_1"></script>
+  <!-- Slide Renderers Bundle (22 modules → 1 file) -->
+  <script src="/modules/question-canvas.js?v=20260303_2"></script>
+  <script src="/modules/slide-renderers/slide-renderers.bundle.js?v=20260325_1"></script>
+  <!-- Slide Render Simple - Full width, layout rõ ràng -->
+  <script src="/modules/slide-render-simple.js?v=20260511_1"></script>
+  <!-- Simple Slide Render - module render đơn giản với tương tác -->
+  <script src="/modules/simple-slide-render.js?v=20260129_3"></script>
+  <!-- Unified render orchestrator (tinh gọn) -->
+  <script src="/modules/slide-render-unified.js?v=20260210_1"></script>
+  
+  <!-- Question Type Modules -->
+  <script src="/modules/question-types/load-all.js"></script>
+  <script src="/modules/question-type-modules.js"></script>
+  
+  <!-- Student Modules -->
+  <script src="/modules/student/student-lesson-cache.js"></script>
+  <script src="/modules/student/student-state.js"></script>
+  <script src="/modules/student/student-socket.js"></script>
+  <script src="/modules/student/student-ui.js?v=20260511_4"></script>
+  <script src="/modules/student/student-navigation.js?v=20260311"></script>
+  <script src="/modules/student/student-login.js"></script>
+  <script src="/modules/student/student-login-form.js"></script>
+  <script src="/modules/student/student-answer-checker.js"></script>
+  <script src="/modules/student/student-submission.js"></script>
+  <script src="/modules/student/student-app.js?v=20260525_5"></script>
+  
+  <!-- Lazy Load Modules -->
+  <script>
+    // Lazy loaders cho các module nặng
+    window.loadLeaderboard = async function() {
+      if (window.LeaderboardModal) return;
+      await SharedUtils.loadScript('/modules/leaderboard-modal.js');
+      await SharedUtils.loadScript('/modules/results-summary.js');
+    };
+    
+    window.loadCelebration = async function() {
+      if (window.CelebrationFireworks) return;
+      await SharedUtils.loadScript('/modules/celebration-fireworks.js');
+    };
+    
+    window.loadPeergrade = async function() {
+      if (window.PeerGrade) return;
+      await SharedUtils.loadScript('/modules/peergrade.js');
+    };
+    
+    window.loadMindmap = async function() {
+      if (window.MindmapInteractiveModule) return;
+      await SharedUtils.loadScript('/modules/mindmap-interactive.js');
+    };
+    
+    window.loadPaintTool = async function() {
+      if (document.getElementById('paintToolStyles')) return; // Paint đã được mount
+      await SharedUtils.loadScript('/modules/submit-artwork.js');
+      await SharedUtils.loadScript('/modules/paint-tool.js?v=20260422_6');
+    };
+    
+    window.loadChat = async function() {
+      if (window.ChatModule) return;
+      await SharedUtils.loadScript('/modules/chat.js');
+    };
+    
+    window.loadScreenShare = async function() {
+      if (window.ScreenShareStudent) return;
+      await SharedUtils.loadScript('/modules/screen-share/signaling.js');
+      await SharedUtils.loadScript('/modules/screen-share/student.js');
+    };
+    
+    window.loadScreenCapture = async function() {
+      if (window.ScreenCapture) return;
+      await SharedUtils.loadScript('/modules/screen-capture.js');
+    };
+    
+    window.loadClassroomControl = async function() {
+      if (window.ClassroomControlStudent) return;
+      await SharedUtils.loadScript('/modules/classroom-control/classroom-control-student.js');
+    };
+  </script>
+  
+  <!-- Service Worker -->
+  <script>
+    (function() {
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        const isFromHome = params.get('entry') === 'home' || sessionStorage.getItem('studentEntryFromHome') === '1';
+        if (!isFromHome) return;
+
+        sessionStorage.setItem('studentEntryFromHome', '1');
+        document.documentElement.classList.add('entry-home-student');
+        const hasSession = !!(sessionStorage.getItem('studentLoginSession') || localStorage.getItem('studentLoginSessionBackup'));
+        if (!hasSession) {
+          window.location.replace('/');
+          return;
+        }
+
+        const applyDirectView = () => {
+          const loginCtr = document.getElementById('login-container');
+          const quizCtr = document.getElementById('quiz-container');
+          if (loginCtr) {
+            loginCtr.classList.add('hidden');
+            loginCtr.style.display = 'none !important';
+            loginCtr.style.visibility = 'hidden';
+            loginCtr.style.pointerEvents = 'none';
+          }
+          if (quizCtr) {
+            quizCtr.classList.remove('hidden');
+            quizCtr.style.display = 'block';
+          }
+          // Clear input
+          const codeInput = document.getElementById('lessonCodeInput');
+          if (codeInput) codeInput.value = '';
+        };
+        
+        // Apply immediately
+        applyDirectView();
+        
+        // Force hide with observer (prevent modules from unhiding it)
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => {
+            applyDirectView();
+            // Continuous monitor
+            const monitor = setInterval(() => {
+              const login = document.getElementById('login-container');
+              if (login && (login.style.display !== 'none' || !login.classList.contains('hidden'))) {
+                applyDirectView();
+              }
+            }, 100);
+            // Stop monitoring after 10 seconds (modules should be loaded)
+            setTimeout(() => clearInterval(monitor), 10000);
+          });
+        } else {
+          applyDirectView();
+          // Continuous monitor (for already-loaded pages)
+          const monitor = setInterval(() => {
+            const login = document.getElementById('login-container');
+            if (login && (login.style.display !== 'none' || !login.classList.contains('hidden'))) {
+              applyDirectView();
+            }
+          }, 100);
+          setTimeout(() => clearInterval(monitor), 10000);
+        }
+      } catch (_) {}
+    })();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('✅ SW registered'))
+          .catch(err => console.warn('SW failed:', err));
+      });
+    }
+  </script>
+  
+  <!-- UI Event Bindings -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // StudentLoginForm tự init - không cần gọi render
+      
+      // Sidebar toggle
+      document.getElementById('sidebar-overlay')?.addEventListener('click', () => {
+        document.getElementById('sidebar')?.classList.remove('open');
+        document.getElementById('sidebar-overlay')?.classList.remove('show');
+      });
+      
+      // Session restored - hiện quiz container
+      document.addEventListener('student:session:restored', (e) => {
+        const state = window.StudentState;
+        
+        // Ẩn login, hiện quiz
+        document.getElementById('login-container')?.classList.add('hidden');
+        document.getElementById('quiz-container')?.classList.remove('hidden');
+        
+        // Cập nhật info bar
+        if (window.StudentUI?.updateInfoBar) {
+          window.StudentUI.updateInfoBar();
+        }
+        
+        // Hiển thị danh sách bài giảng nếu chưa có bài giảng
+        if (state?.studentName && !state?.hasJoinedLesson) {
+          if (window.StudentApp?._showWaitingScreenIfNeeded) {
+            window.StudentApp._showWaitingScreenIfNeeded();
+          }
+        }
+        
+        // Trigger resize để slides re-scale
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 100);
+      });
+      
+      // Login success - hiển thị quiz container
+      document.addEventListener('student:login:success', (e) => {
+        const loginContainer = document.getElementById('login-container');
+        const quizContainer = document.getElementById('quiz-container');
+        
+        if (loginContainer) loginContainer.classList.add('hidden');
+        if (quizContainer) quizContainer.classList.remove('hidden');
+        
+        // Cập nhật info bar
+        if (window.StudentUI?.updateInfoBar) {
+          window.StudentUI.updateInfoBar();
+        }
+      });
+      
+      // Room error
+      document.addEventListener('student:room:error', (e) => {
+        if (window.StudentUI) {
+          StudentUI.toast(e.detail.error, 'error');
+        }
+      });
+      
+      // Slide changed - update UI
+      document.addEventListener('student:slide:changed', (e) => {
+        const { to, total } = e.detail;
+        
+        // Counter
+        const counter = document.getElementById('slideCounter');
+        if (counter) counter.textContent = `${to} / ${total}`;
+        
+        // Progress
+        const progress = document.getElementById('slideProgress');
+        if (progress) progress.style.width = `${(to / total) * 100}%`;
+        
+        // Info bar
+        if (window.StudentUI && window.StudentState) {
+          StudentUI.updateInfoBar({
+            slide: to,
+            total: total,
+            score: StudentState.score
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>⚡ Quiz Sprint (Teacher Preview)</title>
+  <link rel="stylesheet" href="/games/quiz-sprint/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <div class="title">⚡ Quiz Sprint</div>
+        <div class="sub">Xem trước game (giáo viên). Khi chạy thật, học sinh sẽ nhận câu hỏi từ slide con của Master.</div>
+      </div>
+      <div class="badge" id="roleBadge">Teacher</div>
+    </div>
+
+    <div class="stage">
+      <div class="hud">
+        <div class="hud-item"><span class="k">Tên</span><span class="v" id="hudName">Teacher</span></div>
+        <div class="hud-item"><span class="k">Điểm</span><span class="v" id="hudScore">0</span></div>
+        <div class="hud-item"><span class="k">Câu</span><span class="v" id="hudProg">0/0</span></div>
+        <div class="hud-item"><span class="k">Thời gian</span><span class="v" id="hudTime">60s</span></div>
+      </div>
+
+      <div class="card" id="card">
+        <div class="qtitle" id="qtitle">Câu hỏi</div>
+        <div class="qbody" id="qbody">Chế độ xem trước (không có question pack từ master thật)</div>
+        <div class="opts" id="opts"></div>
+        <div class="row" style="margin-top:12px; justify-content:space-between;">
+          <button class="btn btn-secondary" id="btnSkip" type="button">Bỏ qua</button>
+          <div class="note" id="note"></div>
+        </div>
+      </div>
+
+      <div class="overlay" id="overlay">
+        <div class="panel">
+          <h3>Xem trước</h3>
+          <p>Trang này chỉ để preview. Nút <strong>▶</strong> trong giao diện giáo viên (bên ngoài) mới là nút bắt đầu thật cho học sinh.</p>
+          <div class="row">
+            <button class="btn btn-primary" id="btnStart" type="button">▶ Chạy thử</button>
+            <button class="btn btn-secondary" id="btnReset" type="button">↺ Reset</button>
+          </div>
+          <div class="sub" style="margin-top:10px;" id="statusText">Sẵn sàng</div>
+          <div class="sub" style="margin-top:8px; color:#94a3b8;" id="packText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/games/quiz-sprint/src/main.js"></script>
+</body>
+</html>

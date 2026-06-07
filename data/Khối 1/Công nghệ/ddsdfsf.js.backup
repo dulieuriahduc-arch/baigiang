@@ -1,0 +1,9 @@
+window.questionsData = [
+  `minmap`,
+  //TiÃªu Ä‘á» bÃ i há»c
+  {
+    type: "info",
+    id: "s_1767288652651_97b2f96a00d0b8",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_c989d4922ed88_19b7a9cc36b","name":"","elements":[{"id":"mindmap_8ba149ab3496f8_19b7a9ccd84","type":"mindmap","x":71.2072090684012,"y":41.84903272273267,"w":1852.5089361281741,"h":1013.7910218146671,"rotate":0,"z":0,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#ffffff"},"mindmap":{"center":"Chủ đề","layout":"right","branches":[{"side":"right","text":"Chủ đề","children":[]},{"side":"left","text":"asdad","children":[{"text":"sdsad","children":[]},{"text":"sdfsf","children":[]}]},{"side":"right","text":"asdad","children":[]},{"side":"left","text":"sff","children":[{"text":"fsdfsfs","children":[{"text":"sdfs","children":[]},{"text":"sdff","children":[{"text":"fdsffsf","children":[{"text":"sdfs","children":[]}]}]}]}]}],"rawList":"Chủ đề\nChủ đề\nasdad\n\tsdsad\n\tsdfsf\nasdad\nsff\n\tfsdfsfs\n\t\tsdfs\n\t\tsdff\n\t\t\tfdsffsf\n\t\t\t\tsdfs"},"animations":[]}]}],"activePage":0},
+  }
+];

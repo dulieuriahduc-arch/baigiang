@@ -1,0 +1,33 @@
+window.questionsData = [
+  `BÀI 2 TEST`,
+  //Tiêu đề bài học
+  {
+    text: `Nộp file`,
+    type: "upload",
+    url: "/data/Khối 1/Công nghệ/Bai2test/1.png",
+  },
+  {
+    text: `Tự luận`,
+    type: "essay",
+    placeholder: "Nhập câu trả lời...",
+  },
+  {
+    text: `Câu hỏi mới`,
+    type: "choice",
+    options: `Đáp án A
+Đáp án B
+Đáp án C
+Đáp án D`,
+    answer: 1,
+    url: "/data/Khối 1/Công nghệ/Bai2test/Picture1.jpg",
+  },
+  {
+    text: `Hãy sắp xếp có thứ tự`,
+    type: "sort",
+    answer: `a
+b
+c
+`,
+    url: "https://news.vio.vn/wp-content/uploads/2021/09/phan-mem-trinh-chieu-la-gi-1.jpg",
+  }
+];

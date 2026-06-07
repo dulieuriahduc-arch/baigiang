@@ -1,0 +1,12 @@
+/* Mindmap reveal effects ("game library") */
+
+@keyframes mmRevealPop {
+  0%   { opacity: 0; transform: translateY(8px) scale(0.985); filter: blur(0.6px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+/* Apply to both SVG nodes (<g>) and edges (<path>) */
+.mm-anim-in {
+  opacity: 0;
+  animation: mmRevealPop 260ms ease-out forwards;
+}

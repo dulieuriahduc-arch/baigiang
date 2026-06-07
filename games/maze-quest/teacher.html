@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🌿 Mê Cung Nhặt Chìa (Teacher)</title>
+  <link rel="stylesheet" href="/games/maze-quest/style.css" />
+</head>
+<body>
+  <div class="mq-teacher" id="mqTeacherRoot">
+    <div class="mq-side" id="mqSide">
+      <div class="mq-side-block">
+        <div class="mq-block-title">🏆 Bảng xếp hạng</div>
+        <div class="mq-small">Số HS: <span id="hudPlayers">0</span></div>
+        <div id="mqLeaderboard" class="mq-board" aria-label="Bảng xếp hạng"></div>
+      </div>
+
+      <div class="mq-side-block mq-side-grow">
+        <div class="mq-block-title">👥 Danh sách (điểm realtime)</div>
+        <div class="mq-board" id="playersPanel" aria-label="Danh sách học sinh realtime"></div>
+      </div>
+
+      <div class="mq-side-bottom">
+        <div class="sub sub-status" id="statusText">Sẵn sàng</div>
+        <button class="btn btn-primary" id="btnStart" type="button">▶ Bắt đầu</button>
+      </div>
+    </div>
+
+    <div class="mq-maze" aria-label="Mê cung">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="mq-touchpad" id="mqTouchPad" aria-label="Nút điều khiển cảm ứng">
+        <button class="mq-touchbtn up" data-dir="up" type="button" aria-label="Lên">▲</button>
+        <button class="mq-touchbtn left" data-dir="left" type="button" aria-label="Trái">◀</button>
+        <button class="mq-touchbtn right" data-dir="right" type="button" aria-label="Phải">▶</button>
+        <button class="mq-touchbtn down" data-dir="down" type="button" aria-label="Xuống">▼</button>
+      </div>
+
+      <div class="overlay mq-overlay-hidden" id="overlay"></div>
+    </div>
+  </div>
+
+  <!-- Load question form modules BEFORE question-type-modules.js -->
+  <script src="/modules/question-types/choice-form.js"></script>
+  <script src="/modules/question-types/multiple-form.js"></script>
+  <script src="/modules/question-types/boolean-form.js"></script>
+  <script src="/modules/question-type-modules.js"></script>
+  <script type="module" src="/games/maze-quest/src/main.js"></script>
+  <script>
+    try {
+      const u = new URL(window.location.href);
+      if (!u.searchParams.get('role')) {
+        u.searchParams.set('role', 'teacher');
+        history.replaceState(null, '', u.toString());
+      }
+    } catch {}
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Peergrade Popup</title>
+  <script src="/modules/peergrade.js"></script>
+  <style>
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: transparent;
+    }
+    .wrap { height: 100%; padding: 12px; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="root"></div>
+  </div>
+
+  <script>
+    const qs = new URLSearchParams(location.search);
+    const mode = String(qs.get('mode') || '').trim();
+    const kind = String(qs.get('kind') || 'peergrade').trim();
+    const targetSlideNumber = Number(qs.get('targetSlideNumber'));
+    const peerSlideNumber = Number(qs.get('peerSlideNumber'));
+    const studentName = String(qs.get('studentName') || '').trim();
+
+    // Reuse the parent socket connection (same-origin) so PeerGrade can:
+    // - emit peergradeChanged after saving
+    // - auto-refresh teacher/student panels via socket events
+    try {
+      if (!window.socket && window.parent && window.parent !== window && window.parent.socket) {
+        window.socket = window.parent.socket;
+      }
+    } catch (_) {}
+
+    function render() {
+      const root = document.getElementById('root');
+      if (!root) return;
+      if (!Number.isFinite(targetSlideNumber) || !Number.isFinite(peerSlideNumber) || targetSlideNumber <= 0 || peerSlideNumber <= 0) {
+        root.textContent = 'Thiếu tham số.';
+        return;
+      }
+
+      const q = {
+        type: 'peergrade',
+        text: (kind === 'paint') ? 'Chấm điểm bài vẽ' : (kind === 'mindmap') ? 'Chấm điểm sơ đồ tư duy' : 'Chấm điểm bài làm',
+        maxScore: 10,
+        inputMode: 'stars',
+        peerTargetSlideNumber: targetSlideNumber
+      };
+
+      const containerId = `peergradePopup_${mode}_${peerSlideNumber}_${targetSlideNumber}`;
+
+      if (!window.PeerGrade) {
+        root.textContent = 'PeerGrade chưa sẵn sàng.';
+        return;
+      }
+
+      if (mode === 'teacher') {
+        const out = window.PeerGrade.renderTeacherHtml(containerId, peerSlideNumber, q);
+        root.innerHTML = `<div id="${containerId}">${out.html}</div>`;
+        window.PeerGrade.teacherMount(containerId, out.opts);
+        return;
+      }
+
+      // student
+      const ctx = { studentName };
+      const out = window.PeerGrade.renderStudentHtml(containerId, peerSlideNumber, q, ctx);
+      root.innerHTML = `<div id="${containerId}">${out.html}</div>`;
+      window.PeerGrade.studentMount(containerId, out.opts);
+    }
+
+    render();
+  </script>
+</body>
+</html>

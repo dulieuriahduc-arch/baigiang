@@ -1,0 +1,101 @@
+﻿
+  // Run after layout settles to avoid flashing scrollbars.
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      try {
+        const hasOverflow = (main.scrollHeight - main.clientHeight) > 2;
+        // If it doesn't overflow, kill scrolling entirely (no inner scrollbox behavior).
+        main.style.overflow = hasOverflow ? 'auto' : 'hidden';
+      } catch (_) {}
+
+      // Avoid overlap between the sticky TF row (top) and sticky submit bar (bottom)
+      // when the embedded question element is too short.
+      try {
+        if (content && bottomBar) {
+          const boxH = Math.round(wrapper.getBoundingClientRect().height || 0);
+          const tfH = Math.round(tfLayout.getBoundingClientRect().height || 0);
+          const barH = Math.round(bottomBar.getBoundingClientRect().height || 0);
+          const tooTight = (boxH > 0 && tfH > 0 && barH > 0 && boxH < (tfH + barH + 34));
+
+          if (tooTight) {
+            bottomBar.style.position = 'static';
+            bottomBar.style.marginTop = '12px';
+            content.style.paddingBottom = '10px';
+          } else {
+            bottomBar.style.position = 'sticky';
+            bottomBar.style.bottom = '0';
+            bottomBar.style.marginTop = '0';
+            // Reserve space so content never slides under the sticky bar.
+            content.style.paddingBottom = (barH > 0 ? String(barH + 14) : '84') + 'px';
+          }
+        }
+      } catch (_) {}
+
+      // If the question box is short, compact the TF controls so they fit without scrolling.
+      let h = 0;
+      try { h = Math.round(wrapper.getBoundingClientRect().height || 0); } catch (_) {}
+      const compact2 = h > 0 && h < 170;
+      const compact1 = !compact2 && h > 0 && h < 220;
+      if (!compact1 && !compact2) return;
+
+      try {
+        tfLayout.style.gap = compact2 ? '10px' : '12px';
+        tfLayout.style.padding = compact2 ? '8px 12px' : '10px 16px';
+        tfLayout.style.marginTop = compact2 ? '6px' : '8px';
+        tfLayout.style.marginBottom = compact2 ? '8px' : '10px';
+      } catch (_) {}
+
+      tfOpts.forEach((node) => {
+        try {
+          node.style.minWidth = compact2 ? '128px' : '150px';
+          node.style.height = compact2 ? '50px' : '56px';
+          node.style.fontSize = compact2 ? '20px' : '22px';
+          node.style.borderRadius = compact2 ? '14px' : '16px';
+        } catch (_) {}
+      });
+    });
+  });
+}
+
+function initSlideInforEmbeddedDragDrop(parentSlideNumber, q) {
+  if (!Number.isFinite(Number(parentSlideNumber))) return;
+  if (typeof Sortable === 'undefined') return;
+  const idx = Number(parentSlideNumber);
+  const qq = normalizeEmbeddedQuestion(q);
+  const t = String(qq.type || '').trim();
+
+  if (t === 'sort') {
+    const el = document.getElementById(`sortable${idx}`);
+    if (el && !el._sortableInited) {
+      new Sortable(el, {
+        animation: 150,
+        touchStartThreshold: 5,
+        forceFallback: true,
+        delay: 60,
+        delayOnTouchOnly: true
+      });
+      el._sortableInited = true;
+    }
+  }
+
+  if (t === 'sapxepcau') {
+    const el = document.getElementById(`sortableTu${idx}`);
+    if (el && !el._sortableInited) {
+      new Sortable(el, { animation: 150, touchStartThreshold: 5, forceFallback: true, delay: 60, delayOnTouchOnly: true });
+      el._sortableInited = true;
+    }
+  }
+
+  if (t === 'fillkeotha') {
+    const scope = document.querySelector(`.sli-embedded-q[data-parent-slide="${idx}"]`);
+    const optionsEl = scope ? scope.querySelector(`.fill-options`) : null;
+    const slots = scope ? scope.querySelectorAll(`.fill-slot`) : [];
+    const groupName = 'fillkeotha-' + idx;
+
+    const ensureSingleInSlot = (slotEl) => {
+      if (!optionsEl || !slotEl) return;
+      const items = Array.from(slotEl.querySelectorAll('.fill-option'));
+      if (items.length <= 1) return;
+      const keep = items[items.length - 1];
+      items.slice(0, -1).forEach(it => {
+        if (it !== keep) optionsEl.appendChild(it);

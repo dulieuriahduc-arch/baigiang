@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slide Frame</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #fff;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    #slideContainer {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <div id="slideContainer"></div>
+  
+  <script>
+    // Slide Frame - Container đơn giản cho tất cả loại slide
+    (function() {
+      'use strict';
+      
+      const container = document.getElementById('slideContainer');
+      let currentSlide = null;
+      
+      // API cho parent window
+      window.SlideFrame = {
+        // Render slide với data
+        render(slideData) {
+          currentSlide = slideData;
+          const qtype = slideData?.qtype || 'info';
+          
+          // Tìm renderer phù hợp
+          const renderer = window.SlideRenderers?.get(qtype);
+          if (renderer) {
+            container.innerHTML = '';
+            const el = renderer.render(slideData, { mode: 'present' });
+            container.appendChild(el);
+          } else {
+            container.innerHTML = `<div style="padding:20px;text-align:center;color:#64748b;">Không tìm thấy renderer cho: ${qtype}</div>`;
+          }
+          
+          // Thông báo parent đã render xong
+          parent.postMessage({ type: 'slide-rendered', qtype }, '*');
+        },
+        
+        // Lấy slide hiện tại
+        getCurrent() {
+          return currentSlide;
+        },
+        
+        // Clear slide
+        clear() {
+          container.innerHTML = '';
+          currentSlide = null;
+        }
+      };
+      
+      // Nhận message từ parent
+      window.addEventListener('message', (e) => {
+        const { type, data } = e.data || {};
+        if (type === 'render-slide') {
+          window.SlideFrame.render(data);
+        } else if (type === 'clear-slide') {
+          window.SlideFrame.clear();
+        }
+      });
+      
+      // Thông báo parent frame đã sẵn sàng
+      parent.postMessage({ type: 'slide-frame-ready' }, '*');
+    })();
+  </script>
+  
+  <!-- Load slide renderers bundle -->
+  <script src="../slide-renderers/slide-renderers.bundle.js"></script>
+</body>
+</html>

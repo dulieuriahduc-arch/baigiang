@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập hệ thống</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(145deg, #dbeafe 0%, #eef2ff 48%, #f0f9ff 100%);
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 760px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.2);
+      overflow: hidden;
+      border: 1px solid #dbeafe;
+    }
+    .head {
+      padding: 24px 24px 10px;
+      text-align: center;
+    }
+    .head h1 {
+      margin: 0;
+      font-size: 28px;
+      color: #1e3a8a;
+    }
+    .head p {
+      margin: 8px 0 0;
+      color: #475569;
+      font-size: 14px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 14px 16px 0;
+    }
+    .tab-btn {
+      border: 0;
+      border-radius: 10px 10px 0 0;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #e2e8f0;
+      color: #334155;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: #2563eb;
+      color: #fff;
+    }
+    .panel {
+      border-top: 1px solid #e2e8f0;
+      padding: 18px 16px 24px;
+    }
+    .hidden { display: none !important; }
+
+    .login-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px;
+      background: #f8fafc;
+    }
+    .login-card h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      text-align: center;
+      color: #0f172a;
+    }
+
+    .join-type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .join-type-toggle label {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+      font-weight: 700;
+      background: #fff;
+      cursor: pointer;
+      color: #334155;
+    }
+    .join-type-toggle label.active {
+      border-color: #2563eb;
+      color: #1d4ed8;
+      background: #eff6ff;
+    }
+    .join-type-toggle input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .individual-form-row,
+    .group-add-member {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 8px;
+    }
+    #individualSection {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    select,
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 14px;
+    }
+    .btn-add-member,
+    .btn-primary,
+    .btn-teacher-login {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-add-member { background: #0ea5e9; color: #fff; }
+    .btn-primary,
+    .btn-teacher-login { background: #2563eb; color: #fff; width: 100%; margin-top: 12px; }
+
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 13px; margin-bottom: 6px; color: #334155; font-weight: 700; }
+
+    .group-section { display: none; }
+
+    .group-members-box {
+      margin-top: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .group-members-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .members-list {
+      max-height: 220px;
+      overflow: auto;
+      padding: 10px;
+    }
+    .empty-members {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      padding: 10px;
+    }
+    .member-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+    }
+    .member-info { display: flex; gap: 10px; align-items: center; }
+    .member-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1d4ed8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .member-name { font-weight: 700; font-size: 14px; }
+    .member-class { font-size: 12px; color: #64748b; }
+    .btn-remove-member {
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .teacher-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px;
+      background: #f8fafc;
+    }
+    .teacher-card h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      text-align: center;
+      color: #0f172a;
+    }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .remember-row input { width: 16px; height: 16px; }
+    .error {
+      color: #dc2626;
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    @media (max-width: 740px) {
+      .individual-form-row,
+      #individualSection,
+      .group-add-member {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="head">
+      <h1>Hệ thống trình chiếu tương tác</h1>
+      <p>Đăng nhập trực tiếp dành cho Học sinh và Giáo viên</p>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabStudent">Học sinh</button>
+      <button type="button" class="tab-btn" id="tabTeacher">Giáo viên</button>
+    </div>
+
+    <div class="panel">
+      <section id="studentPanel">
+        <div id="login-container" class="login-container">
+          <div id="login-step1" class="login-card">
+            <h2>Đăng nhập Học sinh</h2>
+
+            <div class="join-type-toggle">
+              <label id="individualLabel" class="active">
+                <input type="radio" name="joinType" value="individual" checked>
+                <span>👤 Cá nhân</span>
+              </label>
+              <label id="groupLabel">
+                <input type="radio" name="joinType" value="group">
+                <span>👥 Nhóm</span>
+              </label>
+            </div>
+
+            <div id="individualSection" class="individual-form-row">
+              <select id="lop" title="Chọn lớp">
+                <option value="">Lớp</option>
+              </select>
+              <select id="nameSelect" title="Chọn học sinh">
+                <option>Họ và tên</option>
+              </select>
+              <input type="password" id="passwordInput" placeholder="Mật khẩu" title="Mật khẩu">
+            </div>
+
+            <div id="groupSection" class="group-section">
+              <div class="form-group">
+                <label>Chọn tên nhóm</label>
+                <select id="groupNameSelect2" class="group-select">
+                  <option value="">-- Chọn tên nhóm --</option>
+                </select>
+              </div>
+
+              <div class="group-add-member">
+                <select id="groupLopSelect" title="Chọn lớp">
+                  <option value="">Lớp</option>
+                </select>
+                <select id="groupNameSelect" title="Chọn học sinh">
+                  <option>Học sinh</option>
+                </select>
+                <input type="password" id="groupPasswordInput" placeholder="Mật khẩu" title="Mật khẩu">
+                <button type="button" id="addMemberBtn" class="btn-add-member">Thêm</button>
+              </div>
+
+              <div class="group-members-box">
+                <div class="group-members-header">
+                  <span>Danh sách thành viên</span>
+                  <span class="member-count" id="memberCount">0</span>
+                </div>
+                <div id="membersContainer" class="members-list">
+                  <div class="empty-members">Chưa có thành viên nào</div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="startBtn" class="btn-primary">Bắt đầu</button>
+          </div>
+        </div>
+        <div id="quiz-container" class="hidden"></div>
+      </section>
+
+      <section id="teacherPanel" class="hidden">
+        <form id="teacherLoginForm" class="teacher-card" autocomplete="off">
+          <h2>Đăng nhập Giáo viên</h2>
+
+          <div class="form-group">
+            <label for="teacherSchool">Trường</label>
+            <select id="teacherSchool" required>
+              <option value="">Đang tải danh sách trường...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="teacherEmail">Email</label>
+            <input type="email" id="teacherEmail" required placeholder="Nhập email">
+          </div>
+
+          <div class="form-group">
+            <label for="teacherPassword">Mật khẩu</label>
+            <input type="password" id="teacherPassword" required placeholder="Nhập mật khẩu">
+          </div>
+
+          <div class="remember-row">
+            <input type="checkbox" id="teacherRemember">
+            <label for="teacherRemember">Ghi nhớ đăng nhập</label>
+          </div>
+
+          <div id="teacherLoginError" class="error"></div>
+          <button type="submit" id="teacherLoginBtn" class="btn-teacher-login">Vào trang quản lý bài giảng</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const tabStudent = document.getElementById('tabStudent');
+      const tabTeacher = document.getElementById('tabTeacher');
+      const studentPanel = document.getElementById('studentPanel');
+      const teacherPanel = document.getElementById('teacherPanel');
+
+      function showStudentTab() {
+        tabStudent.classList.add('active');
+        tabTeacher.classList.remove('active');
+        studentPanel.classList.remove('hidden');
+        teacherPanel.classList.add('hidden');
+      }
+
+      function showTeacherTab() {
+        tabTeacher.classList.add('active');
+        tabStudent.classList.remove('active');
+        teacherPanel.classList.remove('hidden');
+        studentPanel.classList.add('hidden');
+      }
+
+      tabStudent.addEventListener('click', showStudentTab);
+      tabTeacher.addEventListener('click', showTeacherTab);
+      showStudentTab();
+    })();
+
+    (function() {
+      const schoolSelect = document.getElementById('teacherSchool');
+      const loginForm = document.getElementById('teacherLoginForm');
+      const loginBtn = document.getElementById('teacherLoginBtn');
+      const errorEl = document.getElementById('teacherLoginError');
+
+      function setError(message) {
+        if (errorEl) errorEl.textContent = message || '';
+      }
+
+      async function loadSchools() {
+        try {
+          const res = await fetch('/api/teacher-schools');
+          const data = await res.json();
+          schoolSelect.innerHTML = '';
+
+          if (data && data.success && Array.isArray(data.schools) && data.schools.length > 0) {
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = '-- Chọn trường --';
+            schoolSelect.appendChild(defaultOption);
+
+            data.schools.forEach((school) => {
+              const opt = document.createElement('option');
+              opt.value = school;
+              opt.textContent = school;
+              schoolSelect.appendChild(opt);
+            });
+          } else {
+            const option = document.createElement('option');
+            option.value = '';
+            option.textContent = 'Không có dữ liệu trường';
+            schoolSelect.appendChild(option);
+          }
+        } catch (e) {
+          schoolSelect.innerHTML = '';
+          const option = document.createElement('option');
+          option.value = '';
+          option.textContent = 'Lỗi tải danh sách trường';
+          schoolSelect.appendChild(option);
+        }
+      }
+
+      loginForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        setError('');
+
+        const school = String(document.getElementById('teacherSchool').value || '').trim();
+        const email = String(document.getElementById('teacherEmail').value || '').trim();
+        const password = String(document.getElementById('teacherPassword').value || '').trim();
+        const remember = !!document.getElementById('teacherRemember').checked;
+
+        if (!school || !email || !password) {
+          setError('Vui lòng nhập đầy đủ thông tin.');
+          return;
+        }
+
+        loginBtn.disabled = true;
+
+        try {
+          const res = await fetch('/api/teacher-login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ school, email, password })
+          });
+
+          const data = await res.json();
+          if (!data || !data.success || !data.token) {
+            setError((data && data.message) || 'Đăng nhập thất bại.');
+            loginBtn.disabled = false;
+            return;
+          }
+
+          const saved = {
+            email,
+            school,
+            token: data.token,
+            hoten: data.hoten || '',
+            roomCode: data.roomCode || '',
+            isAdmin: !!data.isAdmin,
+            ts: Date.now()
+          };
+
+          if (remember) {
+            localStorage.setItem('teacherLoginData', JSON.stringify(saved));
+          } else {
+            localStorage.setItem('teacherLoginData', JSON.stringify({ ...saved, temporary: true }));
+          }
+
+          sessionStorage.setItem('teacherLoggedIn', JSON.stringify(saved));
+          window.location.href = '/lessons.html';
+        } catch (e) {
+          setError('Lỗi kết nối máy chủ.');
+          loginBtn.disabled = false;
+        }
+      });
+
+      loadSchools();
+    })();
+
+    window.__studentLoginRedirectUrl = '/student.html?entry=home';
+  </script>
+
+  <script src="/modules/student/student-state.js"></script>
+  <script src="/modules/student/student-login.js"></script>
+  <script src="/modules/student/student-login-form.js"></script>
+</body>
+</html>

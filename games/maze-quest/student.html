@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🌿 Mê Cung Nhặt Chìa (Student)</title>
+  <link rel="stylesheet" href="/games/maze-quest/style.css" />
+</head>
+<body>
+  <div class="wrap mq-full">
+    <div class="header">
+      <div>
+        <div class="title">🌿 Mê cung nhặt chìa</div>
+        <div class="sub">Di chuyển bằng 4 phím mũi tên • Nhặt chìa → trả lời câu hỏi</div>
+      </div>
+      <div class="badge" id="roleBadge">Student</div>
+    </div>
+
+    <div class="stage mq-stage">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="mq-touchpad" id="mqTouchPad" aria-label="Nút điều khiển cảm ứng">
+        <button class="mq-touchbtn up" data-dir="up" type="button" aria-label="Lên">▲</button>
+        <button class="mq-touchbtn left" data-dir="left" type="button" aria-label="Trái">◀</button>
+        <button class="mq-touchbtn right" data-dir="right" type="button" aria-label="Phải">▶</button>
+        <button class="mq-touchbtn down" data-dir="down" type="button" aria-label="Xuống">▼</button>
+      </div>
+
+      <div class="hud">
+        <div class="hud-item"><span class="k">Tên</span><span class="v" id="hudName">(chưa có)</span></div>
+        <div class="hud-item"><span class="k">Điểm</span><span class="v" id="hudScore">0</span></div>
+        <div class="hud-item"><span class="k">Chìa</span><span class="v" id="hudKeys">0/0</span></div>
+        <div class="hud-item"><span class="k">Thời gian</span><span class="v" id="hudTime">0s</span></div>
+      </div>
+
+      <div class="overlay" id="overlay">
+        <div class="panel">
+          <h3>Sẵn sàng</h3>
+          <p>Em chọn nhân vật, bấm <strong>Vào trò chơi</strong> để vào sẵn và có thể di chuyển. <strong>Chìa khóa</strong> sẽ chỉ xuất hiện khi giáo viên bấm <strong>Bắt đầu</strong>.</p>
+
+          <div class="avatar-row" id="avatarRow">
+            <button class="avatar" data-av="🤖" type="button">🤖</button>
+            <button class="avatar" data-av="🧠" type="button">🧠</button>
+            <button class="avatar" data-av="🦊" type="button">🦊</button>
+            <button class="avatar" data-av="🐼" type="button">🐼</button>
+            <button class="avatar" data-av="🐯" type="button">🐯</button>
+            <button class="avatar" data-av="🐸" type="button">🐸</button>
+          </div>
+
+          <div class="row">
+            <button class="btn btn-primary" id="btnStart" type="button">🎮 Vào trò chơi</button>
+            <button class="btn btn-secondary" id="btnReset" type="button">↺ Reset</button>
+          </div>
+          <div class="sub sub-status" id="statusText">Chọn nhân vật rồi bấm “Vào trò chơi” để vào sẵn.</div>
+
+          <div id="finishSummary" class="finish-summary"></div>
+          <div id="finishTable" class="finish-table"></div>
+        </div>
+      </div>
+
+      <div class="qmodal" id="qmodal" aria-hidden="true">
+        <div class="qpanel">
+          <div class="qtitle" id="qtitle">Câu hỏi</div>
+          <div class="qbody" id="qbody"></div>
+          <div class="qactions">
+            <button class="btn btn-secondary" id="qcancel" type="button">Đóng</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load question form modules BEFORE question-type-modules.js -->
+  <script src="/modules/question-types/choice-form.js"></script>
+  <script src="/modules/question-types/multiple-form.js"></script>
+  <script src="/modules/question-types/boolean-form.js"></script>
+  <script src="/modules/question-type-modules.js"></script>
+  <script type="module" src="/games/maze-quest/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+tunnel: 87c763ae-fd7a-46a3-9b54-e1ea4e78d796
+
+credentials-file: C:\Users\riahd\.cloudflared\87c763ae-fd7a-46a3-9b54-e1ea4e78d796.json
+
+ingress:
+  - hostname: pl.proslide.uk
+    service: http://localhost:3000
+
+  - service: http_status:404

@@ -1,0 +1,54 @@
+{
+  "groups": [
+    {
+      "id": "stars",
+      "name": "⭐ Ngôi Sao Sáng",
+      "motto": "Tỏa sáng mỗi ngày!"
+    },
+    {
+      "id": "rainbow",
+      "name": "🌈 Cầu Vồng Hy Vọng",
+      "motto": "Sau mưa trời lại sáng!"
+    },
+    {
+      "id": "rockets",
+      "name": "🚀 Tên Lửa Tri Thức",
+      "motto": "Bay cao, bay xa!"
+    },
+    {
+      "id": "sunflowers",
+      "name": "🌻 Hướng Dương Tươi Sáng",
+      "motto": "Luôn hướng về ánh sáng!"
+    },
+    {
+      "id": "bees",
+      "name": "🐝 Ong Chăm Chỉ",
+      "motto": "Siêng năng gặt hái thành công!"
+    },
+    {
+      "id": "hearts",
+      "name": "💖 Trái Tim Nhân Ái",
+      "motto": "Yêu thương lan tỏa!"
+    },
+    {
+      "id": "eagles",
+      "name": "🦅 Đại Bàng Dũng Cảm",
+      "motto": "Không ngại thử thách!"
+    },
+    {
+      "id": "dolphins",
+      "name": "🐬 Cá Heo Thông Minh",
+      "motto": "Học hỏi không ngừng!"
+    },
+    {
+      "id": "trees",
+      "name": "🌳 Cây Xanh Bền Bỉ",
+      "motto": "Vững vàng trước gió!"
+    },
+    {
+      "id": "butterflies",
+      "name": "🦋 Bướm Xinh Sáng Tạo",
+      "motto": "Tự do bay nhảy!"
+    }
+  ]
+}

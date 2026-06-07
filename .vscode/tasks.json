@@ -1,0 +1,40 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "upload-asset smoke test (port 3002)",
+			"type": "shell",
+			"command": "curl.exe",
+			"args": [
+				"-i",
+				"-F",
+				"path=data/Maubaigiang.js",
+				"-F",
+				"oldUrl=",
+				"-F",
+				"file=@e:\\baigiang\\tmp_test.webm",
+				"http://localhost:3002/api/lesson/upload-asset"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "fix-mojibake-filename",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"tools/check-asset-url.js"
+			]
+		},
+		{
+			"label": "Fix Vietnamese text",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"e:/baigiang/tools/fix-vn.js"
+			],
+			"isBackground": false,
+			"group": "none"
+		}
+	]
+}

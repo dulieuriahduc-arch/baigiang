@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tạo mã QR</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7f5;
+      --panel: #ffffff;
+      --text: #17211b;
+      --muted: #657066;
+      --border: #dce4de;
+      --accent: #167c53;
+      --accent-dark: #0f5f3f;
+      --danger: #b42318;
+      --success: #167c53;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    main {
+      width: min(100%, 520px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 18px 55px rgba(23, 33, 27, 0.1);
+      padding: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(22, 124, 83, 0.15);
+    }
+
+    button,
+    a.button {
+      border: 0;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 16px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    button:hover,
+    a.button:hover {
+      background: var(--accent-dark);
+    }
+
+    .qr-box {
+      margin-top: 22px;
+      min-height: 292px;
+      display: grid;
+      place-items: center;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: #fbfcfb;
+      padding: 18px;
+    }
+
+    canvas {
+      width: min(100%, 256px);
+      height: auto;
+      image-rendering: pixelated;
+    }
+
+    .qr-image {
+      width: min(100%, 256px);
+      height: auto;
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .message {
+      min-height: 22px;
+      margin-top: 10px;
+      color: var(--danger);
+      font-size: 14px;
+    }
+
+    .message.success {
+      color: var(--success);
+    }
+
+    .placeholder {
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 560px) {
+      main {
+        padding: 18px;
+      }
+
+      .input-row {
+        flex-direction: column;
+      }
+
+      button,
+      a.button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Sinh mã QR</h1>
+    <p>Nhập liên kết hoặc nội dung bất kỳ để tạo mã QR, tải về hoặc sao chép ảnh PNG.</p>
+
+    <form id="qr-form">
+      <label for="qr-text">Liên kết / nội dung</label>
+      <div class="input-row">
+        <input id="qr-text" type="text" placeholder="https://example.com" autocomplete="url">
+        <button type="submit">Tạo QR</button>
+      </div>
+      <div id="message" class="message" aria-live="polite"></div>
+    </form>
+
+    <section class="qr-box" aria-label="Mã QR">
+      <canvas id="qr-canvas" width="256" height="256" hidden></canvas>
+      <img id="qr-image" class="qr-image" alt="Mã QR" hidden>
+      <div id="placeholder" class="placeholder">Mã QR sẽ hiển thị tại đây</div>
+    </section>
+
+    <div class="actions">
+      <button id="copy" type="button" hidden>Sao chép ảnh</button>
+      <a id="download" class="button" href="#" download="ma-qr.png" hidden>Tải QR</a>
+      <button id="clear" type="button">Xóa</button>
+    </div>
+  </main>
+
+  <script>
+    const form = document.querySelector("#qr-form");
+    const input = document.querySelector("#qr-text");
+    const canvas = document.querySelector("#qr-canvas");
+    const image = document.querySelector("#qr-image");
+    const placeholder = document.querySelector("#placeholder");
+    const message = document.querySelector("#message");
+    const copy = document.querySelector("#copy");
+    const download = document.querySelector("#download");
+    const clear = document.querySelector("#clear");
+    let currentQrSource = "";
+
+    function setMessage(text, type = "error") {
+      message.textContent = text;
+      message.classList.toggle("success", type === "success");
+    }
+
+    function showQr(source, isCanvas) {
+      canvas.hidden = !isCanvas;
+      image.hidden = isCanvas;
+      placeholder.hidden = true;
+      copy.hidden = false;
+      download.hidden = false;
+      download.href = source;
+      currentQrSource = source;
+    }
+
+    function createQrImage(value) {
+      return new Promise((resolve, reject) => {
+        const url = "https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=" + encodeURIComponent(value);
+        image.onload = () => {
+          showQr(url, false);
+          resolve();
+        };
+        image.onerror = () => reject(new Error("Không tải được ảnh QR dự phòng."));
+        image.src = url;
+      });
+    }
+
+    async function createQr(value) {
+      if (window.QRCode && typeof QRCode.toCanvas === "function") {
+        await QRCode.toCanvas(canvas, value, {
+          width: 256,
+          margin: 2,
+          errorCorrectionLevel: "M",
+          color: {
+            dark: "#111111",
+            light: "#ffffff"
+          }
+        });
+
+        showQr(canvas.toDataURL("image/png"), true);
+        return;
+      }
+
+      await createQrImage(value);
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const value = input.value.trim();
+      message.textContent = "";
+      message.classList.remove("success");
+
+      if (!value) {
+        setMessage("Vui lòng nhập liên kết hoặc nội dung.");
+        input.focus();
+        return;
+      }
+
+      try {
+        await createQr(value);
+      } catch (error) {
+        try {
+          await createQrImage(value);
+        } catch (fallbackError) {
+          setMessage("Không tạo được mã QR. Kiểm tra kết nối internet rồi thử lại.");
+        }
+      }
+    });
+
+    function canvasToBlob() {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+          if (blob) {
+            resolve(blob);
+            return;
+          }
+
+          reject(new Error("Không đọc được ảnh QR."));
+        }, "image/png");
+      });
+    }
+
+    async function getQrBlob() {
+      if (!canvas.hidden) {
+        return canvasToBlob();
+      }
+
+      const response = await fetch(currentQrSource);
+      if (!response.ok) {
+        throw new Error("Không tải được ảnh QR.");
+      }
+
+      return response.blob();
+    }
+
+    copy.addEventListener("click", async () => {
+      setMessage("");
+
+      if (!currentQrSource) {
+        setMessage("Vui lòng tạo mã QR trước khi sao chép.");
+        return;
+      }
+
+      if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
+        setMessage("Trình duyệt này không hỗ trợ sao chép ảnh. Bạn có thể dùng nút Tải QR.");
+        return;
+      }
+
+      try {
+        const blob = await getQrBlob();
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "image/png": blob
+          })
+        ]);
+        setMessage("Đã sao chép ảnh QR vào clipboard.", "success");
+      } catch (error) {
+        setMessage("Không sao chép được ảnh QR. Trình duyệt có thể đang chặn quyền clipboard.");
+      }
+    });
+
+    clear.addEventListener("click", () => {
+      input.value = "";
+      setMessage("");
+      canvas.hidden = true;
+      image.hidden = true;
+      image.removeAttribute("src");
+      placeholder.hidden = false;
+      copy.hidden = true;
+      download.hidden = true;
+      download.removeAttribute("href");
+      currentQrSource = "";
+      input.focus();
+    });
+  </script>
+</body>
+</html>

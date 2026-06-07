@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Slide Frame</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #1e293b;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    
+    .layout {
+      display: flex;
+      height: 100%;
+    }
+    
+    /* Sidebar - danh sách slide */
+    .sidebar {
+      width: 200px;
+      background: #0f172a;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    .sidebar h3 {
+      color: #94a3b8;
+      font-size: 12px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .slide-btn {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 6px;
+      background: #334155;
+      border: 0;
+      border-radius: 6px;
+      color: #e2e8f0;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .slide-btn:hover {
+      background: #475569;
+    }
+    .slide-btn.active {
+      background: #3b82f6;
+    }
+    
+    /* Main - iframe chứa slide */
+    .main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    /* Container cho iframe - KHÔNG CÓ BORDER */
+    #slideViewport {
+      width: 100%;
+      max-width: calc(100vh * 16 / 9);
+      aspect-ratio: 16 / 9;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="sidebar">
+      <h3>Slide Types</h3>
+      <button class="slide-btn" onclick="showSlide('choice')">Choice</button>
+      <button class="slide-btn" onclick="showSlide('multiple')">Multiple</button>
+      <button class="slide-btn" onclick="showSlide('boolean')">Boolean</button>
+      <button class="slide-btn" onclick="showSlide('fill')">Fill</button>
+      <button class="slide-btn" onclick="showSlide('sort')">Sort</button>
+      <button class="slide-btn" onclick="showSlide('ghepnoi')">Ghép nối</button>
+      <button class="slide-btn" onclick="showSlide('essay')">Essay</button>
+      <button class="slide-btn" onclick="showSlide('info')">Info</button>
+    </div>
+    <div class="main">
+      <div id="slideViewport"></div>
+    </div>
+  </div>
+  
+  <script src="slide-frame-controller.js"></script>
+  <script>
+    // Test data cho từng loại slide
+    const testSlides = {
+      choice: {
+        qtype: 'choice',
+        question: 'Thủ đô của Việt Nam là gì?',
+        options: ['Hà Nội', 'Hồ Chí Minh', 'Đà Nẵng', 'Huế'],
+        answer: 0
+      },
+      multiple: {
+        qtype: 'multiple',
+        question: 'Chọn các số chẵn:',
+        options: ['1', '2', '3', '4', '5', '6'],
+        answer: [1, 3, 5]
+      },
+      boolean: {
+        qtype: 'boolean',
+        question: 'Trái đất quay quanh Mặt trời?',
+        answer: true
+      },
+      fill: {
+        qtype: 'fill',
+        question: 'Điền vào chỗ trống: Việt Nam có ___ tỉnh thành.',
+        answer: '63'
+      },
+      sort: {
+        qtype: 'sort',
+        question: 'Sắp xếp theo thứ tự từ nhỏ đến lớn:',
+        options: ['5', '2', '8', '1', '3'],
+        answer: [3, 1, 4, 0, 2]
+      },
+      ghepnoi: {
+        qtype: 'ghepnoi',
+        question: 'Ghép nối thủ đô với quốc gia:',
+        left: ['Việt Nam', 'Nhật Bản', 'Hàn Quốc'],
+        right: ['Seoul', 'Tokyo', 'Hà Nội'],
+        answer: [[0, 2], [1, 1], [2, 0]]
+      },
+      essay: {
+        qtype: 'essay',
+        question: 'Viết đoạn văn ngắn về quê hương em.'
+      },
+      info: {
+        qtype: 'info',
+        title: 'Bài học hôm nay',
+        content: '<h2>Chào mừng đến với bài học!</h2><p>Đây là slide thông tin.</p>'
+      }
+    };
+    
+    let slideController = null;
+    
+    // Khởi tạo
+    document.addEventListener('DOMContentLoaded', () => {
+      const viewport = document.getElementById('slideViewport');
+      slideController = new SlideFrameController(viewport);
+      slideController.onReady = () => {
+        console.log('Slide frame ready!');
+        showSlide('choice'); // Mặc định hiện slide choice
+      };
+    });
+    
+    // Hiển thị slide
+    function showSlide(type) {
+      // Update button active
+      document.querySelectorAll('.slide-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.toLowerCase() === type);
+      });
+      
+      // Render slide
+      if (slideController && testSlides[type]) {
+        slideController.render(testSlides[type]);
+      }
+    }
+  </script>
+</body>
+</html>

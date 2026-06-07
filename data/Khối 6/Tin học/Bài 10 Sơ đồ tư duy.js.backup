@@ -1,0 +1,52 @@
+window.questionsData = [
+  `Bài 10. Sơ đồ tư duy`,
+  //Tiêu đề bài học
+  {
+    type: "info",
+    id: "s_1768305953151_2ebe7e0b64266",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_308260ad10b268_19bb7403c71","name":"","elements":[{"id":"el_1768306016285_583849","type":"image","x":8.691641923552652,"y":0.1822087366687697,"w":1893.402232261301,"h":1076.074881003287,"rotate":0,"z":0,"locked":false,"style":{},"url":"/data/Khối 6/Tin học/Bài 10 Sơ đồ tư duy/asset_1768306016277_3bc239ce45cf6_image.png","objectFit":"contain","animations":[]}]}],"activePage":0},
+  },
+  {
+    type: "info",
+    id: "s_1768306315902_45f9c90bc0a6d8",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_308260ad10b268_19bb7403c71","name":"","elements":[{"id":"mindmap_c5577ac144d958_19bb7411b1d","type":"mindmap","x":1.8262495139604766,"y":-8.892420793208174,"w":1908.411549137778,"h":1084.4383106161672,"rotate":0,"z":1,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":1,"fontSize":30,"color":"#0f172a","bg":"#ffffff"},"mindmap":{"center":"Bài 10 Sơ đồ tư duy","layout":"balanced","branches":[{"side":"right","text":"Sắp xếp được một cách logic","children":[]},{"side":"right","text":"Trình bày được dưới dạng sơ đồ tư duy","children":[{"text":"Các ý tưởng","children":[]},{"text":"Khái niệm","children":[]}]},{"side":"right","text":"Giải thích","children":[{"text":"Lợi ích","children":[]},{"text":"Nhu cầu","children":[{"text":"Học tập","children":[]},{"text":"Trao đổi thông tin","children":[]}]}]},{"side":"right","text":"Tạo được sơ đồ tư duy đơn giản bằng phần mềm","children":[]}],"rawList":"Bài 10 Sơ đồ tư duy\nR: Sắp xếp được một cách logic\nR: Trình bày được dưới dạng sơ đồ tư duy \n\tCác ý tưởng\n\tKhái niệm\nR: Giải thích\n\tLợi ích\n\tNhu cầu\n\t\tHọc tập\n\t\tTrao đổi thông tin\nR: Tạo được sơ đồ tư duy đơn giản bằng phần mềm\n\t\t\n\t","view":{"panX":178.8642578125,"panY":-76,"zoom":1}},"animations":[{"type":"slide-in-left","group":"enter","params":{"trigger":"click","delayMs":0,"durationMs":450}}]}]}],"activePage":0},
+  },
+  {
+    type: "master",
+    id: "s_1768357526507_7af8b59fac2208",
+    gameType: "race",
+  },
+  {
+    text: `master infor`,
+    type: "masterinfor",
+    id: "s_1768382482685_f8a3788b5e90a",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_346b708f1075b_19bbbcf48fd","name":"","elements":[{"id":"el_1ae429ac588f8_19bbbcf5dae","type":"shape","x":251.61397787259193,"y":123.28190480161791,"w":1280,"h":620,"rotate":0,"z":9999,"locked":false,"style":{"bg":"transparent","borderW":3,"borderColor":"rgba(37, 99, 235, 0.35)"},"shape":"rect","animations":[],"editorOnly":true,"sliMasterFrame":true}]}],"activePage":0,"sliMaster":{"version":1,"children":["s_1768382645843_cad44f2bc4ad98"],"activeChildId":"s_1768382645843_cad44f2bc4ad98","frameElId":"el_1ae429ac588f8_19bbbcf5dae","frame":{"x":251.61397787259193,"y":123.28190480161791,"w":1280,"h":620}}},
+  },
+  {
+    type: "boolean",
+    id: "s_1768382645843_cad44f2bc4ad98",
+    parentMasterId: "s_1768382482685_f8a3788b5e90a",
+    answer: true,
+  },
+  {
+    text: `bàn phím máy tính`,
+    type: "content",
+    id: "s_1768382810052_a4cf869d4e391",
+    content: `bàn phím máy tính`,
+    layout: "twoCol",
+    layoutData: {"blocks":{"text1":{"html":"bàn phím máy tính"},"media1":{"url":""}}},
+  },
+  {
+    type: "mastermedia",
+    id: "s_1768382494076_42d02ed8bec17",
+    url: "/data/Khối 6/Tin học/Bài 10 Sơ đồ tư duy/asset_1768382508108_0cf436853a771_screen_2026-01-08T15-21-07-640Z.webm",
+  },
+  {
+    type: "choice",
+    id: "s_1768382609564_20bca03bcc0c38",
+    parentMasterId: "s_1768382494076_42d02ed8bec17",
+    answer: 0,
+    timeSec: 2,
+    points: 1,
+  }
+];

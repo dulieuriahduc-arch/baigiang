@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quét QR học sinh</title>
+  <style>
+    body{ margin:0; font-family:system-ui,Segoe UI,Arial; background:#0b1220; color:#e2e8f0; }
+    .wrap{ padding:14px; max-width:760px; margin:0 auto; }
+    .card{ background:rgba(255,255,255,0.06); border:1px solid rgba(148,163,184,0.25); border-radius:14px; padding:12px; }
+    .title{ font-weight:900; font-size:16px; margin:0 0 10px 0; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .chip{ padding:6px 10px; border-radius:999px; background:rgba(59,130,246,0.18); border:1px solid rgba(59,130,246,0.35); font-weight:800; font-size:12px; }
+    .status{ font-size:12px; opacity:0.9; }
+    video{ width:100%; border-radius:14px; border:1px solid rgba(148,163,184,0.25); background:#000; }
+    .hint{ font-size:12px; color:#cbd5e1; opacity:0.9; margin-top:8px; }
+    .log{ font:12px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:#94a3b8; margin-top:10px; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="title">📲 Quét QR học sinh</div>
+      <div class="row" style="margin-bottom:10px;">
+        <div class="chip">Câu hiện tại: <span id="qId">—</span></div>
+        <div class="chip">Đã gửi: <span id="sentCount">0</span></div>
+        <div class="status" id="status">Đang kết nối…</div>
+      </div>
+      <video id="video" autoplay playsinline muted></video>
+      <div class="hint">
+        - Dùng Chrome/Edge trên Android/iOS. QR nên chứa <b>student_id</b> (có thể là tên học sinh hoặc JSON {"student_id":"...","name":"..."}).<br>
+        - Khi quét sẽ tự gửi lên hệ thống và hiển thị popup trên slide.
+      </div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    (function(){
+      'use strict';
+
+      const ui = {
+        qId: document.getElementById('qId'),
+        sentCount: document.getElementById('sentCount'),
+        status: document.getElementById('status'),
+        video: document.getElementById('video'),
+        log: document.getElementById('log')
+      };
+
+      let currentQuestionId = null; // slide number
+      let sent = 0;
+      const sentByKey = Object.create(null); // key = questionId::studentId
+
+      const socket = io({ transports: ['websocket','polling'] });
+
+      function log(msg){
+        ui.log.textContent = String(msg || '');
+      }
+
+      function setStatus(s){
+        ui.status.textContent = s;
+      }
+
+      function setQ(n){
+        currentQuestionId = Number(n);
+        ui.qId.textContent = (Number.isFinite(currentQuestionId) && currentQuestionId > 0) ? String(currentQuestionId) : '—';
+      }
+
+      socket.on('connect', () => setStatus('✅ Đã kết nối server'));
+      socket.on('disconnect', () => setStatus('⚠️ Mất kết nối'));
+
+      socket.on('syncSlide', (data) => {
+        try {
+          const n = Number(data?.slideIndex);
+          if (Number.isFinite(n) && n > 0) {
+            setQ(n);
+          }
+        } catch(_){ }
+      });
+
+      function parseStudentId(raw){
+        const s = String(raw || '').trim();
+        if (!s) return null;
+        if (s.startsWith('{') && s.endsWith('}')) {
+          try {
+            const obj = JSON.parse(s);
+            const id = String(obj.student_id || obj.id || obj.studentId || '').trim();
+            if (id) return { student_id: id, student_name: String(obj.name || '').trim() || null };
+          } catch(_){ }
+        }
+        return { student_id: s, student_name: null };
+      }
+
+      function send(student){
+        if (!student || !student.student_id) return;
+        const q = currentQuestionId;
+        if (!Number.isFinite(q) || q <= 0) {
+          log('Chưa có câu hiện tại (chưa nhận syncSlide).');
+          return;
+        }
+
+        const key = String(q) + '::' + String(student.student_id);
+        if (sentByKey[key]) return;
+        sentByKey[key] = 1;
+
+        socket.emit('qrGradeScan', {
+          student_id: student.student_id,
+          student_name: student.student_name,
+          question_id: q
+        });
+
+        sent++;
+        ui.sentCount.textContent = String(sent);
+        log('Đã gửi: ' + JSON.stringify({ student_id: student.student_id, question_id: q }));
+      }
+
+      async function startCamera(){
+        if (!('mediaDevices' in navigator) || !navigator.mediaDevices.getUserMedia) {
+          setStatus('❌ Trình duyệt không hỗ trợ camera');
+          return;
+        }
+        if (!('BarcodeDetector' in window)) {
+          setStatus('❌ Thiếu BarcodeDetector (hãy dùng Chrome/Edge mới)');
+          return;
+        }
+
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        ui.video.srcObject = stream;
+
+        let raf = 0;
+        const scan = async () => {
+          raf = requestAnimationFrame(scan);
+          if (!ui.video.videoWidth || ui.video.readyState < 2) return;
+          try {
+            const codes = await detector.detect(ui.video);
+            if (!codes || !codes.length) return;
+            const raw = codes[0].rawValue;
+            const student = parseStudentId(raw);
+            if (!student) return;
+            send(student);
+          } catch (e) {
+            // ignore per-frame errors
+          }
+        };
+        scan();
+
+        setStatus('📷 Đang quét…');
+      }
+
+      // init
+      (async () => {
+        try {
+          // If teacher isn't connected yet, this will be updated by syncSlide later.
+          setQ(null);
+          await startCamera();
+        } catch (e) {
+          setStatus('❌ Không mở được camera');
+          log(String(e && e.message ? e.message : e));
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

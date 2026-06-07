@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Test Slide Render Unified</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #1e293b; color: #e2e8f0; padding: 20px; }
+    .test-container { max-width: 800px; margin: 0 auto; }
+    h1 { color: #60a5fa; }
+    .slide { 
+      background: #0f172a; 
+      border: 1px solid #334155; 
+      border-radius: 12px; 
+      margin: 20px 0; 
+      padding: 20px;
+      min-height: 200px;
+    }
+    .slide.active { display: block; }
+    .option-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      background: #1e293b;
+      border-radius: 8px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .option-item:hover { background: #334155; }
+    .option-item.selected { background: #3b82f6; color: white; }
+    .question-text { font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+    .submit-btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+    .log { background: #0f172a; padding: 15px; border-radius: 8px; font-family: monospace; font-size: 13px; max-height: 200px; overflow: auto; }
+    .log-item { margin: 4px 0; padding: 4px 8px; border-radius: 4px; }
+    .log-success { background: #166534; }
+    .log-error { background: #991b1b; }
+    .log-info { background: #1e40af; }
+  </style>
+</head>
+<body>
+  <div class="test-container">
+    <h1>🧪 Test SlideRenderUnified</h1>
+    
+    <div id="logContainer" class="log">
+      <div class="log-item log-info">Đang tải modules...</div>
+    </div>
+    
+    <h2>Kết quả render:</h2>
+    <div id="slidesContainer"></div>
+  </div>
+
+  <!-- Load required modules -->
+  <script src="/modules/shared-utils.js"></script>
+  <script src="/modules/slide-renderers.js?v=20260120_1"></script>
+  <script src="/modules/slide-render-unified.js?v=20260121_1"></script>
+  
+  <script>
+    function log(msg, type = 'info') {
+      const container = document.getElementById('logContainer');
+      const item = document.createElement('div');
+      item.className = 'log-item log-' + type;
+      item.textContent = new Date().toLocaleTimeString() + ' - ' + msg;
+      container.appendChild(item);
+      container.scrollTop = container.scrollHeight;
+      console.log('[Test]', msg);
+    }
+
+    // Sample questions để test
+    const testQuestions = [
+      {
+        type: 'choice',
+        text: 'Thủ đô của Việt Nam là gì?',
+        options: ['Hà Nội', 'Hồ Chí Minh', 'Đà Nẵng', 'Huế'],
+        answer: 0
+      },
+      {
+        type: 'multiple',
+        text: 'Chọn các số chẵn:',
+        options: ['2', '3', '4', '5', '6'],
+        answer: [0, 2, 4]
+      },
+      {
+        type: 'boolean',
+        text: '1 + 1 = 2?',
+        answer: true
+      },
+      {
+        type: 'fill',
+        text: 'Hà Nội là _ của Việt Nam.',
+        answer: 'thủ đô'
+      },
+      {
+        type: 'essay',
+        text: 'Viết một đoạn văn ngắn về quê hương em.',
+        content: 'Viết ít nhất 100 từ.'
+      },
+      {
+        type: 'info',
+        text: 'Thông tin bài học',
+        content: 'Đây là nội dung thông tin quan trọng cho học sinh.'
+      }
+    ];
+
+    // Test khi page load
+    window.addEventListener('DOMContentLoaded', () => {
+      log('Page loaded', 'info');
+      
+      // Check modules
+      if (window.SlideRenderUnified) {
+        log('✅ SlideRenderUnified loaded v' + window.SlideRenderUnified.version, 'success');
+      } else {
+        log('❌ SlideRenderUnified NOT loaded', 'error');
+        return;
+      }
+      
+      if (window.SlideRenderers) {
+        log('✅ SlideRenderers loaded', 'success');
+      } else {
+        log('⚠️ SlideRenderers not loaded (will use fallback)', 'info');
+      }
+
+      // Test rendering
+      const container = document.getElementById('slidesContainer');
+      
+      try {
+        log('Testing buildAllSlides with ' + testQuestions.length + ' questions...', 'info');
+        
+        window.SlideRenderUnified.buildAllSlides(container, testQuestions, 'student', {
+          hasTitleSlide: true,
+          titleText: 'Bài kiểm tra mẫu'
+        });
+        
+        log('✅ buildAllSlides completed!', 'success');
+        
+        // Count created slides
+        const slides = container.querySelectorAll('.slide');
+        log('📊 Created ' + slides.length + ' slides (expected: ' + (testQuestions.length + 1) + ')', slides.length === testQuestions.length + 1 ? 'success' : 'error');
+        
+        // Log slide types
+        slides.forEach((slide, i) => {
+          const type = slide.dataset.qtype || 'title';
+          log('  Slide ' + (i + 1) + ': ' + type, 'info');
+        });
+        
+      } catch (e) {
+        log('❌ Error: ' + e.message, 'error');
+        console.error(e);
+      }
+    });
+
+    // Dummy handlers for onclick
+    function selectChoice(el, slideNum, idx) {
+      log('Selected choice ' + idx + ' on slide ' + slideNum, 'info');
+      document.querySelectorAll(`[name="q${slideNum}"]`).forEach(item => {
+        item.closest('.option-item')?.classList.remove('selected');
+      });
+      el.classList.add('selected');
+    }
+    
+    function toggleMultiple(el, slideNum, idx) {
+      log('Toggled multiple ' + idx + ' on slide ' + slideNum, 'info');
+      el.classList.toggle('selected');
+    }
+    
+    function submitBoolean(slideNum, value) {
+      log('Submitted boolean ' + value + ' on slide ' + slideNum, 'info');
+    }
+    
+    function checkAnswer(slideNum) {
+      log('Check answer on slide ' + slideNum, 'info');
+    }
+    
+    function submitEssay(slideNum) {
+      log('Submit essay on slide ' + slideNum, 'info');
+    }
+  </script>
+</body>
+</html>

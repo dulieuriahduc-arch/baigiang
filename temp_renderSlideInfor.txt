@@ -1,0 +1,235 @@
+﻿function renderSlideInforEmbeddedInteractiveHtml(q, parentSlideNumber, elMeta) {
+  const qq = normalizeEmbeddedQuestion(q);
+  const qType = String(qq.type || '').trim() || 'choice';
+  const n = Number(parentSlideNumber);
+  const safeText = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  let html = '';
+  const isTfLayout = (qType === 'boolean') && !!(elMeta && elMeta.tfLayout);
+
+  // Prompt
+  if (qq.text) {
+    html += `<div style="white-space:pre-wrap; line-height:1.6; font-weight:800; margin-bottom:10px;">${safeText(qq.text)}</div>`;
+  }
+
+  const name = `sli_q${n}`;
+
+  if (qType === 'multiple') {
+    const opts = normalizeOptions(qq.options);
+    html += `<div class="options-grid">`;
+    opts.forEach((opt, idx) => {
+      html += `<label><input type="checkbox" name="${name}" value="${idx}"><span>${safeText(opt)}</span></label>`;
+    });
+    html += `</div>`;
+  } else if (qType === 'boolean') {
+    if (isTfLayout) {
+      html += `
+        <div class="sli-tf-layout" style="position:sticky; top:0; z-index:6; width:100%; display:flex; align-items:center; justify-content:center; gap:14px; margin-top:10px; margin-bottom:12px; padding:12px 22px; box-sizing:border-box; background:rgba(255,255,255,0.95); border-radius:14px;">
+          <label class="sli-tf-opt" data-val="true" style="position:relative; min-width:180px; height:64px; border-radius:16px; border:2px solid rgba(15,23,42,0.18); background:rgba(255,255,255,0.70); display:flex; align-items:center; justify-content:center; font-weight:1000; font-size:24px; cursor:pointer; user-select:none;">
+            <input type="radio" name="${name}" value="true" style="position:absolute; opacity:0; pointer-events:none; width:1px; height:1px;" />
+            <span>âœ… ÄÃºng</span>
+          </label>
+          <label class="sli-tf-opt" data-val="false" style="position:relative; min-width:180px; height:64px; border-radius:16px; border:2px solid rgba(15,23,42,0.18); background:rgba(255,255,255,0.70); display:flex; align-items:center; justify-content:center; font-weight:1000; font-size:24px; cursor:pointer; user-select:none;">
+            <input type="radio" name="${name}" value="false" style="position:absolute; opacity:0; pointer-events:none; width:1px; height:1px;" />
+            <span>âŒ Sai</span>
+          </label>
+        </div>
+      `;
+    } else {
+      html += `<div class="options-grid">`;
+      html += `<label><input type="radio" name="${name}" value="true"><span>ÄÃºng</span></label>`;
+      html += `<label><input type="radio" name="${name}" value="false"><span>Sai</span></label>`;
+      html += `</div>`;
+    }
+  } else if (qType === 'fill') {
+    const parts = String(qq.text || '').split('_');
+    html = `<div style="margin-bottom:10px; font-weight:800;">Äiá»n tá»« cÃ²n thiáº¿u vÃ o Ã´ trá»‘ng.</div>`;
+    html += `<div style="font-size:1.1rem; line-height:2.2; font-weight:800;">`;
+    html += parts.map((part, idx) => {
+      let seg = safeText(part);
+      if (idx < parts.length - 1) {
+        seg += `<input type="text" name="${name}_${idx}" style="font-size:1.05rem; padding:6px 10px; margin:0 8px; border:2px solid #667eea; border-radius:6px; width:140px; text-align:center;" placeholder="...">`;
+      }
+      return seg;
+    }).join('');
+    html += `</div>`;
+  } else if (qType === 'fillkeotha') {
+    const parts = String(qq.text || '').split('_');
+    const numBlanks = Math.max(0, parts.length - 1);
+    html += `<div style="font-weight:800; margin-bottom:8px;">KÃ©o tháº£ Ä‘Ã¡p Ã¡n vÃ o chá»— trá»‘ng.</div>`;
+    html += `<div style="white-space:pre-wrap; line-height:2; font-weight:800;">`;
+    parts.forEach((part, idx) => {
+      html += safeText(part);
+      if (idx < numBlanks) html += `<span class="fill-slot" data-blank-index="${idx}"></span>`;
+    });
+    html += `</div>`;
+
+    const displayOptions = shuffleDisplay(normalizeOptions(qq.options));
+    html += `<div class="fill-options">`;
+    displayOptions.forEach(opt => {
+      html += `<div class="fill-option">${safeText(opt)}</div>`;
+    });
+    html += `</div>`;
+  } else if (qType === 'sort') {
+    let sortItems = [];
+    if (Array.isArray(qq.options) && qq.options.length) sortItems = qq.options.slice();
+    else if (Array.isArray(qq.answer) && qq.answer.length) sortItems = qq.answer.slice();
+
+    for (let k = sortItems.length - 1; k > 0; k--) {
+      const r = Math.floor(Math.random() * (k + 1));
+      [sortItems[k], sortItems[r]] = [sortItems[r], sortItems[k]];
+    }
+
+    html += `
+      <ul id="sortable${n}" class="sortable-list">
+        ${sortItems.map(opt => `<li style="padding:8px; margin:4px 0; background:#eee; cursor:grab;">${safeText(opt)}</li>`).join('')}
+      </ul>
+    `;
+  } else if (qType === 'sapxepcau') {
+    const sentence = (typeof qq.answer === 'string') ? qq.answer.trim() : (Array.isArray(qq.answer) ? String(qq.answer[0] || '') : '');
+    let words;
+    if (sentence.includes('/')) words = sentence.split(/\s*\/\s*/).map(s => s.trim()).filter(Boolean);
+    else words = sentence.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+    qq._words = words.slice();
+    const shuffled = words.slice();
+    for (let k = shuffled.length - 1; k > 0; k--) {
+      const r = Math.floor(Math.random() * (k + 1));
+      [shuffled[k], shuffled[r]] = [shuffled[r], shuffled[k]];
+    }
+    html += `
+      <ul id="sortableTu${n}" class="sapxepcau-list horizontal">
+        ${shuffled.map(w => `<li class="sapxepcau-item">${safeText(w)}</li>`).join('')}
+      </ul>
+    `;
+  } else if (qType === 'ghepnoi') {
+    let leftArr = Array.isArray(qq.left) ? qq.left.slice() : null;
+    let rightArr = Array.isArray(qq.right) ? qq.right.slice() : null;
+    if ((!leftArr || !rightArr) && Array.isArray(qq.answer)) {
+      const parsed = qq.answer.map(p => String(p));
+      const leftKeys = Array.from(new Set(parsed.map(x => x.split('_')[0].trim())));
+      const rightKeys = Array.from(new Set(parsed.map(x => x.split('_').slice(1).join('_').trim())));
+      if (!leftArr) leftArr = leftKeys;
+      if (!rightArr) rightArr = rightKeys;
+    }
+    leftArr = leftArr || [];
+    rightArr = rightArr || [];
+    const rightItems = rightArr.slice();
+    for (let k = rightItems.length - 1; k > 0; k--) {
+      const r = Math.floor(Math.random() * (k + 1));
+      [rightItems[k], rightItems[r]] = [rightItems[r], rightItems[k]];
+    }
+
+    html += `
+      <div class="ghepnoi-wrap">
+        <ul id="ghep-left-${n}" class="ghep-left">
+          ${leftArr.map((lbl, idx) => `
+            <li class="ghep-slot" data-right-index="${idx}" data-left-index="${idx}">
+              <div class="slot-label">${safeText(lbl)}</div>
+              <div class="slot-body"></div>
+            </li>
+          `).join('')}
+        </ul>
+        <ul id="ghep-right-${n}" class="ghep-right">
+          ${rightItems.map(rt => `<li class="ghep-item" data-key="${safeText(rt)}">${safeText(rt)}</li>`).join('')}
+        </ul>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:8px;">
+        <button id="resetSliGhepnoiBtn${n}" type="button" onclick="resetSlideInforEmbeddedGhepnoi(${n})">LÃ m láº¡i</button>
+      </div>
+    `;
+  } else if (qType === 'ghephinh') {
+    let leftArr = [];
+    let rightArr = [];
+    if (Array.isArray(qq.answer)) {
+      qq.answer.forEach(pair => {
+        const p = String(pair);
+        const firstUnderscore = p.indexOf('_');
+        if (firstUnderscore > 0) {
+          const text = p.substring(0, firstUnderscore).trim();
+          const url = p.substring(firstUnderscore + 1).trim();
+          leftArr.push(url);
+          rightArr.push(text);
+        }
+      });
+    }
+    const rightItems = rightArr.slice();
+    for (let k = rightItems.length - 1; k > 0; k--) {
+      const r = Math.floor(Math.random() * (k + 1));
+      [rightItems[k], rightItems[r]] = [rightItems[r], rightItems[k]];
+    }
+    html += `
+      <div class="ghepnoi-wrap">
+        <ul id="ghep-left-${n}" class="ghep-left">
+          ${leftArr.map((url, idx) => `
+            <li class="ghep-slot" data-right-index="${idx}">
+              <div class="slot-label" style="text-align:center;">
+                <img src="${safeText(url)}" alt="HÃ¬nh ${idx + 1}" style="max-width:100%; max-height:100px; border-radius:6px;" onerror="this.style.display='none';">
+              </div>
+              <div class="slot-body"></div>
+            </li>
+          `).join('')}
+        </ul>
+        <ul id="ghep-right-${n}" class="ghep-right">
+          ${rightItems.map(rt => `<li class="ghep-item" data-key="${safeText(rt)}">${safeText(rt)}</li>`).join('')}
+        </ul>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:8px;">
+        <button id="resetSliGhephinhBtn${n}" type="button" onclick="resetSlideInforEmbeddedGhephinh(${n})">LÃ m láº¡i</button>
+      </div>
+    `;
+  } else {
+    // default: single choice (choice)
+    const opts = normalizeOptions(qq.options);
+    if (opts.length > 0) {
+      html += `<div class="options-grid">`;
+      opts.forEach((opt, idx) => {
+        html += `<label><input type="radio" name="${name}" value="${idx}"><span>${safeText(opt)}</span></label>`;
+      });
+      html += `</div>`;
+    }
+  }
+
+  // Feedback + submit
+  // For the TF layout, use a teacher-like sticky bottom action bar and avoid nested scroll boxes.
+  if (isTfLayout) {
+    const body = html;
+    html = `
+      <div class="sli-embedded-content" style="padding:12px 18px 10px 18px; box-sizing:border-box;">
+        ${body}
+      </div>
+      <div id="sliEmbedBottomBar${n}" style="position:sticky; bottom:0; z-index:4; padding:12px 18px 10px; display:flex; flex-direction:column; align-items:center; gap:10px; background:rgba(255,255,255,0.95); border-top:1px solid rgba(15,23,42,0.10);">
+        <div id="sliEmbedFeedback${n}" style="width:100%; text-align:center;"></div>
+        <div id="sliEmbedSubmitWrap${n}" style="display:flex; gap:10px; justify-content:center;">
+          <button id="sliEmbedSubmit${n}" type="button" onclick="checkSlideInforEmbeddedQuestion(${n})">Ná»™p bÃ i</button>
+        </div>
+      </div>
+    `;
+  } else {
+    html += `
+      <div id="sliEmbedFeedback${n}" style="margin-top:10px;"></div>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
+        <button id="sliEmbedSubmit${n}" type="button" onclick="checkSlideInforEmbeddedQuestion(${n})">Ná»™p bÃ i</button>
+      </div>
+    `;
+  }
+
+  const containerStyle = isTfLayout
+    ? 'width:100%; height:100%; overflow:auto;'
+    : 'width:100%; height:100%; overflow:auto;';
+
+  return `
+    <div class="sli-embedded-q sli-hide-scrollbar" data-parent-slide="${n}" style="${containerStyle}">
+      ${html}
+    </div>
+  `;
+}
+
+function adjustSlideInforEmbeddedTfLayout(wrapper) {
+  if (!wrapper || wrapper.nodeType !== 1) return;
+  const main = wrapper.querySelector('.sli-embedded-q');
+  const content = wrapper.querySelector('.sli-embedded-content');
+  const bottomBar = wrapper.querySelector('[id^="sliEmbedBottomBar"]');
+  const tfLayout = wrapper.querySelector('.sli-tf-layout');
+  const tfOpts = Array.from(wrapper.querySelectorAll('.sli-tf-opt'));
+  if (!main || !tfLayout || tfOpts.length < 2) return;
+

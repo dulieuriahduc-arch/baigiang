@@ -1,0 +1,14 @@
+window.questionsData = [
+  `Kiểm tra cuối kỳ 1 tiếng anh 7`,
+  //TiÃªu Ä‘á» bÃ i há»c
+  {
+    type: "info",
+    id: "s_1767573516280_35856c26abdfc8",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_b817a68de97b88_19b8b9347ae","name":"","elements":[{"id":"text_c7d73f614a704_19b8b93c143","type":"text","x":133.80710725259564,"y":235.67550244011335,"w":1681.29702794993,"h":283.34756798616263,"rotate":0,"z":0,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":50,"color":"#074ef2","align":"center","bold":true},"html":"<div>KIỂM TRA CUỐI HỌC KỲ I</div><div>MÔN TIẾNG ANH 7</div><div>THỜI GIAN 45 PHÚT</div>","animations":[]}]}],"activePage":0},
+  },
+  {
+    type: "info",
+    id: "s_1767573243822_cf659a5baac2c8",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_b817a68de97b88_19b8b9347ae","name":"","elements":[{"id":"text_c7d73f614a704_19b8b93c143","type":"text","x":96,"y":80,"w":1652.3860400041438,"h":157,"rotate":0,"z":0,"locked":false,"style":{"stroke":"#cbd5e1","strokeWidth":0,"fontSize":50,"color":"#0f172a","align":"center","bold":true},"html":"<div>KIỂM TRA CUỐI HỌC KỲ I</div><div>MÔN: ĐỊA LÝ - LỊCH SỬ 7</div>","animations":[]}]}],"activePage":0},
+  }
+];

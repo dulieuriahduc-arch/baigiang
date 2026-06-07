@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "id": "demo-clickspeed",
+      "name": "⚡ Demo: Click tốc độ",
+      "description": "Game mẫu (canvas) để làm chuẩn nhúng + gửi điểm.",
+      "teacherEntry": "/games/demo-clickspeed/teacher.html",
+      "studentEntry": "/games/demo-clickspeed/student.html",
+      "supports": {
+        "mode": ["individual", "group"],
+        "scoring": "individual"
+      }
+    },
+    {
+      "id": "maze-quest",
+      "name": "🌿 Mê cung nhặt chìa",
+      "description": "Di chuyển bằng 4 mũi tên, chạm chìa để trả lời câu hỏi (lấy từ slide con của Master).",
+      "teacherEntry": "/games/maze-quest/teacher.html",
+      "studentEntry": "/games/maze-quest/student.html",
+      "supports": {
+        "mode": ["individual"],
+        "scoring": "individual"
+      }
+    },
+    {
+      "id": "quiz-sprint",
+      "name": "⚡ Quiz Sprint",
+      "description": "Trả lời nhanh nhiều câu hỏi (lấy từ slide con của Master), tính điểm theo số câu đúng.",
+      "teacherEntry": "/games/quiz-sprint/teacher.html",
+      "studentEntry": "/games/quiz-sprint/student.html",
+      "supports": {
+        "mode": ["individual"],
+        "scoring": "individual"
+      }
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quét QR trả lời (A/B/C/D)</title>
+  <style>
+    body{ margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; background:#0b1220; color:#e5e7eb; }
+    .wrap{ max-width: 980px; margin: 0 auto; padding: 16px; }
+    .card{ background: rgba(255,255,255,0.06); border: 1px solid rgba(148,163,184,0.2); border-radius: 14px; padding: 14px; }
+    .row{ display:flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+    .btn{ border:1px solid rgba(148,163,184,0.35); background: rgba(2,6,23,0.35); color:#e5e7eb; font-weight: 800; padding: 10px 12px; border-radius: 12px; cursor:pointer; }
+    .btn:active{ transform: translateY(1px); }
+    .pill{ display:inline-flex; gap:8px; align-items:center; padding:8px 10px; border-radius: 999px; background: rgba(15,23,42,0.55); border: 1px solid rgba(148,163,184,0.25); font-weight: 800; }
+    .hint{ color:#94a3b8; font-size: 12px; font-weight: 700; line-height: 1.35; }
+    video{ width: min(520px, 100%); border-radius: 14px; background:#000; border: 1px solid rgba(148,163,184,0.25); }
+    .log{ max-height: 240px; overflow:auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: rgba(0,0,0,0.35); border: 1px solid rgba(148,163,184,0.2); border-radius: 12px; padding: 10px; }
+    .ok{ color: #34d399; }
+    .bad{ color: #fb7185; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h2 style="margin: 0 0 10px 0;">📲 Quét QR trả lời (A/B/C/D)</h2>
+    <div class="card" style="margin-bottom: 14px;">
+      <div class="row" style="justify-content: space-between;">
+        <div class="row">
+          <span class="pill">Slide: <span id="currentQ">--</span></span>
+          <span class="pill">Đã gửi: <span id="sentCount">0</span></span>
+          <span class="pill" id="statusPill">Trạng thái: <span id="status">--</span></span>
+        </div>
+        <div class="row">
+          <button class="btn" id="btnStart">▶ Bật camera</button>
+          <button class="btn" id="btnStop">■ Tắt</button>
+        </div>
+      </div>
+      <div class="hint" style="margin-top: 10px;">
+        - QR nên chứa JSON: {"student_id":"1","answer":"a"} (answer: a/b/c/d).<br>
+        - Với câu Đúng/Sai: a = Đúng, b = Sai.<br>
+        - Mỗi học sinh chỉ gửi 1 lần / 1 câu.
+      </div>
+    </div>
+
+    <div class="row" style="align-items: flex-start;">
+      <video id="video" playsinline muted></video>
+      <div style="flex:1; min-width: 280px;">
+        <div class="card">
+          <div style="font-weight: 900; margin-bottom: 8px;">Log</div>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const SOCKET_URL = (window.location.origin && window.location.origin.startsWith('http'))
+      ? window.location.origin
+      : 'http://localhost:3000';
+    const socket = io(SOCKET_URL, { transports: ['websocket', 'polling'], path: '/socket.io' });
+
+    const elQ = document.getElementById('currentQ');
+    const elStatus = document.getElementById('status');
+    const elSent = document.getElementById('sentCount');
+    const elLog = document.getElementById('log');
+    const video = document.getElementById('video');
+
+    let currentQuestionId = null;
+    let running = false;
+    let stream = null;
+    let sent = 0;
+    const localSeen = new Set(); // key: q::student
+
+    function logLine(msg, cls) {
+      const div = document.createElement('div');
+      if (cls) div.className = cls;
+      div.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+      elLog.prepend(div);
+    }
+
+    function setStatus(text, ok) {
+      elStatus.textContent = text;
+      elStatus.className = ok === true ? 'ok' : ok === false ? 'bad' : '';
+    }
+
+    socket.on('syncSlide', (p) => {
+      const idx = Number(p?.slideIndex);
+      if (Number.isFinite(idx) && idx > 0) {
+        currentQuestionId = idx;
+        elQ.textContent = String(idx);
+      }
+    });
+
+    function parseQrPayload(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return null;
+      try {
+        const obj = JSON.parse(s);
+        const id = String(obj.student_id || obj.id || obj.studentId || '').trim();
+        const ans = String(obj.answer || obj.ans || '').trim().toLowerCase();
+        if (!id || !ans) return null;
+        if (!['a','b','c','d'].includes(ans)) return null;
+        return { student_id: id, answer: ans };
+      } catch (_) {
+        // allow compact "1:a"
+        const m = s.match(/^\s*(\d+)\s*[:|,;\-]\s*([abcdABCD])\s*$/);
+        if (m) return { student_id: String(m[1]), answer: String(m[2]).toLowerCase() };
+        return null;
+      }
+    }
+
+    async function start() {
+      if (running) return;
+      if (!('BarcodeDetector' in window)) {
+        setStatus('❌ Thiếu BarcodeDetector (hãy dùng Chrome/Edge mới)', false);
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        video.srcObject = stream;
+        await video.play();
+        running = true;
+        setStatus('✅ Đang quét…', true);
+        scanLoop();
+      } catch (e) {
+        console.warn(e);
+        setStatus('❌ Không mở được camera', false);
+      }
+    }
+
+    function stop() {
+      running = false;
+      try { if (video) video.pause(); } catch (_) {}
+      if (stream) {
+        stream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+        stream = null;
+      }
+      setStatus('⏸ Đã dừng', null);
+    }
+
+    async function scanLoop() {
+      const detector = new BarcodeDetector({ formats: ['qr_code'] });
+      while (running) {
+        try {
+          const codes = await detector.detect(video);
+          if (codes && codes.length) {
+            const raw = codes[0]?.rawValue;
+            const parsed = parseQrPayload(raw);
+            if (parsed && currentQuestionId) {
+              const key = String(currentQuestionId) + '::' + String(parsed.student_id);
+              if (!localSeen.has(key)) {
+                localSeen.add(key);
+                socket.emit('qrAnswerScan', {
+                  student_id: parsed.student_id,
+                  answer: parsed.answer,
+                  question_id: currentQuestionId
+                });
+                sent++;
+                elSent.textContent = String(sent);
+                logLine('Đã gửi: ' + JSON.stringify({ student_id: parsed.student_id, answer: parsed.answer, question_id: currentQuestionId }), 'ok');
+              }
+            }
+          }
+        } catch (e) {
+          // ignore transient
+        }
+        await new Promise(r => setTimeout(r, 120));
+      }
+    }
+
+    socket.on('qrAnswerAck', (p) => {
+      if (p && p.ok) return;
+      if (p && p.reason) logLine('Ack: ' + JSON.stringify(p), 'bad');
+    });
+
+    document.getElementById('btnStart').addEventListener('click', start);
+    document.getElementById('btnStop').addEventListener('click', stop);
+
+    // ask current slide
+    setTimeout(() => { try { socket.emit('requestCurrentSlide'); } catch (_) {} }, 200);
+  </script>
+</body>
+</html>

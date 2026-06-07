@@ -1,0 +1,8 @@
+window.questionsData = [
+  `Bài 11. Tạo bài trình chiếu`,
+  //Tiêu đề bài học
+  {
+    text: `Câu hỏi mới`,
+    type: "multiple",
+  }
+];

@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Text 3D / GIF 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Cormorant+Garamond:wght@600;700&family=Lexend:wght@500;700;800&family=Montserrat:wght@600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:light;}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#0b1220;color:#e2e8f0;}
+    .wrap{display:grid;grid-template-columns:2.5fr 5fr 2.5fr;gap:14px;min-height:100vh;padding:14px;box-sizing:border-box;}
+    .panel{background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.18);border-radius:14px;padding:12px;}
+    .title{font-weight:900;font-size:15px;margin:2px 0 10px 0;}
+    .subttl{font-weight:950;font-size:12px;letter-spacing:.2px;color:#e2e8f0;margin:14px 0 8px;opacity:.95;}
+    .subttl:first-of-type{margin-top:4px;}
+    label{display:block;font-weight:800;font-size:12px;color:#cbd5e1;margin:10px 0 6px;}
+    input[type="text"], select, input[type="number"], textarea{width:100%;padding:10px 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.25);background:rgba(2,6,23,0.55);color:#e2e8f0;box-sizing:border-box;font-weight:800;}
+    textarea{resize:vertical;min-height:96px;line-height:1.45;font-family:inherit;}
+    input[type="range"]{width:100%;}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+    button{border:none;border-radius:12px;padding:10px 12px;font-weight:900;cursor:pointer;background:#38bdf8;color:#06121f;}
+    button.secondary{background:rgba(226,232,240,0.14);color:#e2e8f0;border:1px solid rgba(226,232,240,0.18);}
+    button.danger{background:#fb7185;color:#1f0a0e;}
+    button:disabled{opacity:0.5;cursor:not-allowed;}
+    .hint{font-size:12px;color:#94a3b8;line-height:1.45;margin-top:8px;}
+
+    .mid{display:grid;grid-template-rows:minmax(260px, 1fr) auto;gap:14px;min-height:0;}
+    .preview{display:flex;flex-direction:column;gap:10px;min-height:0;}
+    .canvasWrap{flex:1;min-height:240px;background:rgba(2,6,23,0.45);border:1px solid rgba(148,163,184,0.18);border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+    canvas{max-width:100%;max-height:calc(100vh - 80px);}
+    .status{font-size:12px;color:#cbd5e1;min-height:18px;}
+    a{color:#38bdf8;font-weight:900;}
+
+    .is-hidden{display:none !important;}
+    #gifProgressWrap{margin-top:10px;}
+    #gifProgressHead{display:flex;justify-content:space-between;gap:10px;align-items:center;}
+    #gifProgressLabel{font-size:12px;font-weight:900;color:#cbd5e1;}
+    #gifProgressText{font-size:12px;font-weight:900;color:#38bdf8;}
+    #gifProgressTrack{height:10px;border-radius:999px;background:rgba(226,232,240,0.14);overflow:hidden;border:1px solid rgba(226,232,240,0.16);margin-top:8px;}
+    #gifProgressBar{height:100%;width:0%;background:#38bdf8;}
+
+    .helpText{font-size:11px;color:#94a3b8;line-height:1.35;margin-top:6px;}
+    .mt10{margin-top:10px;}
+    .mt0{margin:0;}
+    .mt22{margin-top:22px;}
+    .subttl-tight{margin-top:10px;}
+
+    details{border:1px solid rgba(148,163,184,0.16);border-radius:12px;background:rgba(2,6,23,0.25);padding:8px 10px;margin-top:10px;}
+    summary{cursor:pointer;list-style:none;font-weight:900;font-size:12px;color:#cbd5e1;}
+    summary::-webkit-details-marker{display:none;}
+    .divider{height:1px;background:rgba(148,163,184,0.14);margin:12px 0;}
+
+    .gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+    .tile{display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:left;padding:10px;border-radius:12px;
+      background:rgba(2,6,23,0.45);border:1px solid rgba(148,163,184,0.18);color:#e2e8f0;cursor:pointer;}
+    .tile:hover{border-color:rgba(56,189,248,0.55);}
+    .tile.is-active{border-color:rgba(56,189,248,0.90);box-shadow:0 0 0 1px rgba(56,189,248,0.28) inset;}
+    .tile canvas{width:100%;height:70px;border-radius:10px;background:rgba(15,23,42,0.35);border:1px solid rgba(148,163,184,0.14);}
+    .tileHead{display:flex;justify-content:space-between;gap:10px;align-items:center;}
+    .tileName{font-weight:900;font-size:12px;line-height:1.2;}
+    .badge{font-size:10px;font-weight:900;color:#06121f;background:#38bdf8;padding:2px 8px;border-radius:999px;}
+    .badge.secondary{background:rgba(226,232,240,0.14);color:#e2e8f0;border:1px solid rgba(226,232,240,0.18);}
+
+    .toggle{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;
+      background:rgba(2,6,23,0.45);border:1px solid rgba(148,163,184,0.18);color:#e2e8f0;font-weight:900;font-size:12px;}
+    .toggle input{accent-color:#38bdf8;}
+
+    .imgThumb{width:100%;max-height:160px;object-fit:contain;border-radius:12px;border:1px solid rgba(148,163,184,0.18);background:rgba(2,6,23,0.35);}
+
+    .effectsGrid{display:grid;grid-template-columns:1fr;gap:12px;}
+    .fxSlot{padding:0;}
+    .fxSlot .fxAmtLabel{margin-top:8px;}
+
+    .sliderRow{display:grid;grid-template-columns:36px 1fr 36px 64px;gap:8px;align-items:center;margin-top:6px;}
+    .sliderBtn{height:34px;border-radius:10px;border:1px solid rgba(226,232,240,0.18);background:rgba(226,232,240,0.10);color:#e2e8f0;font-weight:900;cursor:pointer;}
+    .sliderBtn:disabled{opacity:.45;cursor:not-allowed;}
+    .sliderVal{font-weight:950;font-size:12px;color:#e2e8f0;text-align:right;}
+    input[type="range"].slider{width:100%;}
+
+    .leftHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+    .leftSub{font-size:12px;color:#94a3b8;line-height:1.35;margin:6px 0 10px;}
+    .leftScroll{overflow:auto;max-height:calc(100vh - 110px);padding-right:6px;}
+    .presetGroup{margin-bottom:10px;}
+    .presetGroup summary{font-size:12px;font-weight:950;}
+    .presetList{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+    .presetBtn{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;text-align:left;padding:8px 8px;border-radius:12px;
+      background:rgba(2,6,23,0.45);border:1px solid rgba(148,163,184,0.18);color:#e2e8f0;cursor:pointer;font-weight:900;}
+    .presetBtn:hover{border-color:rgba(56,189,248,0.55);}
+    .presetBtn.is-active{border-color:rgba(56,189,248,0.85);box-shadow:0 0 0 1px rgba(56,189,248,0.35) inset;}
+    .presetThumb{width:110px;height:44px;flex:0 0 auto;border-radius:10px;overflow:hidden;border:1px solid rgba(148,163,184,0.18);background:rgba(2,6,23,0.35);}
+    .presetName{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .presetMeta{display:flex;gap:6px;align-items:center;flex:0 0 auto;}
+
+    .controls{overflow:auto;max-height:calc(100vh - 40px);}
+    .convert{overflow:auto;max-height:calc(100vh - 360px);}
+
+    .intro-preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .intro-preset-card{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;border:1px solid rgba(148,163,184,0.18);background:linear-gradient(180deg,rgba(15,23,42,0.95),rgba(8,15,30,0.92));color:#e2e8f0;cursor:pointer;text-align:left;box-shadow:0 10px 24px rgba(2,6,23,0.16);}
+    .intro-preset-card:hover{border-color:rgba(56,189,248,0.72);transform:translateY(-1px);}
+    .intro-preset-card.is-active{border-color:#38bdf8;box-shadow:0 0 0 1px rgba(56,189,248,0.28) inset,0 12px 32px rgba(14,165,233,0.18);}
+    .intro-preset-name{font-size:12px;font-weight:900;line-height:1.2;}
+    .intro-preset-meta{font-size:11px;color:#94a3b8;line-height:1.35;}
+    .intro-preset-swatch{height:66px;border-radius:12px;border:1px solid rgba(148,163,184,0.14);background:linear-gradient(135deg,#13203e 0%,#091224 48%,#17335a 100%);position:relative;overflow:hidden;}
+    .intro-preset-swatch::before{content:'';position:absolute;inset:12px auto auto 12px;width:58%;height:18px;border-radius:999px;background:rgba(255,255,255,0.88);box-shadow:0 0 26px rgba(255,255,255,0.18);}
+    .intro-preset-swatch::after{content:'';position:absolute;right:10px;bottom:10px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,0.28),rgba(56,189,248,0) 72%);}
+    .intro-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .intro-note{font-size:11px;color:#94a3b8;line-height:1.45;margin-top:8px;}
+    .intro-mini{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+    .intro-surface{padding:10px;border-radius:12px;border:1px solid rgba(148,163,184,0.16);background:rgba(2,6,23,0.28);margin-top:10px;}
+    .intro-surface .subttl{margin-top:0;}
+    .intro-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+    .intro-badge{padding:4px 8px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.22);color:#bae6fd;font-size:10px;font-weight:900;letter-spacing:.2px;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel" aria-label="Chọn đối tượng">
+      <div class="leftHead">
+        <div class="title">Đối tượng</div>
+      </div>
+      <div class="leftScroll">
+        <details id="leftText" class="presetGroup" open>
+          <summary data-mode="text">Chữ 3D</summary>
+          <div class="helpText">Bấm mẫu để xem trước và áp dụng.</div>
+          <div id="presetListText" class="presetList" aria-label="Mẫu chữ 3D"></div>
+        </details>
+
+        <details id="leftImage" class="presetGroup" open>
+          <summary data-mode="image">Ảnh 3D</summary>
+          <div class="helpText">Bấm mẫu để xem trước và áp dụng.</div>
+          <div id="presetListImage" class="presetList" aria-label="Mẫu ảnh 3D"></div>
+        </details>
+
+        <details id="leftIntro" class="presetGroup" open>
+          <summary data-mode="intro">Video intro</summary>
+          <div class="helpText">Thiết kế intro và chèn WEBM. Mở mục này để tự bật các công cụ liên quan.</div>
+
+          <div id="leftIntroTools" class="is-hidden">
+            <div class="subttl subttl-tight">Hiệu ứng</div>
+
+            <select id="intro_effectTitle" class="is-hidden" aria-hidden="true"></select>
+            <select id="intro_effectSub" class="is-hidden" aria-hidden="true"></select>
+            <select id="intro_effectBg" class="is-hidden" aria-hidden="true"></select>
+
+            <div class="btns">
+              <button id="intro_fxTargetTitle" class="secondary" type="button" data-target="title">Tiêu đề: <b id="intro_curFxTitle">Fade</b></button>
+              <button id="intro_fxTargetSub" class="secondary" type="button" data-target="sub">Phụ đề: <b id="intro_curFxSub">Fade</b></button>
+              <button id="intro_fxTargetBg" class="secondary" type="button" data-target="bg">Nền: <b id="intro_curFxBg">Fade</b></button>
+            </div>
+
+            <div id="intro_effectList" class="gallery" aria-label="Danh sách hiệu ứng"></div>
+
+            <div class="btns">
+              <label class="toggle mt0"><input id="intro_fxOnTitle" type="checkbox" checked /> Tiêu đề</label>
+              <label class="toggle mt0"><input id="intro_fxOnSub" type="checkbox" checked /> Phụ đề</label>
+              <label class="toggle mt0"><input id="intro_fxOnBg" type="checkbox" /> Nền</label>
+            </div>
+
+            <div class="divider"></div>
+            <div class="subttl">Chỉnh sửa media</div>
+            <div class="btns">
+              <button id="intro_openMediaEditor" class="secondary" type="button">Media Editor (Trim)</button>
+            </div>
+            <div class="helpText">Mở công cụ cắt video / mp3: /tools/media-editor.html</div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="mid">
+      <div class="preview panel">
+        <div class="title">Xem trước</div>
+        <div class="canvasWrap">
+          <canvas id="cv" width="1200" height="600"></canvas>
+          <canvas id="cvIntro" class="is-hidden" width="1280" height="720"></canvas>
+        </div>
+      </div>
+
+      <div class="panel convert" aria-label="Công cụ chuyển đổi">
+        <div class="title">Chuyển đổi</div>
+        <div class="btns">
+          <button id="btnPng">Tạo PNG</button>
+          <button id="btnInsertPng" class="secondary" disabled>Chèn PNG</button>
+          <button id="btnInsertPngBg" class="secondary" disabled>Chèn làm nền</button>
+          <button id="btnGif" class="secondary">Tạo GIF</button>
+          <button id="btnInsertGif" class="secondary is-hidden" disabled>Chèn GIF</button>
+          <button id="btnInsertGifBg" class="secondary is-hidden" disabled>Chèn làm nền</button>
+          <button id="btnWebm" class="secondary is-hidden">Tạo WEBM</button>
+          <button id="btnInsertWebm" class="secondary is-hidden" disabled>Chèn WEBM</button>
+          <button id="btnInsertWebmBg" class="secondary is-hidden" disabled>Chèn làm nền</button>
+          <button id="btnClose" class="danger">Đóng</button>
+        </div>
+
+        <div class="hint">
+          - GIF sẽ tải thư viện mã hoá khi bấm <b>Tạo GIF</b>.
+        </div>
+
+        <div class="status" id="status"></div>
+        <div id="gifProgressWrap" class="is-hidden">
+          <div id="gifProgressHead">
+            <div id="gifProgressLabel">Tiến trình tạo GIF</div>
+            <div id="gifProgressText">0%</div>
+          </div>
+          <div id="gifProgressTrack">
+            <div id="gifProgressBar"></div>
+          </div>
+        </div>
+        <div class="status" id="download"></div>
+      </div>
+    </div>
+
+    <div class="panel controls" aria-label="Tùy chọn cài đặt">
+        <!-- Keep old preset controls hidden for backward compatibility; the left list is the main UI now -->
+        <select id="preset" class="is-hidden" aria-hidden="true"><option value="">(Chọn mẫu…)</option></select>
+        <div id="presetGallery" class="is-hidden" aria-hidden="true"></div>
+
+        <!-- Source mode is now driven from the left panel; keep the select for logic compatibility -->
+        <select id="sourceMode" class="is-hidden" aria-hidden="true">
+          <option value="text" selected>text</option>
+          <option value="image">image</option>
+        </select>
+
+        <div id="panelText3dControls">
+        <details open>
+          <summary class="subttl">Nội dung</summary>
+          <div id="imageBox" class="is-hidden">
+            <label for="imgFile">Chọn ảnh</label>
+            <input id="imgFile" type="file" accept="image/*" title="Chọn ảnh" aria-label="Chọn ảnh" />
+            <img id="imgThumb" class="imgThumb mt10 is-hidden" alt="Ảnh đã chọn" />
+            <div class="btns mt10">
+              <button id="btnClearImg" class="secondary" type="button">Bỏ ảnh</button>
+            </div>
+            <div class="helpText">Dùng ảnh PNG/JPG. Khi chọn “Trong suốt”, màu #ff00ff trong ảnh có thể bị trong suốt.</div>
+          </div>
+
+          <div id="textBox">
+            <label for="txt">Văn bản</label>
+            <input id="txt" type="text" value="CHỮ 3D" placeholder="Nhập chữ…" title="Văn bản" />
+          </div>
+        </details>
+
+        <div class="divider"></div>
+        <details open>
+          <summary class="subttl">Kiểu 3D</summary>
+        <div class="row">
+          <div>
+            <label for="sizeRange">Cỡ chữ</label>
+            <div class="sliderRow" aria-label="Cỡ chữ">
+              <button id="sizeMinus" class="sliderBtn" type="button">−</button>
+              <input id="sizeRange" class="slider" type="range" min="48" max="240" step="1" />
+              <button id="sizePlus" class="sliderBtn" type="button">+</button>
+              <div id="sizeVal" class="sliderVal">120</div>
+            </div>
+            <select id="size" class="is-hidden" title="Cỡ chữ" aria-label="Cỡ chữ">
+              <option value="48">48</option>
+              <option value="64">64</option>
+              <option value="80">80</option>
+              <option value="96">96</option>
+              <option value="120" selected>120</option>
+              <option value="144">144</option>
+              <option value="168">168</option>
+              <option value="200">200</option>
+              <option value="240">240</option>
+            </select>
+          </div>
+          <div>
+            <label for="depthRange">Độ dày (depth)</label>
+            <div class="sliderRow" aria-label="Độ dày">
+              <button id="depthMinus" class="sliderBtn" type="button">−</button>
+              <input id="depthRange" class="slider" type="range" min="0" max="80" step="1" />
+              <button id="depthPlus" class="sliderBtn" type="button">+</button>
+              <div id="depthVal" class="sliderVal">20</div>
+            </div>
+            <select id="depth" class="is-hidden" title="Độ dày" aria-label="Độ dày">
+              <option value="0">0</option>
+              <option value="8">8</option>
+              <option value="12">12</option>
+              <option value="16">16</option>
+              <option value="20" selected>20</option>
+              <option value="24">24</option>
+              <option value="32">32</option>
+              <option value="40">40</option>
+              <option value="50">50</option>
+              <option value="60">60</option>
+              <option value="80">80</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="color">Màu chữ</label>
+            <input id="color" type="color" value="#ffffff" title="Màu chữ" />
+          </div>
+          <div>
+            <label for="edge">Màu cạnh (extrude)</label>
+            <input id="edge" type="color" value="#0ea5e9" title="Màu cạnh" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="font">Font</label>
+            <select id="font" title="Font" aria-label="Font">
+              <option value="Impact, Haettenschweiler, 'Arial Black', sans-serif">Impact</option>
+              <option value="'Segoe UI', Tahoma, Arial, sans-serif" selected>Segoe UI</option>
+              <option value="Arial Black, Arial, sans-serif">Arial Black</option>
+              <option value="'Times New Roman', serif">Times</option>
+            </select>
+          </div>
+          <div>
+            <label for="shadowRange">Đổ bóng</label>
+            <div class="sliderRow" aria-label="Đổ bóng">
+              <button id="shadowMinus" class="sliderBtn" type="button">−</button>
+              <input id="shadowRange" class="slider" type="range" min="0" max="40" step="1" />
+              <button id="shadowPlus" class="sliderBtn" type="button">+</button>
+              <div id="shadowVal" class="sliderVal">16</div>
+            </div>
+            <select id="shadow" class="is-hidden" title="Đổ bóng" aria-label="Đổ bóng">
+              <option value="0">0</option>
+              <option value="6">6</option>
+              <option value="10">10</option>
+              <option value="16" selected>16</option>
+              <option value="22">22</option>
+              <option value="30">30</option>
+              <option value="40">40</option>
+            </select>
+          </div>
+        </div>
+
+        </details>
+
+        <div class="divider"></div>
+        <details open>
+          <summary class="subttl">Hiệu ứng</summary>
+        <div class="effectsGrid" aria-label="Hiệu ứng (có thể kết hợp)">
+          <div class="fxSlot" aria-label="Hiệu ứng 1">
+            <label for="fx1">Hiệu ứng 1</label>
+            <select id="fx1" title="Hiệu ứng 1" aria-label="Hiệu ứng 1"></select>
+
+            <label class="fxAmtLabel" for="fx1AmtRange">Mức</label>
+            <div class="sliderRow" aria-label="Mức hiệu ứng 1">
+              <button id="fx1AmtMinus" class="sliderBtn" type="button">−</button>
+              <input id="fx1AmtRange" class="slider" type="range" min="0" max="100" step="1" />
+              <button id="fx1AmtPlus" class="sliderBtn" type="button">+</button>
+              <div id="fx1AmtVal" class="sliderVal">0</div>
+            </div>
+            <select id="fx1Amt" class="is-hidden" title="Mức hiệu ứng 1" aria-label="Mức hiệu ứng 1"></select>
+          </div>
+
+          <div class="fxSlot" aria-label="Hiệu ứng 2">
+            <label for="fx2">Hiệu ứng 2</label>
+            <select id="fx2" title="Hiệu ứng 2" aria-label="Hiệu ứng 2"></select>
+
+            <label class="fxAmtLabel" for="fx2AmtRange">Mức</label>
+            <div class="sliderRow" aria-label="Mức hiệu ứng 2">
+              <button id="fx2AmtMinus" class="sliderBtn" type="button">−</button>
+              <input id="fx2AmtRange" class="slider" type="range" min="0" max="100" step="1" />
+              <button id="fx2AmtPlus" class="sliderBtn" type="button">+</button>
+              <div id="fx2AmtVal" class="sliderVal">0</div>
+            </div>
+            <select id="fx2Amt" class="is-hidden" title="Mức hiệu ứng 2" aria-label="Mức hiệu ứng 2"></select>
+          </div>
+
+          <div class="fxSlot" aria-label="Hiệu ứng 3">
+            <label for="fx3">Hiệu ứng 3</label>
+            <select id="fx3" title="Hiệu ứng 3" aria-label="Hiệu ứng 3"></select>
+
+            <label class="fxAmtLabel" for="fx3AmtRange">Mức</label>
+            <div class="sliderRow" aria-label="Mức hiệu ứng 3">
+              <button id="fx3AmtMinus" class="sliderBtn" type="button">−</button>
+              <input id="fx3AmtRange" class="slider" type="range" min="0" max="100" step="1" />
+              <button id="fx3AmtPlus" class="sliderBtn" type="button">+</button>
+              <div id="fx3AmtVal" class="sliderVal">0</div>
+            </div>
+            <select id="fx3Amt" class="is-hidden" title="Mức hiệu ứng 3" aria-label="Mức hiệu ứng 3"></select>
+          </div>
+        </div>
+        <div class="helpText">Có thể kết hợp nhiều hiệu ứng cho 1 đối tượng (chữ hoặc ảnh). Màu viền sẽ dùng cho Glow/Outline.</div>
+
+        </details>
+
+        <details open>
+          <summary class="subttl">GIF</summary>
+          <label for="wobbleRange">GIF: độ nghiêng 3D (0 = tắt)</label>
+          <div class="sliderRow" aria-label="Độ nghiêng 3D">
+            <button id="wobbleMinus" class="sliderBtn" type="button">−</button>
+            <input id="wobbleRange" class="slider" type="range" min="0" max="18" step="1" />
+            <button id="wobblePlus" class="sliderBtn" type="button">+</button>
+            <div id="wobbleVal" class="sliderVal">10</div>
+          </div>
+          <select id="wobble" class="is-hidden" title="Độ nghiêng 3D" aria-label="Độ nghiêng 3D">
+            <option value="0">0 (tắt)</option>
+            <option value="4">4</option>
+            <option value="6">6</option>
+            <option value="8">8</option>
+            <option value="10" selected>10</option>
+            <option value="12">12</option>
+            <option value="14">14</option>
+            <option value="16">16</option>
+            <option value="18">18</option>
+          </select>
+
+          <div class="row">
+            <div>
+              <label for="gifBgMode">Nền GIF</label>
+              <select id="gifBgMode" title="Nền GIF" aria-label="Nền GIF">
+                <option value="transparent" selected>Trong suốt</option>
+                <option value="solid">Màu nền</option>
+              </select>
+              <div class="helpText">Trong suốt phù hợp khi chèn lên slide có nền/ảnh.</div>
+            </div>
+            <div>
+              <label for="gifBgColor">Màu nền GIF</label>
+              <input id="gifBgColor" type="color" value="#000000" title="Màu nền GIF" />
+            </div>
+          </div>
+        </details>
+
+        </div>
+
+        <div id="panelIntroControls" class="is-hidden">
+          <details open>
+            <summary class="subttl">Intro</summary>
+            <div class="helpText">Thiết kế intro ngay trong giao diện này. Kết quả xuất ra WEBM để chèn vào slide.</div>
+            <div class="intro-badges">
+              <span class="intro-badge">Preset chuyên nghiệp</span>
+              <span class="intro-badge">Font đẹp</span>
+              <span class="intro-badge">Nền lung linh</span>
+              <span class="intro-badge">Hiệu ứng nhiều lớp</span>
+            </div>
+          </details>
+
+          <details open>
+            <summary class="subttl">Mẫu nhanh</summary>
+            <div id="intro_presetList" class="intro-preset-grid" aria-label="Mẫu intro nhanh"></div>
+            <div class="intro-note">Chọn mẫu để lấy nhanh bố cục, màu, font, hiệu ứng và nền chuyên nghiệp rồi tiếp tục chỉnh tay.</div>
+          </details>
+
+          <details open>
+            <summary class="subttl">Loại intro</summary>
+            <label for="intro_introType">Chọn loại</label>
+            <select id="intro_introType">
+              <option value="text" selected>Text intro</option>
+              <option value="video">Video intro (overlay chữ)</option>
+            </select>
+
+            <div id="intro_videoBox" class="is-hidden">
+              <label for="intro_videoFile">Chọn video nền</label>
+              <input id="intro_videoFile" type="file" accept="video/*" />
+              <div class="helpText">Ghi chú: WEBM xuất ra hiện chưa kèm âm thanh.</div>
+            </div>
+          </details>
+
+          <details open>
+            <summary class="subttl">Nội dung</summary>
+            <label for="intro_titleText">Tiêu đề</label>
+            <input id="intro_titleText" type="text" value="BÀI HỌC" />
+
+            <label for="intro_subText">Phụ đề</label>
+            <input id="intro_subText" type="text" value="Chào mừng các em" />
+
+            <div class="row">
+              <div>
+                <label for="intro_titleColor">Màu chữ</label>
+                <input id="intro_titleColor" type="color" value="#ffffff" />
+              </div>
+              <div>
+                <label for="intro_accentColor">Màu nhấn</label>
+                <input id="intro_accentColor" type="color" value="#38bdf8" />
+              </div>
+            </div>
+          </details>
+
+          <details open>
+            <summary class="subttl">Phong cách</summary>
+            <div class="intro-two">
+              <div>
+                <label for="intro_theme">Tông màu</label>
+                <select id="intro_theme">
+                  <option value="aurora" selected>Aurora xanh ngọc</option>
+                  <option value="sunrise">Sunrise cam vàng</option>
+                  <option value="royal">Royal xanh đêm</option>
+                  <option value="rose">Rose hồng sáng</option>
+                  <option value="forest">Forest xanh lá sang</option>
+                </select>
+              </div>
+              <div>
+                <label for="intro_titleStyle">Kiểu tiêu đề</label>
+                <select id="intro_titleStyle">
+                  <option value="glow" selected>Glow sang trọng</option>
+                  <option value="glass">Glass mờ</option>
+                  <option value="outline">Outline nổi</option>
+                  <option value="solid">Solid mạnh</option>
+                  <option value="cinema">Cinema spotlight</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="intro-two">
+              <div>
+                <label for="intro_titleFont">Font tiêu đề</label>
+                <select id="intro_titleFont">
+                  <option value="'Montserrat', 'Be Vietnam Pro', 'Segoe UI', sans-serif" selected>Montserrat Bold</option>
+                  <option value="'Be Vietnam Pro', 'Segoe UI', sans-serif">Be Vietnam Pro</option>
+                  <option value="'Lexend', 'Segoe UI', sans-serif">Lexend</option>
+                  <option value="'Space Grotesk', 'Segoe UI', sans-serif">Space Grotesk</option>
+                  <option value="'Cormorant Garamond', 'Times New Roman', serif">Cormorant Garamond</option>
+                </select>
+              </div>
+              <div>
+                <label for="intro_subFont">Font phụ đề</label>
+                <select id="intro_subFont">
+                  <option value="'Be Vietnam Pro', 'Segoe UI', sans-serif" selected>Be Vietnam Pro</option>
+                  <option value="'Montserrat', 'Segoe UI', sans-serif">Montserrat</option>
+                  <option value="'Lexend', 'Segoe UI', sans-serif">Lexend</option>
+                  <option value="'Space Grotesk', 'Segoe UI', sans-serif">Space Grotesk</option>
+                  <option value="'Cormorant Garamond', 'Times New Roman', serif">Cormorant Garamond</option>
+                </select>
+              </div>
+            </div>
+          </details>
+
+          <details open>
+            <summary class="subttl">Không gian</summary>
+            <div class="intro-two">
+              <div>
+                <label for="intro_bgStyle">Kiểu nền</label>
+                <select id="intro_bgStyle">
+                  <option value="aurora" selected>Aurora gradient</option>
+                  <option value="spotlight">Spotlight sân khấu</option>
+                  <option value="mesh">Mesh mềm</option>
+                  <option value="grid">Grid công nghệ</option>
+                  <option value="plain">Tối tối giản</option>
+                </select>
+              </div>
+              <div>
+                <label for="intro_overlayStyle">Lớp phủ</label>
+                <select id="intro_overlayStyle">
+                  <option value="softGlow" selected>Soft glow</option>
+                  <option value="rays">Light rays</option>
+                  <option value="glass">Glass veil</option>
+                  <option value="none">Tắt</option>
+                </select>
+              </div>
+            </div>
+            <div class="intro-mini">
+              <div>
+                <label for="intro_particleLevel">Hạt sáng</label>
+                <select id="intro_particleLevel">
+                  <option value="0">Tắt</option>
+                  <option value="1">Nhẹ</option>
+                  <option value="2" selected>Vừa</option>
+                  <option value="3">Nhiều</option>
+                </select>
+              </div>
+              <div>
+                <label for="intro_glowLevel">Độ phát sáng</label>
+                <select id="intro_glowLevel">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2" selected>2</option>
+                  <option value="3">3</option>
+                </select>
+              </div>
+              <div>
+                <label for="intro_vignetteLevel">Viền tối</label>
+                <select id="intro_vignetteLevel">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2" selected>2</option>
+                  <option value="3">3</option>
+                </select>
+              </div>
+            </div>
+            <div class="intro-note">Nền và lớp phủ chỉ ảnh hưởng phần intro, không đổi luồng chèn WEBM.</div>
+          </details>
+
+          <details open>
+            <summary class="subttl">Đối tượng</summary>
+            <div class="row">
+              <div>
+                <label for="intro_shapeType">Thêm đối tượng</label>
+                <select id="intro_shapeType">
+                  <option value="textbox">Textbox</option>
+                  <option value="rect" selected>Hình chữ nhật</option>
+                  <option value="roundRect">Chữ nhật bo góc</option>
+                  <option value="circle">Hình tròn</option>
+                  <option value="triangle">Tam giác</option>
+                  <option value="star">Ngôi sao</option>
+                </select>
+              </div>
+              <div class="btns mt22">
+                <button id="intro_btnAddShape" type="button">+ Thêm</button>
+              </div>
+            </div>
+
+            <div id="intro_objectList" class="presetList" aria-label="Danh sách đối tượng"></div>
+
+            <div class="btns">
+              <button id="intro_btnObjUp" class="secondary" type="button" disabled>▲ Lên</button>
+              <button id="intro_btnObjDown" class="secondary" type="button" disabled>▼ Xuống</button>
+              <button id="intro_btnDeleteObj" class="danger" type="button" disabled>Xóa</button>
+            </div>
+
+            <div id="intro_objProps" aria-label="Thuộc tính đối tượng"></div>
+
+            <div class="btns" aria-label="Căn chỉnh nhanh">
+              <button id="intro_btnAlignLeft" class="secondary" type="button">Căn trái</button>
+              <button id="intro_btnAlignCenterX" class="secondary" type="button">Giữa ngang</button>
+              <button id="intro_btnAlignRight" class="secondary" type="button">Căn phải</button>
+              <button id="intro_btnAlignTop" class="secondary" type="button">Căn trên</button>
+              <button id="intro_btnAlignCenterY" class="secondary" type="button">Giữa dọc</button>
+              <button id="intro_btnAlignBottom" class="secondary" type="button">Căn dưới</button>
+            </div>
+          </details>
+
+          <details open>
+            <summary class="subttl">Xuất WEBM</summary>
+            <div class="row">
+              <div>
+                <label for="intro_duration">Thời lượng (giây)</label>
+                <select id="intro_duration">
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="5">5</option>
+                  <option value="8">8</option>
+                </select>
+              </div>
+              <div>
+                <label for="intro_fps">FPS</label>
+                <select id="intro_fps">
+                  <option value="24" selected>24</option>
+                  <option value="30">30</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="intro_bgMode">Nền</label>
+                <select id="intro_bgMode">
+                  <option value="transparent" selected>Trong suốt</option>
+                  <option value="solid">Màu nền</option>
+                </select>
+              </div>
+              <div>
+                <label for="intro_bgColor">Màu nền</label>
+                <input id="intro_bgColor" type="color" value="#0b1220" />
+              </div>
+            </div>
+
+            <div class="helpText">Bấm <b>Tạo WEBM</b> ở khung “Chuyển đổi”.</div>
+          </details>
+        </div>
+
+    </div>
+  </div>
+
+  <script src="/tools/text3d.js"></script>
+  <script src="/tools/intro-embed.js"></script>
+</body>
+</html>

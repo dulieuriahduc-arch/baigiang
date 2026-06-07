@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Điều khiển trình chiếu</title>
+  <link rel="stylesheet" href="/node_modules/katex/dist/katex.min.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; background:#0f172a; color:#e2e8f0;}
+    .app{min-height:100vh; display:flex; flex-direction:column; padding:14px; gap:12px;}
+    .header{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+    .title{font-weight:800; font-size:18px;}
+    .status{font-size:12px; color:#cbd5e1;}
+    .preview{flex:1; min-height:55vh; background:#111827; border:1px solid rgba(148,163,184,0.35); border-radius:14px; padding:8px; position:relative;}
+    #controlPreview{position:absolute; inset:8px; overflow:hidden; background:#fff; border-radius:12px; color:#0f172a;}
+    .controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center;}
+    .btn{padding:10px 14px; border-radius:10px; border:1px solid rgba(148,163,184,0.6); background:#1f2937; color:#e2e8f0; font-weight:800; cursor:pointer;}
+    .btn.primary{background:#3b82f6; border-color:#3b82f6;}
+    .btn.warn{background:#f59e0b; border-color:#f59e0b;}
+    .counter{font-weight:800; color:#93c5fd; min-width:88px; text-align:center;}
+    .modal{position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center; z-index:1000; padding:16px;}
+    .modal.show{display:flex;}
+    .modal-card{width:min(520px,96vw); background:#fff; color:#0f172a; border-radius:12px; padding:16px;}
+    .modal-title{font-weight:800; margin-bottom:8px;}
+    .modal-row{margin:8px 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+    .modal-row select{padding:6px 8px; border-radius:8px; border:1px solid #cbd5e1; min-width:180px;}
+    .modal-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:12px;}
+    .modal-actions button{padding:8px 12px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; font-weight:800;}
+    .modal-actions .primary{background:#3b82f6; border-color:#3b82f6; color:#fff;}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title" id="controlLessonTitle">Bài giảng</div>
+      <div class="status" id="controlStatus"></div>
+    </div>
+    <div class="preview">
+      <div id="controlPreview"></div>
+    </div>
+    <div class="timeline" id="controlTimeline">
+      <div id="timelineBar" style="height:8px; background:#3b82f6; border-radius:6px; width:0%; transition:width 0.3s;"></div>
+      <div id="timelineEvents" style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; font-size:12px; color:#cbd5e1;"></div>
+    </div>
+    
+    <div class="controls">
+      <button class="btn" id="controlCamera">📷 Camera</button>
+      <button class="btn warn" id="controlReveal">Xem đáp án</button>
+    </div>
+    <div class="controls">
+      <button class="btn" id="controlPrev">◀ Lùi</button>
+      <div class="counter" id="controlSlideCounter">0 / 0</div>
+      <button class="btn primary" id="controlNext">Tiến ▶</button>
+    </div>
+  </div>
+
+  <div class="modal" id="controlCameraModal">
+    <div class="modal-card">
+      <div class="modal-title">📷 Gửi ảnh/video bài làm</div>
+      <div class="modal-row">
+        <label>Gửi theo:</label>
+        <select id="controlTargetType">
+          <option value="student">Cá nhân</option>
+          <option value="group">Nhóm</option>
+        </select>
+      </div>
+      <div class="modal-row">
+        <label>Đối tượng:</label>
+        <select id="controlTargetSelect"></select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="controlCameraCancel">Hủy</button>
+        <button type="button" class="primary" id="controlCameraPick">Chụp/Quay</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script src="/modules/media-utils.js"></script>
+  <script src="/modules/slide-layout.js"></script>
+  <script src="/modules/slide-transition.js"></script>
+  <script src="/modules/slide-text-style.js"></script>
+  <script src="/modules/slide-infor.js"></script>
+  <script src="/modules/mindmap-interactive.js"></script>
+  <script src="/modules/slide-infor-present.js"></script>
+  <!-- Load question type form modules BEFORE question-type-modules.js -->
+  <script src="/modules/question-types/load-all.js"></script>
+  <script src="/modules/question-type-modules.js?v=20260120_1"></script>
+  <script src="/modules/control/control-core.js"></script>
+  <script src="/modules/control/control-ui.js"></script>
+<script>
+// Debug: check modules loaded
+console.log('[control.html] Modules loaded:', {
+  SlideInfor: !!window.SlideInfor,
+  SlideInforPresent: !!window.SlideInforPresent,
+  MindmapInteractive: !!window.MindmapInteractive,
+  ControlCore: !!window.ControlCore,
+  ControlUI: !!window.ControlUI
+});
+
+// Timeline logic
+const timelineBar = document.getElementById('timelineBar');
+const timelineEvents = document.getElementById('timelineEvents');
+let timelineData = [];
+
+function updateTimelineBar(percent) {
+  if (timelineBar) timelineBar.style.width = Math.max(0, Math.min(100, percent)) + '%';
+}
+
+function addTimelineEvent(type, detail) {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  timelineData.push({ type, detail, time: timeStr });
+  renderTimelineEvents();
+}
+
+function renderTimelineEvents() {
+  if (!timelineEvents) return;
+  timelineEvents.innerHTML = timelineData.slice(-8).map(ev => {
+    let icon = '⏺️';
+    if (ev.type === 'slide') icon = '📄';
+    if (ev.type === 'reveal') icon = '👀';
+    if (ev.type === 'media') icon = '📷';
+    if (ev.type === 'loading') icon = '⏳';
+    if (ev.type === 'success') icon = '✅';
+    return `<span style="background:#1e293b; border-radius:6px; padding:2px 8px;">${icon} ${ev.detail} <span style="color:#94a3b8;">${ev.time}</span></span>`;
+  }).join(' ');
+}
+
+function getSlidesArray() {
+  if (window.ControlCore && typeof window.ControlCore.getSlides === 'function') {
+    const s = window.ControlCore.getSlides();
+    if (Array.isArray(s)) return s;
+  }
+  return [];
+}
+
+function getCurrentIdx() {
+  if (window.ControlCore && typeof window.ControlCore.getCurrentSlide === 'function') {
+    return window.ControlCore.getCurrentSlide() || 1;
+  }
+  return 1;
+}
+
+// Hook vào các sự kiện của ControlCore sau khi module đã load
+document.addEventListener('DOMContentLoaded', function() {
+  // Đợi ControlCore init xong
+  const waitForCore = setInterval(() => {
+    if (window.ControlCore && window.ControlCore.onSlideChange) {
+      clearInterval(waitForCore);
+      setupTimelineHooks();
+    }
+  }, 100);
+
+  // Fallback sau 5s
+  setTimeout(() => clearInterval(waitForCore), 5000);
+});
+
+function setupTimelineHooks() {
+  // Hook onSlideChange - khi slide đã chuyển thành công trên teacher
+  const origOnSlideChange = window.ControlCore.onSlideChange;
+  window.ControlCore.onSlideChange = function(idx) {
+    const slides = getSlidesArray();
+    let percent = 0;
+    if (slides.length > 1) {
+      percent = Math.round((idx - 1) * 100 / (slides.length - 1));
+    }
+    updateTimelineBar(percent);
+    addTimelineEvent('success', `Đã chuyển slide ${idx}`);
+    if (origOnSlideChange) origOnSlideChange(idx);
+  };
+
+  // Hook navigate - khi bắt đầu chuyển slide từ control
+  const origNavigate = window.ControlCore.navigate;
+  window.ControlCore.navigate = function(delta) {
+    const slides = getSlidesArray();
+    const currentIdx = getCurrentIdx();
+    let next = 1;
+    if (slides.length > 0) {
+      next = Math.max(1, Math.min(slides.length, Number(currentIdx) + delta));
+    }
+    addTimelineEvent('loading', `Đang tải slide ${next}...`);
+    if (origNavigate) origNavigate(delta);
+  };
+
+  // Hook revealAnswer
+  const origRevealAnswer = window.ControlCore.revealAnswer;
+  window.ControlCore.revealAnswer = function() {
+    addTimelineEvent('reveal', 'Xem đáp án');
+    if (origRevealAnswer) origRevealAnswer();
+  };
+
+  // Hook captureMedia
+  const origCaptureMedia = window.ControlCore.captureMedia;
+  window.ControlCore.captureMedia = async function(file, target) {
+    addTimelineEvent('media', 'Gửi ảnh/video');
+    return origCaptureMedia ? await origCaptureMedia(file, target) : { ok: false };
+  };
+
+  // Khởi tạo timeline với trạng thái hiện tại
+  const slides = getSlidesArray();
+  const idx = getCurrentIdx();
+  let percent = 0;
+  if (slides.length > 1) {
+    percent = Math.round((idx - 1) * 100 / (slides.length - 1));
+  }
+  updateTimelineBar(percent);
+  addTimelineEvent('slide', `Slide ${idx}`);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+HE THONG PHAT TRIEN TU ANH MAU (DINH HUONG KY THUAT + TINH NANG)
+Phien ban: 1.0
+Ngay tao: 2026-05-15
+Nguon co so: Anh mockup dashboard ProSlide do nguoi dung cung cap
+
+==================================================================
+1) MUC TIEU TAI LIEU
+==================================================================
+- Chuyen hoa bo cuc va y tuong trong anh thanh dac ta he thong co the trien khai.
+- Lam tai lieu nen de team ky thuat giu dung huong phat trien tinh nang.
+- Dam bao dong bo giua giao dien trinh chieu, quan ly lop, game hoa va bao cao.
+
+==================================================================
+2) PHAM VI HE THONG (THEO ANH MAU)
+==================================================================
+He thong gom 3 lop san pham chinh:
+- Lop trinh chieu/quan tri (Teacher/Presenter Console).
+- Lop tham gia (Student/Participant Screen + Mobile App).
+- Lop van hanh/phan tich (Analytics, Bao cao, Bao mat, Ha tang).
+
+Khung chuc nang trong anh co cac nhom A -> K:
+- A. Danh cho nguoi trinh chieu
+- B. Giao dien nguoi trinh chieu (tong hop)
+- C. Man hinh tro choi/cau hoi (nguoi tham gia)
+- D. Che do xem ca nguoi tham gia (danh sach gan)
+- E. Ung dung di dong cho nguoi tham gia
+- F. Cac loai tro choi va hinh thuc tuong tac
+- G. Quan ly nguoi dung
+- H. Thong ke va bao cao
+- I. Che do trinh chieu
+- J. Hoat dong on dinh va bao mat
+- K. Cong nghe
+
+==================================================================
+3) DAC TA TINH NANG CHI TIET (MVP -> NANG CAO)
+==================================================================
+3.1) A - Danh cho nguoi trinh chieu
+- Tao va quan ly tinh chieu: tao session, dat ten, ma lop, ma truy cap.
+- Chay trinh chieu va tro choi: bat dau/tam dung/ket thuc/doi slide.
+- Tuong tac tai cho: cau hoi nhanh, bo phieu, game mini, do tay, chat.
+- Quan ly nguoi tham gia: duyet vao lop, khoa/mo, loai bo, doi nhom.
+- Giam sat va ho tro: theo doi ket noi, thiet bi, canh bao mat ket noi.
+- Bao cao tong ket: xuat diem, xuat ket qua, luu lich su buoi hoc.
+
+3.2) B - Dashboard tong hop cho giao vien
+- Header KPI: tong nguoi tham gia, dang hoat dong, so doi, tong diem, ty le hoan thanh.
+- Dieu khien nhanh: Bat dau, Tam dung, Ket thuc, Chia se, Cai dat.
+- Widget thoi gian thuc:
+  + Tien trinh tro choi
+  + Bang xep hang
+  + Phan bo diem (chart)
+  + Hoat dong gan nhat
+  + Tuong tac noi bat
+  + Thiet bi ket noi
+- Thanh cong cu day hoc (dock): dong ho, paint, chat, chia se man hinh, QR dieu khien.
+
+3.3) C - Man hinh nguoi tham gia (live question/game)
+- Hien cau hoi hien tai + dap an lua chon.
+- Dong ho dem nguoc theo cau hoi.
+- Trang thai diem va xep hang tam thoi.
+- Nut tiep tuc/chuan bi cau tiep theo.
+- Co che dong bo slide va khoa thao tac khi giao vien khoa.
+
+3.4) D - Xem nhanh nguoi tham gia
+- Carousel/avatar danh sach nguoi gan day.
+- Trang thai online/offline, diem hien tai, toc do phan hoi.
+- Nut dieu huong nhanh den chi tiet tung hoc sinh/nhom.
+
+3.5) E - Ung dung di dong nguoi tham gia
+- Dang nhap bang ma phong/QR.
+- Nop dap an nhanh, theo doi diem, nhan thong bao.
+- Xem bang xep hang gon.
+- Ho tro chat va gui yeu cau tro giup.
+
+3.6) F - Bo game va hinh thuc tuong tac
+- Quiz 1 dap an.
+- Quiz nhieu dap an.
+- Spin wheel/vong quay.
+- Dung-sai/True-False.
+- Sap xep keo tha.
+- Noi ghep.
+- Word cloud.
+- Thach dau nhanh.
+- Mo rong plugin game trong tuong lai.
+
+3.7) G - Quan ly nguoi dung
+- Quan ly lop, nhom, danh sach hoc sinh.
+- Quyen truy cap: giao vien, tro giang, nguoi quan sat.
+- Xac thuc nguoi dung + nhat ky hanh vi quan tri.
+- Chinh sach khoa/mo quy che khi thi.
+
+3.8) H - Thong ke va bao cao
+- Bao cao theo buoi, theo lop, theo hoc sinh.
+- Bieu do ket qua (ti le dung, phan bo diem, xu huong theo thoi gian).
+- Xuat bao cao: CSV/XLSX/PDF.
+- Luu lich su session de tra cuu va so sanh.
+
+3.9) I - Che do trinh chieu
+- Toan man hinh (F11) cho nguoi trinh chieu.
+- Che do dieu khien thu gon (ESC) de thao tac nhanh.
+- Chuyen doi giua "Presentation Mode" va "Control Mode" khong mat trang thai.
+
+3.10) J - Van hanh on dinh va bao mat
+- Kien truc LAN/Wi-Fi/Internet linh hoat.
+- Co che reconnect socket tu dong.
+- Gioi han tan suat API va bao ve CSRF/XSS co ban.
+- Kiem soat quyen theo vai tro.
+- Logging + canh bao loi theo muc do.
+
+3.11) K - Nen tang cong nghe
+- Frontend: HTML/CSS/JS module (uu tien tach module theo tinh nang).
+- Realtime: Socket.IO.
+- Backend API: Node.js/Express.
+- Data store: JSON file (giai doan hien tai), huong nang cap DB (PostgreSQL/MySQL).
+- Trien khai: local LAN va VPS.
+
+==================================================================
+4) KIEN TRUC KY THUAT DE XUAT
+==================================================================
+4.1) Cac thanh phan
+- Teacher Client (teacher.html, teacher/live).
+- Student Client (student.html, student/new).
+- Control/Preview Client (control.html, test pages).
+- Backend Server (server.js + modules).
+- Realtime Gateway (socket namespace theo session).
+- Asset Service (upload media, docs, image, video).
+- Reporting Service (tong hop ket qua, xuat tep).
+
+4.2) Luong du lieu chinh
+1. Teacher tao session -> server cap ma phong.
+2. Student vao bang ma/QR -> join socket room.
+3. Teacher phat cau hoi -> event realtime den participant.
+4. Student nop bai -> server xu ly + broadcast leaderboard.
+5. Ket thuc session -> luu ket qua + tao bao cao.
+
+==================================================================
+5) MO HINH DU LIEU TOI THIEU
+==================================================================
+- User(id, role, school, class, displayName, status)
+- Session(id, code, title, ownerId, state, startedAt, endedAt)
+- Slide(id, sessionId, type, payload, order)
+- Question(id, slideId, type, options, correctAnswer, scoringRule)
+- Submission(id, sessionId, questionId, studentId, answer, score, durationMs, submittedAt)
+- Team(id, sessionId, name)
+- TeamMember(teamId, studentId)
+- EventLog(id, sessionId, actorId, action, data, createdAt)
+
+==================================================================
+6) API/REALTIME CONTRACT GOI Y (MVP)
+==================================================================
+HTTP API:
+- POST /api/session/create
+- POST /api/session/:id/start
+- POST /api/session/:id/end
+- GET  /api/session/:id/summary
+- POST /api/lesson/upload-asset
+- GET  /api/session/:id/export?type=csv|xlsx|pdf
+
+Socket events:
+- teacher:goToSlide
+- teacher:toggleJoinLock
+- teacher:startQuestion
+- teacher:endQuestion
+- student:submitAnswer
+- student:raiseHand
+- system:connectionStatus
+- system:leaderboardUpdated
+
+==================================================================
+7) NGUYEN TAC UI/UX DE GIU "CHUYEN NGHIEP"
+==================================================================
+- Toolbar co che do thu gon/mo rong ro rang, icon nhat quan.
+- Uu tien thao tac 1 cham cho giao vien (bat dau, tam dung, ket thuc).
+- Panel tach/lien ket phai khong che noi dung slide.
+- Trang thai he thong luon hien thi (ket noi, khoa lop, so nguoi online).
+- Responsive desktop/tablet/mobile khong vo bo cuc.
+
+==================================================================
+8) LO TRINH PHAT TRIEN DE XUAT
+==================================================================
+Phase 1 (MVP on dinh):
+- Chuan hoa session, realtime, quiz co ban, leaderboard, bao cao CSV.
+
+Phase 2 (Tuong tac nang cao):
+- Them game mode, chat, do tay, chia se man hinh, quan ly nhom.
+
+Phase 3 (Van hanh va bao mat):
+- Phan quyen day du, audit log, rate limit, co che backup/restore.
+
+Phase 4 (Toi uu va mo rong):
+- Dashboard nang cao, mobile toi uu, plugin game mo rong, BI report.
+
+==================================================================
+9) DOI CHIEU NHANH VOI HE THONG HIEN TAI (BAIGIANG)
+==================================================================
+- Da co: teacher/student page, socket realtime, upload asset, cac panel dock.
+- Can chuan hoa tiep:
+  + Contract event realtime (ten event, payload schema).
+  + Data schema session/submission de xuat bao cao on dinh.
+  + Tach module theo domain (session, question, ranking, reporting).
+  + Tieu chuan hoa trang thai UI (toolbar, panel, presentation mode).
+
+==================================================================
+10) TIEU CHI NGHIEM THU (DONE CRITERIA)
+==================================================================
+- Moi buoi hoc co the tao/chay/ket thuc va xuat bao cao.
+- Dung 100+ nguoi tham gia trong LAN on dinh (khong tre event nghiem trong).
+- Leaderboard cap nhat thoi gian thuc <= 1 giay.
+- Khong mat trang thai khi chuyen doi full-screen/control mode.
+- Log du su kien de truy vet loi va danh gia hieu nang.
+
+Ket luan:
+Tai lieu nay la "ban do ky thuat + tinh nang" trich tu anh mau, dung lam chuan de
+ra quyet dinh phat trien tiep theo ma khong lech huong san pham.

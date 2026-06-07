@@ -1,0 +1,9 @@
+window.questionsData = [
+  `anh`,
+  //Tiêu đề bài học
+  {
+    type: "info",
+    id: "s_1778732732373_1cba3724b3a6e",
+    design: {"version":1,"stage":{"width":1920,"height":1080},"safeArea":{"top":60,"bottom":60},"background":{"color":"#ffffff"},"pages":[{"id":"page_744df275a54648_19e24bb8fd6","name":"","elements":[]}],"activePage":0},
+  }
+];

@@ -1,0 +1,232 @@
+{
+  "sessionId": "session_2026-01-18T15-24-27-827Z",
+  "sessionName": "Tiết tối - 1/1 (18/1/2026)",
+  "lessonPath": "data/Khối 1/Dự án/Bài giảng test.js",
+  "lessonTitle": "Bài giảng đơn giản",
+  "teachMode": "no-device",
+  "className": "1/1",
+  "createdAt": "2026-01-18T15:24:27.827Z",
+  "endedAt": null,
+  "students": [
+    {
+      "rosterId": 0,
+      "name": "A Lăng Thị Doãn",
+      "groupName": "Nhóm 1",
+      "groupIndex": 0,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 1,
+      "name": "Coor Minh Khang",
+      "groupName": "Nhóm 2",
+      "groupIndex": 1,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 2,
+      "name": "Za Hát Quốc Khánh",
+      "groupName": "Nhóm 3",
+      "groupIndex": 2,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 3,
+      "name": "A Lăng Minh Khôi",
+      "groupName": "Nhóm 4",
+      "groupIndex": 3,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 4,
+      "name": "Bờ Lúp Thị Mỹ Kiều",
+      "groupName": "Nhóm 5",
+      "groupIndex": 4,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 5,
+      "name": "B Lúp Nguyễn Thái Lê",
+      "groupName": "Nhóm 6",
+      "groupIndex": 5,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 6,
+      "name": "A Lăng Thị Y Loan",
+      "groupName": "Nhóm 7",
+      "groupIndex": 6,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 7,
+      "name": "A Lăng Thị Thủy Mộc",
+      "groupName": "Nhóm 1",
+      "groupIndex": 0,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 8,
+      "name": "A Lăng Thị Thụy Mỹ",
+      "groupName": "Nhóm 2",
+      "groupIndex": 1,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 9,
+      "name": "ALăng Thị Thanh Ngân",
+      "groupName": "Nhóm 3",
+      "groupIndex": 2,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 10,
+      "name": "Coor A Nhực",
+      "groupName": "Nhóm 4",
+      "groupIndex": 3,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 11,
+      "name": "B Nướch Thị Mỹ Pha",
+      "groupName": "Nhóm 5",
+      "groupIndex": 4,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 12,
+      "name": "Alăng Hồng Quang",
+      "groupName": "Nhóm 6",
+      "groupIndex": 5,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 13,
+      "name": "ALăng Thị Thanh Sương",
+      "groupName": "Nhóm 7",
+      "groupIndex": 6,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 14,
+      "name": "BNướch Minh Trọng",
+      "groupName": "Nhóm 1",
+      "groupIndex": 0,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "rosterId": 15,
+      "name": "A Rất Thị Diệu Uyên",
+      "groupName": "Nhóm 2",
+      "groupIndex": 1,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    }
+  ],
+  "groups": [
+    {
+      "name": "Nhóm 1",
+      "members": [
+        "A Lăng Thị Doãn",
+        "A Lăng Thị Thủy Mộc",
+        "BNướch Minh Trọng"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 2",
+      "members": [
+        "Coor Minh Khang",
+        "A Lăng Thị Thụy Mỹ",
+        "A Rất Thị Diệu Uyên"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 3",
+      "members": [
+        "Za Hát Quốc Khánh",
+        "ALăng Thị Thanh Ngân"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 4",
+      "members": [
+        "A Lăng Minh Khôi",
+        "Coor A Nhực"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 5",
+      "members": [
+        "Bờ Lúp Thị Mỹ Kiều",
+        "B Nướch Thị Mỹ Pha"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 6",
+      "members": [
+        "B Lúp Nguyễn Thái Lê",
+        "Alăng Hồng Quang"
+      ],
+      "score": 0
+    },
+    {
+      "name": "Nhóm 7",
+      "members": [
+        "A Lăng Thị Y Loan",
+        "ALăng Thị Thanh Sương"
+      ],
+      "score": 0
+    }
+  ]
+}

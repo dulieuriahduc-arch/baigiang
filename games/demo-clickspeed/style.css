@@ -1,0 +1,142 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background: #0b1220;
+  color: #e5e7eb;
+}
+
+.wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(226,232,240,0.12);
+}
+
+.title {
+  font-weight: 900;
+  font-size: 14px;
+}
+
+.sub {
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(14,165,233,0.18);
+  border: 1px solid rgba(14,165,233,0.35);
+  color: #e0f2fe;
+}
+
+.stage {
+  position: relative;
+  min-height: 0;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.panel {
+  width: min(520px, 92vw);
+  border-radius: 14px;
+  border: 1px solid rgba(226,232,240,0.18);
+  background: rgba(2,6,23,0.78);
+  box-shadow: 0 18px 60px rgba(0,0,0,0.45);
+  padding: 14px;
+}
+
+.panel h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.panel p {
+  margin: 0 0 12px;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.btn {
+  appearance: none;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: #0ea5e9;
+  color: #fff;
+}
+
+.btn-secondary {
+  background: rgba(148,163,184,0.18);
+  border: 1px solid rgba(148,163,184,0.22);
+  color: #e5e7eb;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.kv .box {
+  border-radius: 12px;
+  border: 1px solid rgba(226,232,240,0.14);
+  background: rgba(15,23,42,0.55);
+  padding: 10px;
+}
+
+.kv .k {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.kv .v {
+  font-size: 18px;
+  font-weight: 900;
+  color: #e5e7eb;
+}

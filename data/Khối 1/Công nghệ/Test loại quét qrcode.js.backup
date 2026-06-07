@@ -1,0 +1,19 @@
+window.questionsData = [
+  `Test loại quét qrcode`,
+  //TiÃªu Ä‘á» bÃ i há»c
+  {
+    text: `1+1=2`,
+    type: "boolean",
+    id: "s_1767114678200_db649412d73f28",
+    answer: true,
+  },
+  {
+    text: `Đâu là số lẻ`,
+    type: "choice",
+    id: "s_1767114707953_d6ad699c3e8a7",
+    options: `1
+2
+4`,
+    answer: 0,
+  }
+];

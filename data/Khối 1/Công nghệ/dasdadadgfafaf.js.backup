@@ -1,0 +1,8 @@
+window.questionsData = [
+  `BÀI 1 BÀN PHÍM MÁY TÍNH`,
+  //Tiêu đề bài học
+  {
+    text: `Câu hỏi mới`,
+    type: "multiple",
+  }
+];

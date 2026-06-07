@@ -1,0 +1,19 @@
+window.questionsData = [
+"TIN HỌC 7 - BÀI 1. MẠNG MÁY TÍNH",
+//Tiêu đề bài học
+
+{
+    text: "Internet là mạng toàn cầu kết nối hàng tỷ thiết bị",
+    type: "boolean",
+    answer: true
+},
+{
+    text: "Các loại mạng máy tính bao gồm:",
+    type: "multiple",
+    options: `LAN (Mạng cục bộ)
+WAN (Mạng diện rộng)
+MAN (Mạng đô thị)
+PAN (Mạng cá nhân)`,
+    answer: [0, 1, 2, 3]
+}
+];

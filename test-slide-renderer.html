@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slide Renderer Test</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    h1 { text-align: center; margin-bottom: 24px; color: #60a5fa; }
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+      gap: 20px;
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+    .test-card {
+      background: #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    .test-header {
+      padding: 12px 16px;
+      background: #334155;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .test-type { color: #60a5fa; }
+    .test-status { font-size: 12px; }
+    .test-status.ok { color: #4ade80; }
+    .test-status.error { color: #f87171; }
+    .test-host {
+      min-height: 300px;
+      position: relative;
+      background: #0b1220;
+    }
+    .test-log {
+      padding: 8px 12px;
+      font-size: 11px;
+      background: #0f172a;
+      color: #94a3b8;
+      max-height: 80px;
+      overflow-y: auto;
+      border-top: 1px solid #334155;
+    }
+    .controls {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .controls button {
+      padding: 10px 20px;
+      margin: 0 8px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .btn-primary { background: #3b82f6; color: white; }
+    .btn-secondary { background: #475569; color: white; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-secondary:hover { background: #64748b; }
+    .status-bar {
+      text-align: center;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    .module-status {
+      display: inline-block;
+      padding: 4px 10px;
+      margin: 4px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .module-status.loaded { background: #166534; color: #bbf7d0; }
+    .module-status.missing { background: #7f1d1d; color: #fecaca; }
+  </style>
+</head>
+<body>
+  <h1>🧪 Slide Renderer Test</h1>
+  
+  <div class="status-bar" id="moduleStatus">Checking modules...</div>
+  
+  <div class="controls">
+    <button class="btn-primary" onclick="runAllTests()">▶ Run All Tests</button>
+    <button class="btn-secondary" onclick="clearAllTests()">🗑 Clear</button>
+    <button class="btn-secondary" onclick="location.reload()">🔄 Reload</button>
+  </div>
+  
+  <div class="test-grid" id="testGrid"></div>
+
+  <!-- Load all dependencies -->
+  <script src="/modules/shared-utils.js"></script>
+  <script src="/modules/slide-infor.js"></script>
+  <script src="/modules/slide-html-page.js"></script>
+  <script src="/modules/slide-infor-present.js"></script>
+  <script src="/modules/question-types/load-all.js"></script>
+  <script src="/modules/question-type-modules.js"></script>
+  <script src="/modules/slide-renderer.js"></script>
+  
+  <script>
+    // Test slide data for each type
+    const TEST_SLIDES = {
+      choice: {
+        type: 'choice',
+        text: 'Thủ đô của Việt Nam là gì?',
+        options: ['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Huế'],
+        answer: 0
+      },
+      multiple: {
+        type: 'multiple',
+        text: 'Chọn các số nguyên tố:',
+        options: ['2', '3', '4', '5', '6', '7'],
+        answers: [0, 1, 3, 5]
+      },
+      boolean: {
+        type: 'boolean',
+        text: 'Trái đất quay quanh Mặt trời.',
+        answer: true
+      },
+      fill: {
+        type: 'fill',
+        text: 'Việt Nam nằm ở khu vực ___ của châu Á.',
+        answer: 'Đông Nam'
+      },
+      fillkeotha: {
+        type: 'fillkeotha',
+        text: 'Hà Nội là ___ của Việt Nam, có dân số khoảng ___ triệu người.',
+        options: ['thủ đô', '8', 'thành phố', '10']
+      },
+      sort: {
+        type: 'sort',
+        text: 'Sắp xếp các số theo thứ tự tăng dần:',
+        options: ['5', '2', '8', '1', '3']
+      },
+      sapxepcau: {
+        type: 'sapxepcau',
+        text: 'Sắp xếp thành câu hoàn chỉnh:',
+        options: ['I', 'am', 'a', 'student']
+      },
+      ghepnoi: {
+        type: 'ghepnoi',
+        text: 'Ghép nối các thủ đô với quốc gia:',
+        left: ['Hà Nội', 'Tokyo', 'Paris', 'London'],
+        right: ['Việt Nam', 'Nhật Bản', 'Pháp', 'Anh']
+      },
+      ghephinh: {
+        type: 'ghephinh',
+        text: 'Ghép hình đúng vị trí:',
+        options: ['A', 'B', 'C', 'D']
+      },
+      essay: {
+        type: 'essay',
+        text: 'Viết một đoạn văn ngắn về quê hương em.',
+        content: 'Tối thiểu 100 từ, có mở bài, thân bài, kết bài.'
+      },
+      upload: {
+        type: 'upload',
+        text: 'Nộp bài tập về nhà',
+        content: 'Chấp nhận file PDF, Word, hình ảnh. Tối đa 10MB.'
+      },
+      quantam: {
+        type: 'quantam',
+        text: 'Bạn quan tâm đến chủ đề nào nhất?'
+      },
+      binhchonsao: {
+        type: 'binhchonsao',
+        text: 'Đánh giá bài học hôm nay',
+        maxStars: 5
+      },
+      info: {
+        type: 'info',
+        text: 'Đây là slide thông tin',
+        design: {
+          version: 1,
+          stage: { width: 1920, height: 1080 },
+          background: { color: '#1e3a5f' },
+          pages: [{
+            id: 'p1',
+            elements: [{
+              id: 'el1',
+              type: 'text',
+              x: 100, y: 100, w: 1720, h: 200,
+              html: '<h1 style="color:#fff; font-size:72px; text-align:center;">Slide Thông Tin</h1>'
+            }, {
+              id: 'el2',
+              type: 'text',
+              x: 200, y: 400, w: 1520, h: 400,
+              html: '<p style="color:#e2e8f0; font-size:36px; line-height:1.6;">Đây là nội dung slide thông tin được render bằng SlideInfor.</p>'
+            }]
+          }]
+        }
+      },
+      masterinfor: {
+        type: 'masterinfor',
+        text: 'Master Infor Slide',
+        design: {
+          version: 1,
+          stage: { width: 1920, height: 1080 },
+          background: { color: '#0b1220' },
+          pages: [{
+            id: 'p1',
+            elements: [{
+              id: 'el1',
+              type: 'text',
+              x: 100, y: 100, w: 1720, h: 150,
+              html: '<h1 style="color:#8b5cf6; font-size:64px; text-align:center;">Master Infor</h1>'
+            }, {
+              id: 'el2',
+              type: 'text',
+              x: 200, y: 350, w: 1520, h: 300,
+              html: '<p style="color:#e2e8f0; font-size:32px;">Slide kết hợp PowerPoint với câu hỏi Master.</p>'
+            }]
+          }]
+        }
+      },
+      htmlpage: {
+        type: 'htmlpage',
+        text: 'HTML Page Test',
+        design: {
+          version: 1,
+          stage: { width: 1920, height: 2000 },
+          background: { color: '#ffffff' },
+          pages: [{
+            id: 'p1',
+            elements: [{
+              id: 'el1',
+              type: 'text',
+              x: 60, y: 60, w: 1800, h: 200,
+              html: '<h1 style="color:#1e3a8a; font-size:48px;">Trang HTML Cuộn</h1>'
+            }, {
+              id: 'el2',
+              type: 'text',
+              x: 60, y: 300, w: 1800, h: 1600,
+              html: '<div style="color:#334155; font-size:24px; line-height:1.8;"><p>Đây là nội dung trang HTML có thể cuộn.</p><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p></div>'
+            }]
+          }]
+        }
+      },
+      master: {
+        type: 'master',
+        text: 'Câu hỏi Master (Trò chơi)',
+        url: ''
+      },
+      mastermedia: {
+        type: 'mastermedia',
+        text: 'Video với điểm dừng câu hỏi',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        content: 'Xem video và trả lời câu hỏi ở các mốc thời gian.'
+      },
+      content: {
+        type: 'content',
+        text: 'Nội dung không có câu hỏi',
+        content: 'Đây là slide nội dung thuần túy, không yêu cầu học sinh tương tác.'
+      },
+      mindmap: {
+        type: 'mindmap',
+        text: 'Bản đồ tư duy',
+        mindmapData: { center: 'Chủ đề chính', branches: ['Nhánh 1', 'Nhánh 2', 'Nhánh 3'] }
+      },
+      peergrade: {
+        type: 'peergrade',
+        text: 'Chấm điểm bài làm của bạn'
+      },
+      rubric: {
+        type: 'rubric',
+        text: 'Phiếu chấm điểm theo tiêu chí'
+      }
+    };
+
+    // Module status check
+    function checkModules() {
+      const modules = {
+        'SlideInfor': !!window.SlideInfor,
+        'SlideHtmlPage': !!window.SlideHtmlPage,
+        'SlideInforPresent': !!window.SlideInforPresent,
+        'SlideRenderer': !!window.SlideRenderer,
+        'QuestionTypeModules': !!window.QuestionTypeModules
+      };
+      
+      const statusEl = document.getElementById('moduleStatus');
+      statusEl.innerHTML = Object.entries(modules).map(([name, loaded]) => 
+        `<span class="module-status ${loaded ? 'loaded' : 'missing'}">${name}: ${loaded ? '✓' : '✗'}</span>`
+      ).join('');
+    }
+
+    // Create test card
+    function createTestCard(type, slide) {
+      const card = document.createElement('div');
+      card.className = 'test-card';
+      card.id = `card-${type}`;
+      
+      const rendererType = window.SlideRenderer ? window.SlideRenderer.getRendererType(type) : 'unknown';
+      
+      card.innerHTML = `
+        <div class="test-header">
+          <span class="test-type">${type}</span>
+          <span class="test-status" id="status-${type}">Renderer: ${rendererType}</span>
+        </div>
+        <div class="test-host" id="host-${type}"></div>
+        <div class="test-log" id="log-${type}"></div>
+      `;
+      
+      return card;
+    }
+
+    // Run single test
+    function runTest(type, slide) {
+      const host = document.getElementById(`host-${type}`);
+      const status = document.getElementById(`status-${type}`);
+      const log = document.getElementById(`log-${type}`);
+      
+      if (!host) return;
+      
+      log.innerHTML = '';
+      const addLog = (msg) => {
+        log.innerHTML += msg + '<br>';
+        log.scrollTop = log.scrollHeight;
+      };
+      
+      addLog(`Starting render for ${type}...`);
+      
+      try {
+        const startTime = performance.now();
+        
+        if (window.SlideRenderer) {
+          const result = window.SlideRenderer.renderIntoHost(host, slide, { mode: 'teacher', slideNumber: 1 });
+          const elapsed = (performance.now() - startTime).toFixed(2);
+          
+          if (result) {
+            status.className = 'test-status ok';
+            status.textContent = `✓ OK (${elapsed}ms)`;
+            addLog(`Render succeeded in ${elapsed}ms`);
+          } else {
+            status.className = 'test-status error';
+            status.textContent = '✗ Failed';
+            addLog('Render returned false');
+          }
+        } else {
+          throw new Error('SlideRenderer not loaded');
+        }
+      } catch (e) {
+        status.className = 'test-status error';
+        status.textContent = '✗ Error';
+        addLog(`Error: ${e.message}`);
+        console.error(`Test ${type} failed:`, e);
+      }
+    }
+
+    // Run all tests
+    function runAllTests() {
+      const grid = document.getElementById('testGrid');
+      grid.innerHTML = '';
+      
+      for (const [type, slide] of Object.entries(TEST_SLIDES)) {
+        const card = createTestCard(type, slide);
+        grid.appendChild(card);
+      }
+      
+      // Run tests with small delay between each
+      let delay = 100;
+      for (const [type, slide] of Object.entries(TEST_SLIDES)) {
+        setTimeout(() => runTest(type, slide), delay);
+        delay += 200;
+      }
+    }
+
+    // Clear all tests
+    function clearAllTests() {
+      document.getElementById('testGrid').innerHTML = '';
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(checkModules, 500);
+    });
+  </script>
+</body>
+</html>

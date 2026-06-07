@@ -1,0 +1,488 @@
+{
+  "timestamp": "2025-12-23T09:41:19.273Z",
+  "students": [
+    {
+      "id": "lekwwCaqcWfMSuIXAAAb",
+      "name": "Team kieu my",
+      "class": "Nhóm",
+      "isGroup": true,
+      "groupMembers": [
+        "Bờ Lúp Thị Mỹ Kiều (1/1)",
+        "A Lăng Thị Thụy Mỹ (1/1)"
+      ],
+      "score": 0,
+      "correct": 0,
+      "wrong": 0
+    },
+    {
+      "id": "KIGLynYuLvP7XsnOAAA1",
+      "name": "Coor Gia Bảo",
+      "class": "8/1",
+      "isGroup": false,
+      "groupMembers": [],
+      "score": 0,
+      "correct": 0,
+      "wrong": 0
+    },
+    {
+      "id": "XfVu_dbjcVvt_mHoAAAv",
+      "name": "team kỳ sơn",
+      "class": "Nhóm",
+      "isGroup": true,
+      "groupMembers": [
+        "Nguyễn Xuân Trường Sơn (8/1)",
+        "Blúp A Kỳ (8/1)"
+      ],
+      "score": 1.75,
+      "correct": 1,
+      "wrong": 0
+    },
+    {
+      "id": "ps00KVAPAYTvnyf5AAA3",
+      "name": "team phong trí",
+      "class": "Nhóm",
+      "isGroup": true,
+      "groupMembers": [
+        "Bhơ Nướch Lâm Phong (8/1)",
+        "B Lúp Anh Trí (8/1)"
+      ],
+      "score": 1.75,
+      "correct": 1,
+      "wrong": 0
+    },
+    {
+      "id": "-980FU4heaUxgQK0AABB",
+      "name": "Pơ Loong Hoàng Anh",
+      "class": "8/1",
+      "isGroup": false,
+      "groupMembers": [],
+      "score": 2,
+      "correct": 1,
+      "wrong": 0
+    },
+    {
+      "id": "fynNOoud755xnueaAAAz",
+      "name": "vy trieu",
+      "class": "Nhóm",
+      "isGroup": true,
+      "groupMembers": [
+        "A Lăng Chí Vĩ (8/1)",
+        "A Lăng Triệu (8/1)"
+      ],
+      "score": 0,
+      "correct": 0,
+      "wrong": 0
+    },
+    {
+      "id": "tGWH3HLuRSX6__X1AABP",
+      "name": "team nam toan",
+      "class": "Nhóm",
+      "isGroup": true,
+      "groupMembers": [
+        "Hôih Nam (8/1)",
+        "Zơ Râm Toàn (8/1)"
+      ],
+      "score": 0,
+      "correct": 0,
+      "wrong": 0
+    },
+    {
+      "id": "yDG519JshK0YTWKaAABo",
+      "name": "A Lăng Thị Thanh Thủy",
+      "class": "8/1",
+      "isGroup": false,
+      "groupMembers": [],
+      "score": 1.5,
+      "correct": 1,
+      "wrong": 0
+    }
+  ],
+  "individualScores": [
+    {
+      "name": "Bờ Lúp Thị Mỹ Kiều",
+      "class": "1/1",
+      "groupName": "Team kieu my",
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "name": "A Lăng Thị Thụy Mỹ",
+      "class": "1/1",
+      "groupName": "Team kieu my",
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "name": "Coor Gia Bảo",
+      "class": "8/1",
+      "groupName": null,
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "name": "Nguyễn Xuân Trường Sơn",
+      "class": "8/1",
+      "groupName": "team kỳ sơn",
+      "score": 1.75,
+      "correct": 1,
+      "wrong": 0,
+      "answers": {
+        "1": {
+          "answer": "Slide1_team_k__s_n.xlsx",
+          "isCorrect": true,
+          "timestamp": "2025-12-23T09:39:58.491Z",
+          "type": "upload",
+          "filePath": "/submissions/Slide1_team_k__s_n.xlsx",
+          "fromGroup": "team kỳ sơn",
+          "graded": true,
+          "score": 1.75,
+          "comment": "",
+          "gradedAt": "2025-12-23T09:40:09.853Z"
+        }
+      }
+    },
+    {
+      "name": "Blúp A Kỳ",
+      "class": "8/1",
+      "groupName": "team kỳ sơn",
+      "score": 1.75,
+      "correct": 1,
+      "wrong": 0,
+      "answers": {
+        "1": {
+          "answer": "Slide1_team_k__s_n.xlsx",
+          "isCorrect": true,
+          "timestamp": "2025-12-23T09:39:58.492Z",
+          "type": "upload",
+          "filePath": "/submissions/Slide1_team_k__s_n.xlsx",
+          "fromGroup": "team kỳ sơn",
+          "graded": true,
+          "score": 1.75,
+          "comment": "",
+          "gradedAt": "2025-12-23T09:40:09.854Z"
+        }
+      }
+    },
+    {
+      "name": "Bhơ Nướch Lâm Phong",
+      "class": "8/1",
+      "groupName": "team phong trí",
+      "score": 1.75,
+      "correct": 1,
+      "wrong": 0,
+      "answers": {
+        "1": {
+          "answer": "Slide1_team_phong_tr_.xlsx",
+          "isCorrect": true,
+          "timestamp": "2025-12-23T09:40:09.932Z",
+          "type": "upload",
+          "filePath": "/submissions/Slide1_team_phong_tr_.xlsx",
+          "fromGroup": "team phong trí",
+          "graded": true,
+          "score": 1.75,
+          "comment": "",
+          "gradedAt": "2025-12-23T09:40:19.507Z"
+        }
+      }
+    },
+    {
+      "name": "B Lúp Anh Trí",
+      "class": "8/1",
+      "groupName": "team phong trí",
+      "score": 1.75,
+      "correct": 1,
+      "wrong": 0,
+      "answers": {
+        "1": {
+          "answer": "Slide1_team_phong_tr_.xlsx",
+          "isCorrect": true,
+          "timestamp": "2025-12-23T09:40:09.934Z",
+          "type": "upload",
+          "filePath": "/submissions/Slide1_team_phong_tr_.xlsx",
+          "fromGroup": "team phong trí",
+          "graded": true,
+          "score": 1.75,
+          "comment": "",
+          "gradedAt": "2025-12-23T09:40:19.507Z"
+        }
+      }
+    },
+    {
+      "name": "Pơ Loong Hoàng Anh",
+      "class": "8/1",
+      "groupName": null,
+      "score": 2,
+      "correct": 1,
+      "wrong": 0,
+      "answers": {
+        "1": {
+          "answer": "Slide1_P__Loong_Ho_ng_Anh.xlsx",
+          "isCorrect": true,
+          "timestamp": "2025-12-23T09:33:29.358Z",
+          "type": "upload",
+          "filePath": "/submissions/Slide1_P__Loong_Ho_ng_Anh.xlsx",
+          "graded": true,
+          "score": 2,
+          "comment": "",
+          "gradedAt": "2025-12-23T09:33:43.234Z"
+        }
+      }
+    },
+    {
+      "name": "A Lăng Chí Vĩ",
+      "class": "8/1",
+      "groupName": "vy trieu",
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "name": "A Lăng Triệu",
+      "class": "8/1",
+      "groupName": "vy trieu",
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "name": "Hôih Nam",
+      "class": "8/1",
+      "groupName": "team nam toan",
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "name": "Zơ Râm Toàn",
+      "class": "8/1",
+      "groupName": "team nam toan",
+      "score": 0,
+      "correct": 0,
+      "wrong": 0,
+      "answers": {}
+    },
+    {
+      "name": "A Lăng Thị Thanh Thủy",
+      "class": "8/1",
+      "groupName": null,
+      "score": 1.5,
+      "correct": 1,
+      "wrong": 0,
+      "answers": {
+        "1": {
+          "answer": "Slide1_A_L_ng_Th__Thanh_Th_y.xlsx",
+          "isCorrect": true,
+          "timestamp": "2025-12-23T09:29:56.087Z",
+          "type": "upload",
+          "filePath": "/submissions/Slide1_A_L_ng_Th__Thanh_Th_y.xlsx",
+          "graded": true,
+          "score": 1.5,
+          "comment": "",
+          "gradedAt": "2025-12-23T09:30:10.332Z"
+        }
+      }
+    }
+  ],
+  "answers": {
+    "Coor Thị Mỹ Chi": {
+      "1": {
+        "answer": "Slide1_Team_chi_trang.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:16:32.570Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_Team_chi_trang.xlsx",
+        "fromGroup": "Team chi trang",
+        "graded": true,
+        "score": 1.75,
+        "comment": "",
+        "gradedAt": "2025-12-23T09:17:34.955Z"
+      }
+    },
+    "Nguyễn Thị Huyền Trang": {
+      "1": {
+        "answer": "Slide1_Team_chi_trang.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:16:32.572Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_Team_chi_trang.xlsx",
+        "fromGroup": "Team chi trang",
+        "graded": true,
+        "score": 1.75,
+        "comment": "",
+        "gradedAt": "2025-12-23T09:17:34.955Z"
+      }
+    },
+    "Ngô Thị Phương Nhi": {
+      "1": {
+        "answer": "Slide1_FC_c_p_nong_c_p_nia.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:19:25.950Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_FC_c_p_nong_c_p_nia.xlsx",
+        "fromGroup": "FC cạp nong cạp nia",
+        "graded": true,
+        "score": 2,
+        "comment": "Làm tốt lắm, nhưng vẫn chưa sắp xếp dữ liệu theo thứ tự",
+        "gradedAt": "2025-12-23T09:20:23.899Z"
+      }
+    },
+    "B Nướch Thị Phê": {
+      "1": {
+        "answer": "Slide1_FC_c_p_nong_c_p_nia.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:19:25.951Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_FC_c_p_nong_c_p_nia.xlsx",
+        "fromGroup": "FC cạp nong cạp nia",
+        "graded": true,
+        "score": 2,
+        "comment": "Làm tốt lắm, nhưng vẫn chưa sắp xếp dữ liệu theo thứ tự",
+        "gradedAt": "2025-12-23T09:20:23.900Z"
+      }
+    },
+    "A Rất Thị Huệ": {
+      "1": {
+        "answer": "Slide1_A_R_t_Th__Hu_.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:21:46.333Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_A_R_t_Th__Hu_.xlsx",
+        "rating": 1,
+        "graded": true,
+        "score": 2,
+        "comment": "",
+        "gradedAt": "2025-12-23T09:22:16.772Z"
+      }
+    },
+    "A Lăng Thị Thanh Thủy": {
+      "1": {
+        "answer": "Slide1_A_L_ng_Th__Thanh_Th_y.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:29:56.087Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_A_L_ng_Th__Thanh_Th_y.xlsx",
+        "graded": true,
+        "score": 1.5,
+        "comment": "",
+        "gradedAt": "2025-12-23T09:30:10.332Z"
+      }
+    },
+    "Pơ Loong Hoàng Anh": {
+      "1": {
+        "answer": "Slide1_P__Loong_Ho_ng_Anh.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:33:29.358Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_P__Loong_Ho_ng_Anh.xlsx",
+        "graded": true,
+        "score": 2,
+        "comment": "",
+        "gradedAt": "2025-12-23T09:33:43.234Z"
+      }
+    },
+    "Za Hát Thị Kim Anh": {
+      "1": {
+        "answer": "Slide1_Za_H_t_Th__Kim_Anh.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:37:19.936Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_Za_H_t_Th__Kim_Anh.xlsx",
+        "graded": true,
+        "score": 1.5,
+        "comment": "",
+        "gradedAt": "2025-12-23T09:37:26.431Z"
+      }
+    },
+    "team kỳ sơn": {
+      "1": {
+        "answer": "Slide1_team_k__s_n.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:39:58.491Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_team_k__s_n.xlsx",
+        "graded": true,
+        "score": 1.75,
+        "comment": "",
+        "gradedAt": "2025-12-23T09:40:09.853Z"
+      }
+    },
+    "Nguyễn Xuân Trường Sơn": {
+      "1": {
+        "answer": "Slide1_team_k__s_n.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:39:58.491Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_team_k__s_n.xlsx",
+        "fromGroup": "team kỳ sơn",
+        "graded": true,
+        "score": 1.75,
+        "comment": "",
+        "gradedAt": "2025-12-23T09:40:09.853Z"
+      }
+    },
+    "Blúp A Kỳ": {
+      "1": {
+        "answer": "Slide1_team_k__s_n.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:39:58.492Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_team_k__s_n.xlsx",
+        "fromGroup": "team kỳ sơn",
+        "graded": true,
+        "score": 1.75,
+        "comment": "",
+        "gradedAt": "2025-12-23T09:40:09.854Z"
+      }
+    },
+    "team phong trí": {
+      "1": {
+        "answer": "Slide1_team_phong_tr_.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:40:09.932Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_team_phong_tr_.xlsx",
+        "graded": true,
+        "score": 1.75,
+        "comment": "",
+        "gradedAt": "2025-12-23T09:40:19.507Z"
+      }
+    },
+    "Bhơ Nướch Lâm Phong": {
+      "1": {
+        "answer": "Slide1_team_phong_tr_.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:40:09.932Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_team_phong_tr_.xlsx",
+        "fromGroup": "team phong trí",
+        "graded": true,
+        "score": 1.75,
+        "comment": "",
+        "gradedAt": "2025-12-23T09:40:19.507Z"
+      }
+    },
+    "B Lúp Anh Trí": {
+      "1": {
+        "answer": "Slide1_team_phong_tr_.xlsx",
+        "isCorrect": true,
+        "timestamp": "2025-12-23T09:40:09.934Z",
+        "type": "upload",
+        "filePath": "/submissions/Slide1_team_phong_tr_.xlsx",
+        "fromGroup": "team phong trí",
+        "graded": true,
+        "score": 1.75,
+        "comment": "",
+        "gradedAt": "2025-12-23T09:40:19.507Z"
+      }
+    }
+  }
+}
